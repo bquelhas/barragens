@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-16T12:42:37+00:00",
+  "generated_at": "2026-11-23T14:34:29+00:00",
   "sample": false,
   "sample_countries": [],
   "source": "OpenStreetMap (extract Geofabrik .osm.pbf)",
@@ -13,11 +13,11 @@
     "dams": 3619,
     "dam_geoms": 3619,
     "reservoirs": 3166,
-    "weirs": 6503,
-    "plants": 429,
-    "substations": 278,
-    "power_lines": 8117,
-    "conduits": 9229,
+    "weirs": 6506,
+    "plants": 437,
+    "substations": 274,
+    "power_lines": 8118,
+    "conduits": 9275,
     "pois": 1,
     "bairros": 16,
     "submersos": 18
@@ -82,13 +82,13 @@
       "dams": 782,
       "dam_geoms": 782,
       "reservoirs": 1279,
-      "weirs": 2369,
-      "plants": 234,
-      "substations": 188,
-      "power_lines": 1870,
-      "conduits": 2900
+      "weirs": 2372,
+      "plants": 242,
+      "substations": 184,
+      "power_lines": 1871,
+      "conduits": 2946
     }
   },
-  "total_features": 34995,
+  "total_features": 35049,
   "notion_count": 50
 }
