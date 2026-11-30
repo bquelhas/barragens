@@ -22,6 +22,7 @@ de dados, frontend, automação e configuração).
 | [06 — Integração Notion](06-notion.md) | Base de barragens ("ID Mapa") e base de investigação "Lost Cities - BD" |
 | [07 — Desenvolvimento](07-desenvolvimento.md) | Correr localmente, testar, convenções, resolução de problemas |
 | [08 — Referência de configuração](08-referencia-config.md) | Todos os parâmetros de `scripts/config.py` e `js/config.js` |
+| [09 — Fontes externas e autorizações](09-fontes-e-autorizacoes.md) | Estado das fontes, plano SIPA e autorizações antes de publicar |
 
 ## Resumo em 30 segundos
 

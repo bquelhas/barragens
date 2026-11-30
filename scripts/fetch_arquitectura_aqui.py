@@ -231,6 +231,7 @@ def main() -> int:
         if not full.get("@id"):
             continue
         names = names_of(full) or names_of(item)
+        c = coords_of(full) or coords_of(item)
         rec = {
             "id": str(full.get("@id")),
             "name": names[0] if names else item.get("@id"),
@@ -238,10 +239,13 @@ def main() -> int:
             "date": full.get("@date") or item.get("@date"),
             "url": full.get("_schemaRouteContentUrl") or full.get("_url"),
             "image": image_of(full) or image_of(item),
+            "lat": c[0] if c else None,
+            "lon": c[1] if c else None,
             "community": rich_text(full.get("community")),
             "address": rich_text(full.get("address")),
             "description": rich_text(full.get("description")),
             "text": rich_text(full.get("text")),
+            "dam_id": dam.get("dam_id"),
         }
         records[rec["id"]] = rec
         mapping.setdefault(dam["dam_id"], []).append(rec["id"])
@@ -254,9 +258,33 @@ def main() -> int:
         json.dumps({"updated_at": now, "dams": mapping}, ensure_ascii=False, indent=2),
         encoding="utf-8")
 
+    # Camada de pontos para o mapa (só registos com coordenadas).
+    features = []
+    for rec in records.values():
+        if rec.get("lat") is None or rec.get("lon") is None:
+            continue
+        props = {
+            "id": rec["id"], "name": rec["name"], "date": rec.get("date"),
+            "url": rec.get("url"), "image": rec.get("image"),
+            "dam_id": rec.get("dam_id"), "country": "PT",
+            "description": (rec.get("description") or "")[:600],
+        }
+        features.append({
+            "type": "Feature",
+            "geometry": {"type": "Point", "coordinates": [rec["lon"], rec["lat"]]},
+            "properties": {k: v for k, v in props.items() if v not in ("", None)},
+        })
+    (config.DATA_DIR / "arquitectura_aqui.geojson").write_text(
+        json.dumps({"type": "FeatureCollection", "features": features},
+                   ensure_ascii=False, separators=(",", ":")),
+        encoding="utf-8")
+
     mp = config.DATA_DIR / "manifest.json"
     if mp.exists():
         manifest = json.loads(mp.read_text(encoding="utf-8"))
+        manifest.setdefault("layers", {})["arquitectura"] = ["arquitectura_aqui.geojson"]
+        manifest.setdefault("counts", {})["arquitectura"] = len(features)
+        manifest["total_features"] = sum(manifest["counts"].values())
         manifest["arquitectura_updated_at"] = now
         manifest["arquitectura_count"] = len(records)
         mp.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")

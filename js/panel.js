@@ -484,6 +484,31 @@ export function showCurated(p, coords) {
   if (matchMedia("(max-width: 780px)").matches) setSheet("half");
 }
 
+/** Cartão de um equipamento do Arquitectura Aqui. */
+export function showAA(p) {
+  const link = p.url
+    ? `<a class="btn block" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">Ver no Arquitectura Aqui</a>`
+    : "";
+  const img = p.image ? `<img src="${escapeHtml(p.image)}" alt="" loading="lazy" />` : "";
+  dom.detailBody.innerHTML = `
+    <div class="ficha-hero"><div class="hero-fallback">${heroSvg("#8a5a44")}</div>${img}</div>
+    <div class="ficha-body">
+      <h2 class="ficha-title">${escapeHtml(p.name || "Equipamento")}</h2>
+      <div class="chips">
+        <span class="chip">PT</span>
+        <span class="chip uso" style="background:#8a5a44;color:#fff">Arquitectura Aqui</span>
+        ${p.date ? `<span class="chip">${escapeHtml(p.date)}</span>` : ""}
+      </div>
+      ${p.description ? `<p class="small">${escapeHtml(p.description)}</p>` : ""}
+      ${link}
+      ${p.dam_id ? `<button class="btn block" id="aa-dam" type="button">Ver a barragem</button>` : ""}
+      <p class="small muted">Fonte: Arquitectura Aqui — equipamentos de uso coletivo, 1939–1985.</p>
+    </div>`;
+  dom.detail.hidden = false;
+  if (matchMedia("(max-width: 780px)").matches) setSheet("half");
+  document.getElementById("aa-dam")?.addEventListener("click", () => hooks.onOpenDamById?.(p.dam_id));
+}
+
 /** Mostra a data dos dados + contagens (usado no ecrã de boas-vindas). */
 export function dataInfoHtml(manifest) {
   if (!manifest) return "Informação dos dados indisponível.";

@@ -312,6 +312,12 @@ promotores e coordenadas. Gera `data/cnpgb.json` e `data/cnpgb_map.json`
 (ligação por nome/coordenada a `dam_id`). Scraping pequeno e pausado; uso
 pessoal.
 
+### `build_sipa_scope.py`
+
+Gera `data/sipa_scope.json` com **todas as barragens do Notion** (50 registos)
+e os respetivos nomes, albufeira, rio e coordenadas. É o âmbito do piloto SIPA
+descrito em [09 — Fontes externas](09-fontes-e-autorizacoes.md).
+
 ### `fetch_arquitectura_aqui.py`
 
 Usa o JSON público do projeto **Arquitectura Aqui**

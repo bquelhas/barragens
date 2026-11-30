@@ -1,0 +1,507 @@
+{
+  "updated_at": "2026-11-30T21:03:19+00:00",
+  "source": "data/notion.json",
+  "count": 50,
+  "dams": [
+    {
+      "dam_id": "relation/10704550",
+      "notion_title": "Cabril",
+      "notion_url": "https://app.notion.com/p/Cabril-3ec74d9b52a580fcb10dfbd5e3a50f79",
+      "name": "Barragem do Cabril",
+      "reservoir_name": "Albufeira do Cabril",
+      "river": "Rio Zêzere",
+      "lat": 39.91738,
+      "lon": -8.13138
+    },
+    {
+      "dam_id": "relation/10888990",
+      "notion_title": "Covão do Meio",
+      "notion_url": "https://app.notion.com/p/Cov-o-do-Meio-3ec74d9b52a5808085dfe29e38dd0ae8",
+      "name": "Barragem de Covão do Meio",
+      "reservoir_name": "Albufeira de Covão do Meio",
+      "river": "Covão de Loriga",
+      "lat": 40.33348,
+      "lon": -7.63258
+    },
+    {
+      "dam_id": "relation/14193978",
+      "notion_title": "Marechal Carmona / Idanha",
+      "notion_url": "https://app.notion.com/p/Marechal-Carmona-Idanha-3ec74d9b52a580459d43e1679186cd06",
+      "name": "Barragem da Idanha",
+      "reservoir_name": "Albufeira da Barragem da Idanha",
+      "river": "Rio Ponsul",
+      "lat": 39.94471,
+      "lon": -7.2011
+    },
+    {
+      "dam_id": "relation/16375240",
+      "notion_title": "Vilarinho das Furnas",
+      "notion_url": "https://app.notion.com/p/Vilarinho-das-Furnas-3ec74d9b52a580e8b051d2a4a87c7c6b",
+      "name": "Barragem de Vilarinho das Furnas",
+      "reservoir_name": "Albufeira de Vilarinho das Furnas",
+      "river": "Rio Homem",
+      "lat": 41.76307,
+      "lon": -8.20877
+    },
+    {
+      "dam_id": "relation/1694464",
+      "notion_title": "Carrapatelo",
+      "notion_url": "https://app.notion.com/p/Carrapatelo-3ec74d9b52a580ae8677fad467f5ca9a",
+      "name": "Barragem do Carrapatelo",
+      "reservoir_name": "Albufeira do Carrapatelo",
+      "river": "Rio Douro",
+      "lat": 41.08563,
+      "lon": -8.13106
+    },
+    {
+      "dam_id": "relation/18456918",
+      "notion_title": "Alto Cávado",
+      "notion_url": "https://app.notion.com/p/Alto-C-vado-3ec74d9b52a580c68ae0ee78dc08fdad",
+      "name": "Barragem do Alto Cávado",
+      "reservoir_name": "Albufeira do Alto Cávado",
+      "river": "Rio Cávado",
+      "lat": 41.80246,
+      "lon": -7.87602
+    },
+    {
+      "dam_id": "relation/18913985",
+      "notion_title": "Salamonde",
+      "notion_url": "https://app.notion.com/p/Salamonde-3ec74d9b52a58070bcb0ee73466cff61",
+      "name": "Barragem de Salamonde",
+      "reservoir_name": "Albufeira de Salamonde",
+      "river": "Rio Cávado",
+      "lat": 41.69174,
+      "lon": -8.0914
+    },
+    {
+      "dam_id": "relation/19020209",
+      "notion_title": "Venda Nova",
+      "notion_url": "https://app.notion.com/p/Venda-Nova-3ec74d9b52a5808eabdac8aed34c7f82",
+      "name": "Barragem da Venda Nova",
+      "reservoir_name": "Albufeira da Venda Nova",
+      "river": "Rio Rabagão",
+      "lat": 41.67955,
+      "lon": -7.9825
+    },
+    {
+      "dam_id": "relation/19660789",
+      "notion_title": "Penedo Redondo",
+      "notion_url": "https://app.notion.com/p/Penedo-Redondo-3ec74d9b52a5808aa3dffcc2562f4bc3",
+      "name": "Barragem do Penedo Redondo",
+      "reservoir_name": "Albufeira do Penedo Redondo",
+      "river": "Rio Ocreza",
+      "lat": 40.0618,
+      "lon": -7.54073
+    },
+    {
+      "dam_id": "relation/20692566",
+      "notion_title": "Freigil",
+      "notion_url": "https://app.notion.com/p/Freigil-3ec74d9b52a5809f8b04d9a58ba44cde",
+      "name": "Barragem de Freigil",
+      "reservoir_name": "Albufeira de Freigil",
+      "river": "Rio Cabrum",
+      "lat": 41.07002,
+      "lon": -8.01869
+    },
+    {
+      "dam_id": "relation/2431469",
+      "notion_title": "Fratel",
+      "notion_url": "https://app.notion.com/p/Fratel-3ec74d9b52a5803ca2ccf4ecaeaf7cb9",
+      "name": "Barragem de Fratel",
+      "reservoir_name": "Albufeira de Fratel",
+      "river": "Rio Tejo",
+      "lat": 39.54328,
+      "lon": -7.80277
+    },
+    {
+      "dam_id": "relation/2441815",
+      "notion_title": "Caniçada",
+      "notion_url": "https://app.notion.com/p/Cani-ada-3ec74d9b52a58044b291efe6f5104e29",
+      "name": "Barragem da Caniçada",
+      "reservoir_name": "Albufeira da Caniçada",
+      "river": "Rio Cávado",
+      "lat": 41.65271,
+      "lon": -8.23111
+    },
+    {
+      "dam_id": "relation/2449098",
+      "notion_title": "Alto Rabagão",
+      "notion_url": "https://app.notion.com/p/Alto-Rabag-o-3ec74d9b52a5803ea59ac65f5b67c2b6",
+      "name": "Barragem do Alto Rabagão",
+      "reservoir_name": "Albufeira do Alto Rabagão",
+      "river": "Rio Rabagão",
+      "lat": 41.73661,
+      "lon": -7.8528
+    },
+    {
+      "dam_id": "relation/2462597",
+      "notion_title": "Andorinhas",
+      "notion_url": "https://app.notion.com/p/Andorinhas-3ec74d9b52a580f9a30ce2d3803b8034",
+      "name": "Barragem das Andorinhas",
+      "reservoir_name": "Albufeira das Andorinhas",
+      "river": "Rio Ave",
+      "lat": 41.56891,
+      "lon": -8.1964
+    },
+    {
+      "dam_id": "relation/2462599",
+      "notion_title": "Ermal / Guilhofrei",
+      "notion_url": "https://app.notion.com/p/Ermal-Guilhofrei-3ec74d9b52a580d6bfc9c8be1d2f03f8",
+      "name": "Barragem do Ermal",
+      "reservoir_name": "Albufeira do Ermal",
+      "river": "Rio Ave",
+      "lat": 41.58577,
+      "lon": -8.13799
+    },
+    {
+      "dam_id": "relation/2520396",
+      "notion_title": "Picote",
+      "notion_url": "https://app.notion.com/p/Picote-3ec74d9b52a580aeabc4d83afa74380e",
+      "name": "Barragem de Picote",
+      "reservoir_name": "Albufeira de Picote",
+      "river": null,
+      "lat": 41.37839,
+      "lon": -6.35185
+    },
+    {
+      "dam_id": "relation/2915548",
+      "notion_title": "Valeira",
+      "notion_url": "https://app.notion.com/p/Valeira-3f474d9b52a5809b9b1ce3cf18ae5dd0",
+      "name": "Barragem da Valeira",
+      "reservoir_name": "Albufeira da Valeira",
+      "river": "Rio Douro",
+      "lat": 41.16137,
+      "lon": -7.37306
+    },
+    {
+      "dam_id": "relation/2915595",
+      "notion_title": "Régua",
+      "notion_url": "https://app.notion.com/p/R-gua-3ec74d9b52a58013b553e292d3c7680c",
+      "name": "Barragem da Régua",
+      "reservoir_name": "Albufeira da Régua",
+      "river": "Rio Douro",
+      "lat": 41.1459,
+      "lon": -7.74
+    },
+    {
+      "dam_id": "way/105611893",
+      "notion_title": "Duarte Pacheco",
+      "notion_url": "https://app.notion.com/p/Duarte-Pacheco-3ec74d9b52a580a0b1e4ddd7292542de",
+      "name": "Barragem Engenheiro Duarte Pacheco",
+      "reservoir_name": "Albufeira Engenheiro Duarte Pacheco",
+      "river": "Rio Caima",
+      "lat": 40.85045,
+      "lon": -8.35262
+    },
+    {
+      "dam_id": "way/122783388",
+      "notion_title": "Bouçã",
+      "notion_url": "https://app.notion.com/p/Bou-3ec74d9b52a58029a0e8c9dac2b12a10",
+      "name": "Barragem da Bouçã",
+      "reservoir_name": "Almofada de água",
+      "river": "Rio Zêzere",
+      "lat": 39.8536,
+      "lon": -8.21889
+    },
+    {
+      "dam_id": "way/1232230351",
+      "notion_title": "Facho/Vareta",
+      "notion_url": "https://app.notion.com/p/Facho-Vareta-3ec74d9b52a580738b37df580d8215a8",
+      "name": "Barragem do Facho II",
+      "reservoir_name": "Albufeira do Facho II",
+      "river": "Barranco do Vale de Maritanças",
+      "lat": 37.90092,
+      "lon": -7.44078
+    },
+    {
+      "dam_id": "way/147544190",
+      "notion_title": "Vilar",
+      "notion_url": "https://app.notion.com/p/Vilar-3ec74d9b52a580e890b0fed3c3e8eed3",
+      "name": "Barragem de Vilar-Tabuaço",
+      "reservoir_name": "Albufeira de Vilar",
+      "river": "Rio Távora",
+      "lat": 40.98734,
+      "lon": -7.53432
+    },
+    {
+      "dam_id": "way/159677144",
+      "notion_title": "Bravura/Odiáxere",
+      "notion_url": "https://app.notion.com/p/Bravura-Odi-xere-3ec74d9b52a580f7b388f898d0004bdf",
+      "name": "Barragem de Odeáxere",
+      "reservoir_name": "Albufeira de Odeáxere",
+      "river": "Ribeira de Odiáxere",
+      "lat": 37.20176,
+      "lon": -8.69857
+    },
+    {
+      "dam_id": "way/159769740",
+      "notion_title": "Santa Luzia",
+      "notion_url": "https://app.notion.com/p/Santa-Luzia-3ec74d9b52a5800784abce2b40e08dc1",
+      "name": "Barragem de Santa Luzia",
+      "reservoir_name": "Albufeira de Santa Luzia",
+      "river": "Rio Unhais",
+      "lat": 40.08946,
+      "lon": -7.85799
+    },
+    {
+      "dam_id": "way/161919783",
+      "notion_title": "Venda Velha",
+      "notion_url": "https://app.notion.com/p/Venda-Velha-3ec74d9b52a5800c9dd1df26296f85b6",
+      "name": "Barragem de Venda Velha",
+      "reservoir_name": "Albufeira da Venda Velha",
+      "river": "Ribeira da Asseiceira",
+      "lat": 38.68863,
+      "lon": -8.83638
+    },
+    {
+      "dam_id": "way/163602519",
+      "notion_title": "Odivelas",
+      "notion_url": "https://app.notion.com/p/Odivelas-3ec74d9b52a5806aa4cbc56834ce74b4",
+      "name": "Barragem de Odivelas",
+      "reservoir_name": "Albufeira de Odivelas",
+      "river": "Ribeira de Odivelas",
+      "lat": 38.18509,
+      "lon": -8.11526
+    },
+    {
+      "dam_id": "way/184849578",
+      "notion_title": "Roxo",
+      "notion_url": "https://app.notion.com/p/Roxo-3ec74d9b52a5809d93eedf568c1b5575",
+      "name": "Barragem do Roxo",
+      "reservoir_name": "Albufeira do Roxo",
+      "river": "Ribeira do Roxo",
+      "lat": 37.93259,
+      "lon": -8.08127
+    },
+    {
+      "dam_id": "way/221657552",
+      "notion_title": "Covas",
+      "notion_url": "https://app.notion.com/p/Covas-3ec74d9b52a580698594d8671e1d2826",
+      "name": "Barragem de Covas",
+      "reservoir_name": "Albufeira de Covas",
+      "river": "Rio Coura",
+      "lat": 41.8804,
+      "lon": -8.70991
+    },
+    {
+      "dam_id": "way/239858078",
+      "notion_title": "Maranhão",
+      "notion_url": "https://app.notion.com/p/Maranh-o-3ec74d9b52a5803fa059d02261f5f3c5",
+      "name": "Barragem de Maranhão",
+      "reservoir_name": "Albufeira de Maranhão",
+      "river": "Ribeira de Seda",
+      "lat": 39.01507,
+      "lon": -7.97642
+    },
+    {
+      "dam_id": "way/291679214",
+      "notion_title": "Pego do Altar",
+      "notion_url": "https://app.notion.com/p/Pego-do-Altar-3ec74d9b52a5802d8988d7700e9409e5",
+      "name": "Barragem do Pego do Altar",
+      "reservoir_name": "Albufeira de Pego do Altar",
+      "river": "Ribeira das Alcáçovas",
+      "lat": 38.41868,
+      "lon": -8.39197
+    },
+    {
+      "dam_id": "way/304068101",
+      "notion_title": "Caia",
+      "notion_url": "https://app.notion.com/p/Caia-3ec74d9b52a580d8917bca24b844a842",
+      "name": "Barragem do Caia",
+      "reservoir_name": "Albufeira do Caia",
+      "river": "Rio Caia",
+      "lat": 39.00088,
+      "lon": -7.14356
+    },
+    {
+      "dam_id": "way/317384156",
+      "notion_title": "Alfandega da Fé",
+      "notion_url": "https://app.notion.com/p/Alfandega-da-F-3ec74d9b52a5803fad0bc49fcd099443",
+      "name": "Barragem da Estevinha",
+      "reservoir_name": "Albufeira da Estevinha",
+      "river": "Ribeira dos Alambiques",
+      "lat": 41.37069,
+      "lon": -6.95508
+    },
+    {
+      "dam_id": "way/340422063",
+      "notion_title": "Vale do Gaio",
+      "notion_url": "https://app.notion.com/p/Vale-do-Gaio-3ec74d9b52a580189fa3d200beaaff12",
+      "name": "Barragem de Vale do Gaio",
+      "reservoir_name": "Albufeira de Vale do Gaio",
+      "river": "Rio Xarrama",
+      "lat": 38.24774,
+      "lon": -8.29541
+    },
+    {
+      "dam_id": "way/358670282",
+      "notion_title": "Paradela",
+      "notion_url": "https://app.notion.com/p/Paradela-3ec74d9b52a5802cadc2ce89f0df5cda",
+      "name": null,
+      "reservoir_name": "Albufeira da Paradela",
+      "river": "Rio Cávado",
+      "lat": 41.77306,
+      "lon": -7.96028
+    },
+    {
+      "dam_id": "way/360412363",
+      "notion_title": "Magos",
+      "notion_url": "https://app.notion.com/p/Magos-3ec74d9b52a58022b4dcdbf851e2a6d4",
+      "name": "Barragem de Magos",
+      "reservoir_name": "Albufeira de Magos",
+      "river": "Ribeira de Magos",
+      "lat": 38.99662,
+      "lon": -8.68867
+    },
+    {
+      "dam_id": "way/361991590",
+      "notion_title": "Penide",
+      "notion_url": "https://app.notion.com/p/Penide-3ec74d9b52a580d3a863d5a11cf91638",
+      "name": "Barragem de Penide",
+      "reservoir_name": null,
+      "river": "Rio Cávado",
+      "lat": 41.54888,
+      "lon": -8.53708
+    },
+    {
+      "dam_id": "way/366046184",
+      "notion_title": "Monte da Rocha",
+      "notion_url": "https://app.notion.com/p/Monte-da-Rocha-3ec74d9b52a580a0895acce3b5a99788",
+      "name": "Barragem do Monte da Rocha",
+      "reservoir_name": "Albufeira do Monte da Rocha",
+      "river": "Rio Sado",
+      "lat": 37.7282,
+      "lon": -8.29169
+    },
+    {
+      "dam_id": "way/369746884",
+      "notion_title": "Belver",
+      "notion_url": "https://app.notion.com/p/Belver-3ec74d9b52a58002a2c4fa5bbb04acb8",
+      "name": "Barragem de Belver",
+      "reservoir_name": "Albufeira de Belver",
+      "river": "Rio Tejo",
+      "lat": 39.47958,
+      "lon": -7.99791
+    },
+    {
+      "dam_id": "way/51181698",
+      "notion_title": "Campilhas",
+      "notion_url": "https://app.notion.com/p/Campilhas-3ec74d9b52a58083aae2f266cbd83a17",
+      "name": "Barragem de Campilhas",
+      "reservoir_name": "Albufeira de Campilhas",
+      "river": "Ribeira de Campilhas",
+      "lat": 37.84352,
+      "lon": -8.61929
+    },
+    {
+      "dam_id": "way/533091902",
+      "notion_title": "Bemposta",
+      "notion_url": "https://app.notion.com/p/Bemposta-3ec74d9b52a580a7b846e7a9da9bb20a",
+      "name": "Barragem de Bemposta",
+      "reservoir_name": "Albufeira de Bemposta",
+      "river": null,
+      "lat": 41.30045,
+      "lon": -6.46982
+    },
+    {
+      "dam_id": "way/542456411",
+      "notion_title": "Peneireiro",
+      "notion_url": "https://app.notion.com/p/Peneireiro-3ec74d9b52a580138212e2f78655bb1a",
+      "name": "Barragem do Peneireiro",
+      "reservoir_name": "Albufeira do Peneireiro",
+      "river": "Ribeira do Arco",
+      "lat": 41.29278,
+      "lon": -7.17196
+    },
+    {
+      "dam_id": "way/543491324",
+      "notion_title": "Divor",
+      "notion_url": "https://app.notion.com/p/Divor-3ec74d9b52a5806ba030c6927f89b404",
+      "name": "Barragem do Divor",
+      "reservoir_name": "Albufeira do Divor",
+      "river": "Ribeira do Divor",
+      "lat": 38.70037,
+      "lon": -7.92679
+    },
+    {
+      "dam_id": "way/543902578",
+      "notion_title": "Vale das Bicas",
+      "notion_url": "https://app.notion.com/p/Vale-das-Bicas-3ec74d9b52a580d88e63c5327d2383ce",
+      "name": "Barragem de Vale das Bicas",
+      "reservoir_name": "Albufeira de Vale das Bicas",
+      "river": "Ribeira de Landeira",
+      "lat": 38.58733,
+      "lon": -8.61823
+    },
+    {
+      "dam_id": "way/544006010",
+      "notion_title": "Daroeira",
+      "notion_url": "https://app.notion.com/p/Daroeira-3ec74d9b52a580f9ac83fd0c8f88fa78",
+      "name": "Barragem da Daroeira",
+      "reservoir_name": "Albufeira da Daroeira",
+      "river": "Ribeira de Messejana",
+      "lat": 37.90617,
+      "lon": -8.32421
+    },
+    {
+      "dam_id": "way/71588050",
+      "notion_title": "Miranda do Douro",
+      "notion_url": "https://app.notion.com/p/Miranda-do-Douro-3ec74d9b52a580a5a403dd5256820e80",
+      "name": "Barragem de Miranda",
+      "reservoir_name": "Albufeira de Miranda",
+      "river": null,
+      "lat": 41.48969,
+      "lon": -6.2637
+    },
+    {
+      "dam_id": "way/84985422",
+      "notion_title": "Ribeira do Arade",
+      "notion_url": "https://app.notion.com/p/Ribeira-do-Arade-3ec74d9b52a580ef9188d3765743d8a3",
+      "name": "Barragem do Arade",
+      "reservoir_name": "Albufeira do Arade",
+      "river": "Rio Arade",
+      "lat": 37.23921,
+      "lon": -8.37531
+    },
+    {
+      "dam_id": "way/95944609",
+      "notion_title": "Santa Clara-a-Velha",
+      "notion_url": "https://app.notion.com/p/Santa-Clara-a-Velha-3ec74d9b52a58002b966dc4fd4a63176",
+      "name": "Barragem de Santa Clara",
+      "reservoir_name": "Albufeira de Santa Clara",
+      "river": "Rio Mira",
+      "lat": 37.51332,
+      "lon": -8.44274
+    },
+    {
+      "dam_id": "way/96330297",
+      "notion_title": "Pracana",
+      "notion_url": "https://app.notion.com/p/Pracana-3ec74d9b52a580b5865fe36df242f44a",
+      "name": "Barragem de Pracana",
+      "reservoir_name": null,
+      "river": "Rio Ocreza",
+      "lat": 39.56493,
+      "lon": -7.81244
+    },
+    {
+      "dam_id": "way/96917700",
+      "notion_title": "Aguieira",
+      "notion_url": "https://app.notion.com/p/Aguieira-3ec74d9b52a5803387f9e39d9bc62060",
+      "name": "Barragem da Aguieira",
+      "reservoir_name": "Albufeira da Aguieira",
+      "river": "Rio Mondego",
+      "lat": 40.3407,
+      "lon": -8.19727
+    },
+    {
+      "dam_id": "way/98711367",
+      "notion_title": "Castelo de Bode",
+      "notion_url": "https://app.notion.com/p/Castelo-de-Bode-3ec74d9b52a580a6a5b8db5fb0665f4c",
+      "name": "Barragem de Castelo do Bode",
+      "reservoir_name": "Albufeira de Castelo do Bode",
+      "river": "Rio Zêzere",
+      "lat": 39.54269,
+      "lon": -8.31896
+    }
+  ]
+}

@@ -40,6 +40,7 @@ const DAM_LAYERS = [
   ["plants", ["plants-point"]],
   ["submersos", ["submersos-point", "submersos-label"]],
   ["bairros", ["bairros-point", "bairros-label"]],
+  ["arquitectura", ["arquitectura-point", "arquitectura-label"]],
 ];
 const DAM_LAYER_KEYS = new Set(DAM_LAYERS.map(([k]) => k));
 

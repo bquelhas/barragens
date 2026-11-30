@@ -366,6 +366,18 @@ referência de configuração.
 
 ---
 
+## Fontes externas e uso pessoal
+
+Além do OpenStreetMap e do Notion, o site inclui dados de **SNIRH/APA**,
+**NASA POWER**, **CNPGB/APA**, **DGEG** e **Arquitectura Aqui**. Para já, isto
+é **uso pessoal**.
+
+**Se o site for tornado público**, é preciso **pedir autorização** aos
+responsáveis das fontes cujos termos não permitam reutilização — em especial
+CNPGB/APA, Arquitectura Aqui, SIPA/DGPC, DGEG e SNIRH/APA — e confirmar os
+direitos das imagens. Em caso de dúvida, **linkar em vez de copiar**. Ver
+[`docs/09-fontes-e-autorizacoes.md`](docs/09-fontes-e-autorizacoes.md).
+
 ## Licenças e atribuição
 
 * **Código:** MIT (ver `LICENSE`).

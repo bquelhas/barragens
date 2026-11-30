@@ -275,6 +275,11 @@ function wireMapEvents() {
     const dgegHits = dgegLayers.length ? map.queryRenderedFeatures(e.point, { layers: dgegLayers }) : [];
     if (dgegHits.length) { openDgeg(dgegHits[0].properties); return; }
 
+    const aaLayers = ["arquitectura-point", "arquitectura-label"]
+      .filter((id) => map.getLayer(id));
+    const aaHits = aaLayers.length ? map.queryRenderedFeatures(e.point, { layers: aaLayers }) : [];
+    if (aaHits.length) { openAA(aaHits[0].properties); return; }
+
     const curatedLayers = ["submersos-point", "submersos-label", "bairros-point", "bairros-label"]
       .filter((id) => map.getLayer(id));
     const curatedHits = curatedLayers.length ? map.queryRenderedFeatures(e.point, { layers: curatedLayers }) : [];
@@ -442,6 +447,14 @@ function openDgeg(props) {
 function openCurated(feature) {
   layers.clearSelection();
   panel.showCurated(feature.properties || {}, feature.geometry?.coordinates);
+  discover.markSelected(null);
+  writeHash();
+}
+
+/** Mostra o cartão de um equipamento do Arquitectura Aqui. */
+function openAA(props) {
+  layers.clearSelection();
+  panel.showAA(props || {});
   discover.markSelected(null);
   writeHash();
 }
