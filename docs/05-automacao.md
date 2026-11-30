@@ -37,7 +37,10 @@ Detalhes:
 - **Commit por país**: cada país é commitado logo que termina, para o site ir
   mostrando os dados à medida que ficam prontos (o site recarrega a cada 60 s).
 - **Falha de um país não afeta o outro**: o país que falhar não é commitado,
-  mantendo-se os dados bons anteriores.
+  mantendo-se os dados bons anteriores; o loop continua para os restantes.
+- **Validação antes do commit**: depois de extrair, corre
+  `python scripts/validate_data.py` (cascatas, `dam_geoms`, `notion.json`,
+  pontos do Notion). Se falhar, o país não é commitado.
 - **Disparo explícito do Pages**: commits feitos com o `GITHUB_TOKEN` **não**
   disparam outros workflows, por isso o passo final corre
   `gh workflow run pages.yml --ref main`.

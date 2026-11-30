@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import re
 import sys
@@ -130,6 +131,51 @@ def _first(value):
     return value or ""
 
 
+def normalize_text(text: str | None) -> str:
+    """Minúsculas, sem acentos e com espaços normalizados."""
+    text = unicodedata.normalize("NFKD", text or "")
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    return " ".join(text.casefold().split())
+
+
+def is_region_text(text: str | None) -> bool:
+    """True para valores de Localização que não são sítios geocodificáveis."""
+    return normalize_text(text) in {
+        normalize_text(w) for w in config.LOST_CITY_REGION_WORDS
+    }
+
+
+def country_from_text(text: str | None) -> str:
+    """País a partir de uma morada/label ("…, Portugal" / "…, España")."""
+    t = normalize_text(text)
+    if "portugal" in t:
+        return "PT"
+    if "espana" in t or "espanha" in t or "spain" in t:
+        return "ES"
+    return ""
+
+
+def country_of_geo(geo: dict | None) -> str:
+    if not geo:
+        return ""
+    cc = str(geo.get("country_code") or "").lower()
+    if cc in ("pt", "es"):
+        return cc.upper()
+    return country_from_text(geo.get("display_name", ""))
+
+
+def distance_km(a: dict | None, b: dict | None) -> float:
+    """Distância aproximada (km) entre dois dicts com lat/lon."""
+    if not a or not b:
+        return float("inf")
+    lat1, lon1 = math.radians(a["lat"]), math.radians(a["lon"])
+    lat2, lon2 = math.radians(b["lat"]), math.radians(b["lon"])
+    dlat, dlon = lat2 - lat1, lon2 - lon1
+    h = (math.sin(dlat / 2) ** 2
+         + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ** 2)
+    return 2 * 6371.0 * math.asin(min(1.0, math.sqrt(h)))
+
+
 # ---------------------------------------------------------------------------
 # Normalização de propriedades do Notion (API)
 # ---------------------------------------------------------------------------
@@ -200,7 +246,11 @@ def record_from_page(page: dict) -> dict:
         "name": notion_ids.clean_title(prop_text(_prop(props, P_TITLE))) or "(sem título)",
         "tipo_objeto": prop_text(_prop(props, P_TIPO_OBJ)),
         "camadas": prop_list(_prop(props, P_CAMADAS)),
-        "coordenadas": prop_text(_prop(props, P_COORD)) or prop_text(_prop(props, P_LOCALIZACAO)),
+        # `Coordenadas` é o único campo geocodificável. `Localização` costuma ser
+        # uma região ("Norte", "Centro", "Sul") e geocodificá-la produz pontos
+        # arbitrários (ex.: "Norte" -> Açores). Sem coordenadas, ancora-se na
+        # barragem-mãe.
+        "coordenadas": prop_text(_prop(props, P_COORD)),
         "localizacao": prop_text(_prop(props, P_LOCALIZACAO)),
         "rio": prop_text(_prop(props, P_RIO)),
         "tipo": prop_text(_prop(props, P_TIPO)),
@@ -370,17 +420,25 @@ def save_cache(cache: dict):
         json.dumps(cache, ensure_ascii=False, indent=2, sort_keys=True), encoding="utf-8")
 
 
-def geocode(query: str, cache: dict, allow_network: bool) -> dict | None:
+def geocode(query: str, cache: dict, allow_network: bool,
+            country_codes: str = "pt,es") -> dict | None:
     key = (query or "").strip().lower()
-    if not key:
+    # Uma região ("Norte", "Centro", …) não é uma coordenada. Geocodificá-la
+    # devolve sítios arbitrários com o mesmo nome (ex.: "Norte" -> Açores).
+    if not key or is_region_text(query):
         return None
     if key in cache:
-        return cache[key]
+        cached = cache[key]
+        if cached:
+            return cached
+        if not allow_network:
+            return None
+        cache.pop(key, None)  # não guardar falhas para sempre
     if not allow_network:
         return None
     params = urllib.parse.urlencode({
         "q": query, "format": "jsonv2", "limit": 1,
-        "countrycodes": "pt", "addressdetails": 0,
+        "countrycodes": country_codes, "addressdetails": 1,
     })
     req = urllib.request.Request(
         f"{GEOCODE_URL}?{params}", headers={"User-Agent": config.USER_AGENT})
@@ -392,15 +450,16 @@ def geocode(query: str, cache: dict, allow_network: bool) -> dict | None:
         log(f"[geocode] falha em «{query}»: {exc}")
         return None
     if not data:
-        cache[key] = None
         return None
     hit = data[0]
+    address = hit.get("address") or {}
     result = {
         "lat": float(hit["lat"]),
         "lon": float(hit["lon"]),
         "type": hit.get("type", ""),
         "place_rank": hit.get("place_rank"),
         "display_name": hit.get("display_name", ""),
+        "country_code": str(address.get("country_code") or "").lower(),
     }
     cache[key] = result
     log(f"[geocode] «{query}» -> {result['lat']:.5f}, {result['lon']:.5f} ({result['type']})")
@@ -472,13 +531,15 @@ def geocode_precision(geo: dict | None) -> str:
 
 def build_feature(rec: dict, geo: dict | None, barragem: str,
                   anchored: bool = False, prec: str = "boa",
-                  dam_id: str | None = None) -> dict:
+                  dam_id: str | None = None, pais: str = "PT") -> dict:
     name = rec["name"]
     confianca = "confirmado" if (rec.get("arquivos") or rec.get("notas_cr")) else "provavel"
-    local = rec["coordenadas"] or "sem campo Coordenadas"
+    coord_text = rec.get("coordenadas", "")
+    local = coord_text or rec.get("localizacao") or "sem campo Coordenadas"
     if anchored:
-        ressalva = (f"Posição ancorada na barragem «{barragem}» (a povoação situava-se "
-                    f"na sua albufeira; não geocodificada a partir de «{local}») — confirmar.")
+        origem = (f"não geocodificada a partir de «{coord_text}»"
+                  if coord_text else "sem coordenadas utilizáveis")
+        ressalva = (f"Posição ancorada na barragem «{barragem}» ({origem}) — confirmar.")
     elif prec == "grosseira":
         ressalva = (f"Geocodificação de «{local}» resulta num ponto grosseiro "
                     f"({(geo or {}).get('type')}) — confirmar a localização.")
@@ -495,8 +556,8 @@ def build_feature(rec: dict, geo: dict | None, barragem: str,
         "barragem": barragem,
         "dam_id": dam_id,   # liga o ponto à ficha da barragem no mapa
         "rio": rec.get("rio", ""),
-        "local": rec.get("coordenadas", ""),
-        "pais": "PT",
+        "local": local if local != "sem campo Coordenadas" else "",
+        "pais": pais,
         "ano": rec.get("ano", ""),
         "tipo": rec.get("tipo", ""),
         "camadas": ", ".join(rec.get("camadas", [])),
@@ -504,7 +565,8 @@ def build_feature(rec: dict, geo: dict | None, barragem: str,
         "confianca": confianca,
         "fonte": "Notion — Lost Cities - BD",
         "notion_url": rec.get("url") or "",
-        "geocode": (geo or {}).get("display_name", ""),
+        "geocode": ((geo or {}).get("display_name")
+                    or (f"Ancorado na barragem «{barragem}»" if anchored else "")),
         "geocode_rank": (geo or {}).get("place_rank"),
         "geocode_prec": prec,
         "ancorado": anchored or None,
@@ -550,6 +612,9 @@ def update_manifest(keys: list[str]):
         layers[key] = files
         counts[key] = sum(count_features(f) for f in files)
     manifest["total_features"] = sum(counts.values())
+    # O site usa este campo (além de `generated_at`) para detetar alterações
+    # feitas apenas no Notion e recarregar as camadas abertas.
+    manifest["notion_updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     log(f"[manifest] atualizado: {keys} -> total {manifest['total_features']}")
 
@@ -567,39 +632,66 @@ def emit(records: list[dict], cache: dict, allow_network: bool, dry_run: bool) -
     tipo_by_title = {r["name"].strip().lower(): r["tipo_objeto"] for r in records}
     by_name = {r["name"].strip().lower(): r for r in records}
 
-    classified = [(r, k) for r, k in ((r, classify(r)) for r in records) if k]
+    # Índice por posição na lista: dois registos podem ter o mesmo título
+    # ("Venda Nova" como aldeia e como bairro) e não devem sobrepor-se.
+    classified = [(i, r, k) for i, (r, k) in
+                  enumerate((r, classify(r)) for r in records) if k]
 
-    # Barragem-mãe de cada povoação/bairro (via relação).
-    parents = {r["name"]: parent_barragem(r, tipo_by_title) for r, _ in classified}
     resolver = notion_ids.DamResolver()
-    parent_dam_ids = {r["name"]: resolve_parent_dam_id(r, by_name, resolver)
-                      for r, _ in classified}
+    parents: dict[int, str] = {}
+    parent_dam_ids: dict[int, str | None] = {}
+    for i, rec, _kind in classified:
+        parents[i] = parent_barragem(rec, tipo_by_title)
+        parent_dam_ids[i] = resolve_parent_dam_id(rec, by_name, resolver)
 
-    # Ancora: geocodifica a barragem-mãe — o seu campo Coordenadas costuma
-    # ser fiável (ex.: "Barragem da Aguieira").
-    anchors: dict[str, dict | None] = {}
+    # Âncora de recurso: o campo Coordenadas da página da barragem-mãe. Só é
+    # usada quando não há `dam_id` resolvido (e o texto não for uma região).
+    parent_anchors: dict[str, dict | None] = {}
     for p in sorted({v for v in parents.values() if v}):
         brec = by_name.get(p.strip().lower())
         if brec:
-            anchors[p] = geocode(brec.get("coordenadas", ""), cache, allow_network)
+            parent_anchors[p] = geocode(
+                brec.get("coordenadas", ""), cache, allow_network)
 
     buckets: dict[str, list] = {SUBMERSO: [], BAIRRO: []}
     sem_coords = {SUBMERSO: [], BAIRRO: []}
 
-    for rec, kind in classified:
-        own = geocode(rec.get("coordenadas", ""), cache, allow_network)
+    for i, rec, kind in classified:
+        coord_text = rec.get("coordenadas", "")
+        # Geocodificar no país indicado no texto (PT/ES) evita que um nome
+        # espanhol seja procurado só em Portugal.
+        hint = country_from_text(coord_text)
+        own = geocode(coord_text, cache, allow_network,
+                      country_codes=hint.lower() if hint else "pt,es")
         own_prec = geocode_precision(own)
-        parent = parents[rec["name"]]
-        anchor = anchors.get(parent) if parent else None
+
+        parent = parents[i]
+        dam_id = parent_dam_ids[i]
+        detail = resolver.dam_details.get(dam_id) if dam_id else None
+        anchor = detail or parent_anchors.get(parent)
 
         geo, anchored, prec = own, False, own_prec
-        if own_prec != "boa" and anchor:
-            geo, anchored, prec = anchor, True, "boa"
+        if detail:
+            # Um ponto longe da barragem-mãe é quase sempre uma geocodificação
+            # errada (ex.: "Norte" -> Açores). Nesse caso ancora-se no ponto
+            # real da barragem (que temos nos dados do OSM).
+            if (not own or own_prec != "boa"
+                    or distance_km(own, detail) > config.LOST_CITY_MAX_KEEP_KM):
+                geo, anchored, prec = detail, True, "ancorada"
+        elif own_prec != "boa" and anchor:
+            geo, anchored, prec = anchor, True, "ancorada"
+
         if not geo:
             sem_coords[kind].append(rec["name"])
             continue
+
+        pais = (country_from_text(coord_text)
+                or (detail or {}).get("country")
+                or country_of_geo(own)
+                or country_of_geo(anchor)
+                or "PT")
         buckets[kind].append(build_feature(rec, geo, parent, anchored, prec,
-                                           dam_id=parent_dam_ids[rec["name"]]))
+                                           dam_id=dam_id, pais=pais))
 
     if not dry_run:
         save_cache(cache)

@@ -280,8 +280,16 @@ def build_dams(features: list[dict], country: str) -> list[dict]:
                 tags.setdefault(k, v)
 
         priority = {"relation": 3, "way": 2, "node": 1}
-        best_geom = max((features[idx]["geom"] for idx in members),
-                        key=lambda g: (priority[primary["osm_type"]], g.area))
+
+        # A prioridade tem de ser calculada **por membro** e não com o tipo da
+        # feature primária: um nó pode ser a primária (mais tags) e esconder a
+        # linha/polígono que é o contorno real da barragem. Dentro do mesmo tipo,
+        # escolhe-se a geometria com maior área/comprimento (pontos = 0).
+        def _geom_rank(idx):
+            g = features[idx]["geom"]
+            return (priority[features[idx]["osm_type"]], max(g.area, g.length))
+
+        best_geom = features[max(members, key=_geom_rank)]["geom"]
         point = geo.representative_point(best_geom)
 
         dams.append({
@@ -874,7 +882,14 @@ def write_dam_geoms(dams: list[dict]):
     certo zoom, ligada por `dam_id`.
     """
     features = []
+    skipped = 0
     for d in dams:
+        # Uma barragem mapeada apenas como nó não tem contorno: não faz sentido
+        # pôr um `Point` numa camada desenhada com fill/line. Fica só na camada
+        # de pontos (`dams`).
+        if d["geom"].geom_type in ("Point", "MultiPoint"):
+            skipped += 1
+            continue
         props = {
             "dam_id": d["dam_id"],
             "osm_type": d["osm_type"],
@@ -884,6 +899,8 @@ def write_dam_geoms(dams: list[dict]):
             "uso": d["uso"],
         }
         add_feature(features, d, props, simplify_and_round(d["geom"], "dam_geoms"))
+    if skipped:
+        log(f"[saída] dam_geoms: {skipped} barragens só com nó (sem contorno) ignoradas")
     write_layer("dam_geoms", features)
 
 

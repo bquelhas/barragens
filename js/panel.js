@@ -2,7 +2,7 @@
 // Interface: gaveta (camadas/filtros/lista), legenda e ficha da barragem.
 // =====================================================================
 
-import { LAYERS, USO_COLORS, USO_LABELS, USO_ORDER, PALETTE,
+import { LAYERS, USO_COLORS, USO_LABELS, USO_ORDER, USO_INK, PALETTE,
          CONFIANCA_COLORS, CONFIANCA_LABELS, CONFIANCA_ORDER } from "./config.js";
 import { escapeHtml, fmtNumber } from "./utils.js";
 
@@ -171,6 +171,7 @@ export function showDetail(dam) {
   const title = p.name || p.name_pt || p.name_es || "Barragem sem nome";
   const uso = p.uso || "desconhecido";
   const usoColor = USO_COLORS[uso] || USO_COLORS["desconhecido"];
+  const usoInk = USO_INK[uso] || "#ffffff";
 
   // Capa (foto do Notion) com fallback gráfico na cor do uso.
   const hero = `
@@ -182,10 +183,10 @@ export function showDetail(dam) {
 
   const chips = [`<span class="chip">${escapeHtml(p.country || "")}</span>`];
   if (p.river) chips.push(`<span class="chip">${escapeHtml(p.river)}</span>`);
-  chips.push(`<span class="chip uso" style="background:${usoColor}">${escapeHtml(USO_LABELS[uso] || uso)}</span>`);
+  chips.push(`<span class="chip uso" style="background:${usoColor};color:${usoInk}">${escapeHtml(USO_LABELS[uso] || uso)}</span>`);
 
   const facts = [];
-  const addFact = (k, v) => { if (v != null && v !== "") facts.push(`<div class="fact"><div class="k">${escapeHtml(k)}</div><div class="v">${v}</div></div>`); };
+  const addFact = (k, v) => { if (v != null && v !== "") facts.push(`<div class="fact"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(v)}</div></div>`); };
   addFact("Altura", p.height != null ? `${fmtNumber(p.height)} m` : null);
   addFact("Ano", p.start_date);
   addFact("Albufeira", p.reservoir_area_ha != null ? `${fmtNumber(p.reservoir_area_ha)} ha` : null);

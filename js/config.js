@@ -72,6 +72,16 @@ export const USO_LABELS = {
   "desconhecido": "Desconhecido",
 };
 
+// Cor do texto dos chips por uso: as cores claras (âmbar/verde-água/cinza)
+// precisam de tinta escura para cumprir contraste AA.
+export const USO_INK = {
+  "hidroelétrica": "#ffffff",
+  "regadio": "#3b2a00",
+  "abastecimento": "#062e2a",
+  "misto": "#ffffff",
+  "desconhecido": "#1f2328",
+};
+
 export const USO_ORDER = ["hidroelétrica", "regadio", "abastecimento", "misto", "desconhecido"];
 
 export const HIGHLIGHT = PALETTE.related;
@@ -190,13 +200,15 @@ export const CONTOURS = {
 // Localizados nos dados por nome normalizado (sem acentos, minúsculas).
 // São omitidos os que não existirem.
 export const FEATURED = [
-  { name: "Alqueva" },
-  { name: "Aldeadávila" },
-  { name: "Miranda" },
-  { name: "Castelo do Bode" },
+  // O `id` é a forma segura: evita que " Miranda " case com "Presa Arroyo de
+  // la Miranda". O `name` fica como fallback se o id deixar de existir.
+  { name: "Alqueva", id: "relation/19463731" },
+  { name: "Aldeadávila", id: "way/215669321" },
+  { name: "Miranda", id: "way/71588050" },
+  { name: "Castelo do Bode", id: "way/98711367" },
   { name: "Alcántara" },
   { name: "Mequinenza" },
-  { name: "Ribeiradio" },
+  { name: "Ribeiradio", id: "way/689172314" },
 ];
 
 // --- Ficheiros -------------------------------------------------------

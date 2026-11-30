@@ -255,3 +255,46 @@ NOTION_OSM_OVERRIDES = {
     # nomes do titulo desta pagina (estava na mesma "Presa do Rei").
     "Ermal / Guilhofrei": "relation/2462599",
 }
+
+# ---------------------------------------------------------------------------
+# Barragens de fronteira duplicadas (PT/ES)
+# ---------------------------------------------------------------------------
+# O mesmo objecto OSM aparece no extract dos dois países. Este dicionário diz
+# qual é o país "dono" de cada duplicado. É o espelho Python de
+# `DAM_COUNTRY_OVERRIDES` em `js/config.js` (mantém os dois em sincronia).
+DAM_COUNTRY_OVERRIDES = {
+    "node/8380438013": "ES",     # O Caneiro
+    "way/165066319": "PT",       # (sem nome) — Montalegre
+    "way/374350504": "ES",       # (sem nome) — Rosal de la Frontera
+    "way/374350516": "ES",       # (sem nome) — Rosal de la Frontera
+    "way/374350526": "ES",       # (sem nome) — Rosal de la Frontera
+    "way/374350527": "ES",       # (sem nome) — Rosal de la Frontera
+    "way/374351382": "ES",       # (sem nome) — Rosal de la Frontera
+    "way/374355225": "PT",       # (sem nome) — Santo Aleixo da Restauração
+    "relation/10298722": "PT",   # Barragem do Abrilongo
+    "relation/2520396": "PT",    # Barragem de Picote
+    "way/207255601": "ES",       # Salto de Saucelle
+    "way/215669321": "ES",       # Salto de Aldeadávila
+    "way/53085066": "ES",        # Salto de Castro
+    "way/533091902": "PT",       # Barragem de Bemposta
+    "way/533221133": "ES",       # Presa da Frieira
+    "way/647259841": "ES",       # Presa del Arroyo de la Ribera
+    "way/71588050": "PT",        # Barragem de Miranda
+    "way/83809634": "ES",        # Central Hidroelétrica de Cedillo
+    "way/87078962": "ES",        # Barragem do Chança
+}
+
+# ---------------------------------------------------------------------------
+# Aldeias submersas / bairros novos (Lost Cities - BD)
+# ---------------------------------------------------------------------------
+# Valores de `Localização` que não são coordenadas: nunca devem ser
+# geocodificados. Se uma página só tiver isto, o ponto é ancorado na barragem.
+LOST_CITY_REGION_WORDS = {
+    "norte", "centro", "sul", "vale do tejo", "alentejo", "algarve",
+    "beira", "beira baixa", "beira alta", "beira litoral", "tras os montes",
+    "minho", "douro", "ribatejo", "estremadura",
+}
+
+# Distância máxima (km) entre um ponto geocodificado e a barragem-mãe.
+# Acima disto, o ponto é ancorado na barragem (e leva ressalva).
+LOST_CITY_MAX_KEEP_KM = 50.0

@@ -81,7 +81,27 @@ python scripts/fix_reservoir_links.py --apply    # escreve
 É idempotente e não muda geometria nem contagens. Ver
 [02 — Pipeline](02-pipeline-dados.md#correcção-pelo-nome-apply_name_links).
 
+Se as aldeias/bairros do Notion aparecerem em sítios errados (ex.: Açores), ou
+se `dam_geoms` tiver pontos, repara os dados já escritos:
+
+```bash
+python scripts/fix_lost_city_points.py            # ensaio
+python scripts/fix_lost_city_points.py --apply    # ancora na barragem-mãe
+python scripts/fix_dam_geoms_points.py            # remove pontos de dam_geoms
+python scripts/fix_dam_geoms_points.py --apply
+```
+
 ## 7. Validar o trabalho
+
+Validação automática (sem rede):
+
+```bash
+python scripts/validate_data.py
+python scripts/validate_data.py --strict   # avisos também falham
+```
+
+Ela verifica contagens, `notion.json`, cascatas conhecidas, `dam_geoms` sem
+`Point` e pontos do Notion dentro da Península/perto da barragem.
 
 - **Dados**: confirma que `data/manifest.json` tem `generated_at` recente e que
   `counts` não caíram abruptamente; abre o site e verifica a ficha de uma

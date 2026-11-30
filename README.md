@@ -24,10 +24,9 @@ Se estiveres a ver isto no GitHub, o site já pode estar publicado em:
 https://<o-teu-utilizador>.github.io/<o-teu-repo>/
 ```
 
-> **Importante:** neste momento `data/` contém uma **amostra** pequena (algumas
-> barragens conhecidas) para o site funcionar de imediato. O site mostra um
-> aviso amarelo "dados de amostra". Para carregar os dados reais do OSM, segue
-> o passo 4.
+> **Nota:** o repositório já inclui dados reais do OpenStreetMap em `data/`.
+> Se `manifest.json` tiver `"sample": true`, o site mostra um aviso amarelo
+> "dados de amostra"; nesse caso corre o pipeline do passo 4.
 
 ---
 
@@ -293,11 +292,12 @@ A camada de **povoados submersos** junta também uma lista **curada**
 * **Associação espacial:** a ligação barragem↔albufeira↔central é feita por
   proximidade (200 m / 2 km / 3 km). Pode haver falsos positivos (sobretudo em
   vales com várias infraestruturas próximas).
-* **Filtros e agrupamento:** os filtros aplicam-se às barragens individuais.
-  O **clustering** está disponível mas **desligado por defeito** (`CLUSTER.enabled`
-  em `js/config.js`): revelou-se pouco fiável (em testes, o worker não produzia
-  *tiles*). Em vez dele usamos colocação anti-colisão dos ícones + clique por
-  vizinhança, o que mantém o mapa limpo e clicável.
+* **Filtros e agrupamento:** os filtros (país/uso/Notion) aplicam-se também às
+  camadas associadas (contornos, albufeiras, centrais, povoados) e à lista
+  "No mapa". O **clustering** está disponível mas **desligado por defeito**
+  (`CLUSTER.enabled` em `js/config.js`): revelou-se pouco fiável (em testes, o
+  worker não produzia *tiles*). Em vez dele usamos colocação anti-colisão dos
+  ícones + clique por vizinhança, o que mantém o mapa limpo e clicável.
 * **Tamanho:** para Portugal + Espanha, alguns ficheiros podem ficar grandes.
   O pipeline divide automaticamente as camadas maiores por país e o site
   carrega as camadas pesadas só a partir de um certo zoom.
@@ -349,11 +349,13 @@ A camada de **povoados submersos** junta também uma lista **curada**
 
 ## 11. Próximos passos sugeridos
 
-* Correr a extração real e verificar barragens sem nome/uso.
-* Preencher o Notion e ligar as primeiras barragens.
-* Melhorar a associação espacial (usar também o nome do rio).
-* Adicionar a camada de bairros barragistas (fase 2).
-* Opcional: estatísticas (nº de barragens por país/uso) e exportação CSV.
+* Correr `python scripts/validate_data.py` antes de publicar.
+* Preencher o rio das barragens (extrair `waterway=river|stream` próximo) —
+  atualmente o campo `river` vem vazio do OSM.
+* Melhorar a classificação de `uso` (tags `purpose`/`usage` da barragem e
+  valores compostos das albufeiras).
+* Tratar nomes genéricos ("Presa", "Azud", "Compuerta") como sem nome.
+* Opcional: estatísticas por país/uso e exportação CSV.
 
 ## 12. Documentação técnica
 

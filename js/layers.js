@@ -993,6 +993,19 @@ export function setNotion(notion) { state.notion = notion || {}; }
 export function getDam(damId) { return (state.data.dams || []).find((f) => f.properties.dam_id === damId) || null; }
 export function allDams() { return state.data.dams || []; }
 export function allReservoirs() { return state.data.reservoirs || []; }
+
+/** Barragens que passam nos filtros atuais (país/uso/Notion). */
+export function visibleDams() {
+  const f = state.filters;
+  return (state.data.dams || []).filter((d) => {
+    const p = d.properties || {};
+    if (f.country && f.country !== "all" && p.country !== f.country) return false;
+    if (f.usos && f.usos.length > 0 && f.usos.length < USO_ORDER.length
+        && !f.usos.includes(p.uso || "desconhecido")) return false;
+    if (f.onlyNotion && !p.notion_url) return false;
+    return true;
+  });
+}
 export function isLoaded(key) { return state.loaded.has(key); }
 export function selectedDamId() { return state.selectedDam; }
 

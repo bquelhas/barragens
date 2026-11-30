@@ -91,7 +91,10 @@ A configuração está centralizada em dois ficheiros que se **espelham**:
 | `NOTION_COVER_PROPERTY` | `"Foto"` | Propriedade da capa |
 | `NOTION_SUMMARY_PROPERTY` | `"Resumo"` | Propriedade do resumo |
 | `NOTION_PUBLIC_DOMAIN` | `"notion.site"` | Domínio para converter URLs internas |
-| `NOTION_OSM_OVERRIDES` | `{}` (13 entradas) | Ligações **manuais** e **correções** página → `tipo/id` do OSM (nome ambíguo, sem correspondência, id errado, aldeia/bairro sem barragem-mãe). A lista manda: corrige o valor da página quando difere. Usada por `push_notion_osm.py` e `fetch_lost_cities.py` |
+| `NOTION_OSM_OVERRIDES` | `{}` (15 entradas) | Ligações **manuais** e **correções** página → `tipo/id` do OSM (nome ambíguo, sem correspondência, id errado, aldeia/bairro sem barragem-mãe). A lista manda: corrige o valor da página quando difere. Usada por `fetch_notion.py`, `push_notion_osm.py` e `fetch_lost_cities.py` |
+| `DAM_COUNTRY_OVERRIDES` | 19 entradas | País (PT/ES) das barragens de fronteira duplicadas; espelho Python de `DAM_COUNTRY_OVERRIDES` em `js/config.js`. Usado para escolher o ponto/país da cópia certa ao ancorar aldeias e bairros |
+| `LOST_CITY_REGION_WORDS` | `norte`, `centro`, … | Valores de `Localização` que nunca são geocodificados; sem `Coordenadas`, o ponto é ancorado na barragem |
+| `LOST_CITY_MAX_KEEP_KM` | `50.0` | Distância máxima (km) entre o ponto geocodificado e a barragem-mãe; acima disso, ancora-se e escreve-se ressalva |
 
 > O `build_data.py` define ainda `LAYER_KEYS` (camadas que o manifest pode
 > anunciar) e `CURRENT_COUNTRIES` (países da execução atual).
@@ -119,7 +122,7 @@ A configuração está centralizada em dois ficheiros que se **espelham**:
 | Nome | Descrição |
 | --- | --- |
 | `PALETTE` | `water`, `waterOutline`, `waterSelected`, `related`, `notion`, `poi`, `submerged`, `cluster` |
-| `USO_COLORS` / `USO_LABELS` / `USO_ORDER` | Cores, rótulos e ordem dos usos |
+| `USO_COLORS` / `USO_INK` / `USO_LABELS` / `USO_ORDER` | Cores de fundo, cor do texto (contraste AA), rótulos e ordem dos usos |
 | `CONFIANCA_COLORS` / `CONFIANCA_LABELS` / `CONFIANCA_ORDER` | Grau de confiança dos povoados submersos |
 | `HIGHLIGHT`, `NOTION_COLOR` | Cores de destaque |
 

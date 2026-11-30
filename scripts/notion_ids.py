@@ -126,13 +126,36 @@ class DamResolver:
     def __init__(self):
         self.dams: set[str] = set()
         self.res_to_dam: dict[str, str | None] = {}
+        # dam_id -> {lat, lon, country, name}; usado para ancorar pontos sem
+        # coordenadas (aldeias/bairros do Notion) no ponto real da barragem.
+        self.dam_details: dict[str, dict] = {}
         self._load()
 
     def _load(self):
         for f in _iter_features("dams"):
-            dam_id = (f.get("properties") or {}).get("dam_id")
-            if dam_id:
-                self.dams.add(dam_id)
+            p = f.get("properties") or {}
+            dam_id = p.get("dam_id")
+            if not dam_id:
+                continue
+            self.dams.add(dam_id)
+
+            geom = f.get("geometry") or {}
+            coords = geom.get("coordinates")
+            if geom.get("type") != "Point" or not coords:
+                continue
+
+            override = (config.DAM_COUNTRY_OVERRIDES or {}).get(dam_id)
+            current = self.dam_details.get(dam_id)
+            # Para barragens de fronteira, prefere a cópia cujo país é o dono.
+            if current is None or (override and p.get("country") == override
+                                   and current.get("country") != override):
+                self.dam_details[dam_id] = {
+                    "lat": float(coords[1]),
+                    "lon": float(coords[0]),
+                    "country": p.get("country"),
+                    "name": p.get("name"),
+                }
+
         for f in _iter_features("reservoirs"):
             p = f.get("properties") or {}
             rid = p.get("reservoir_id")

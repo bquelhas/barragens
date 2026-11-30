@@ -194,8 +194,22 @@ def build_index(pages: list[dict], resolver: notion_ids.DamResolver) -> dict:
         if tipo and tipo.strip().lower() != "barragem":
             continue
 
+        titulo = page_title(props)
         raw_id = page_id_value(props)
-        dam_id, motivo = resolver.resolve(raw_id)
+
+        # A lista manual é autoritativa: se a página tem uma ligação definida à
+        # mão, é essa que manda (ver `config.NOTION_OSM_OVERRIDES`).
+        manual = notion_ids.manual_dam(titulo)
+        if manual:
+            dam_id, motivo = resolver.resolve(manual)
+            if dam_id:
+                motivo = f"manual ({motivo})"
+            else:
+                log(f"[notion] aviso: ligação manual de {titulo!r} ({manual}) "
+                    f"não existe nos dados — uso o campo OSM")
+                dam_id, motivo = resolver.resolve(raw_id)
+        else:
+            dam_id, motivo = resolver.resolve(raw_id)
         if not dam_id:
             if motivo == "sem id":
                 invalid.append(raw_id or f"<página sem '{OSM_PROPERTY}'/'{config.NOTION_ID_PROPERTY}'>")
@@ -209,7 +223,7 @@ def build_index(pages: list[dict], resolver: notion_ids.DamResolver) -> dict:
             props, config.NOTION_COVER_PROPERTY, "Fotos", "Fotografias")
         meta = {
             "url": public_url(page),
-            "titulo": page_title(props),
+            "titulo": titulo,
             # Prioridade: propriedade "Foto" (Files & Media) -> capa da página.
             "foto_capa": files_url(foto) or extract_cover(page),
             "resumo": text_of(resumo),
@@ -285,6 +299,20 @@ def main():
 
     with out.open("w", encoding="utf-8") as fh:
         json.dump(index, fh, ensure_ascii=False, indent=2, sort_keys=True)
+
+    # O site compara `generated_at` e `notion_updated_at`: sem este campo, uma
+    # alteração só no Notion não faria recarregar os separadores abertos.
+    if out.parent.resolve() == config.DATA_DIR.resolve():
+        manifest_path = config.DATA_DIR / "manifest.json"
+        if manifest_path.exists():
+            try:
+                manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+                manifest["notion_updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+                manifest_path.write_text(
+                    json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+            except Exception as exc:  # noqa: BLE001
+                log(f"[notion] aviso: não atualizei o manifest: {exc}")
+
     log(f"[notion] escrito {out} (atualizado {datetime.now(timezone.utc).isoformat(timespec='seconds')})")
 
 

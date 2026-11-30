@@ -82,15 +82,36 @@ function fillWelcome() {
   }
 }
 
+/** Remove o prefixo de tipo para comparar "Barragem de Miranda" com "Miranda". */
+function featureKey(name) {
+  let t = normalize(name || "");
+  for (const p of ["barragem de ", "barragem da ", "barragem do ", "barragem ",
+    "presa de ", "presa da ", "presa del ", "presa ",
+    "salto de ", "salto del ", "salto ",
+    "embalse de ", "embalse del ", "embalse ",
+    "albufeira de ", "albufeira da ", "albufeira do ", "albufeira ",
+    "encoro de ", "encoro da ", "encoro do ", "encoro "]) {
+    if (t.startsWith(p)) { t = t.slice(p.length); break; }
+  }
+  return t.trim();
+}
+
 /** Encontra uma barragem por `dam_id` (ex.: "way/123") ou por nome. */
 function findDams(dams, wanted) {
-  if (wanted.id) return dams.find((d) => d.properties.dam_id === wanted.id);
+  if (wanted.id) {
+    const byId = dams.find((d) => d.properties.dam_id === wanted.id);
+    if (byId) return byId;
+  }
   const w = normalize(wanted.name || "");
   if (!w) return null;
-  return dams.find((d) => {
-    const p = d.properties;
-    return [p.name, p.name_pt, p.name_es].some((n) => normalize(n || "").includes(w));
-  });
+  const names = (d) => [d.properties.name, d.properties.name_pt, d.properties.name_es]
+    .map(featureKey).filter(Boolean);
+  // Exato primeiro: "Miranda" não deve apanhar "Presa Arroyo de la Miranda".
+  const exact = dams.find((d) => names(d).includes(w));
+  if (exact) return exact;
+  const starts = dams.find((d) => names(d).some((n) => n.startsWith(`${w} `)));
+  if (starts) return starts;
+  return dams.find((d) => names(d).some((n) => n.includes(w)));
 }
 
 // ---------------------------------------------------------------------
@@ -112,7 +133,8 @@ export function refreshList() {
   if (!ul || !map) return;
 
   const bounds = map.getBounds();
-  const dams = (ctx.allDams?.() || []).filter((d) => {
+  const source = ctx.visibleDams?.() || ctx.allDams?.() || [];
+  const dams = source.filter((d) => {
     const [lon, lat] = d.geometry.coordinates;
     return bounds.contains([lon, lat]);
   });

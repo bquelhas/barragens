@@ -9,7 +9,9 @@ Há **dois caminhos** equivalentes, que produzem exatamente os mesmos ficheiros:
 | Geofabrik (.pbf) | `scripts/build_data_pbf.py` | extract oficial do país | **usado pela automação** (fiável) |
 
 O `build_data_pbf.py` **reutiliza** as funções de `build_data.py`
-(associação, classificação de uso, escrita em `data/`).
+(associação, correção pelo nome, classificação de uso, filtragem e escrita em
+`data/`). Em particular, chama `apply_name_links` tal como o caminho Overpass —
+sem isso a correção em cascata perdia-se nas extrações semanais.
 
 ## 1. Fluxo geral
 
@@ -19,15 +21,16 @@ flowchart TD
     B --> C[Agrupar barragens iguais]
     C --> D[Associação espacial:<br/>albufeira + centrais]
     D --> E[Classificar uso]
-    E --> F[Filtrar barragens irrelevantes]
-    F --> G[Ligar/filtrar albufeiras]
-    G --> H[Filtrar infraestruturas por proximidade]
-    H --> I[Simplificar + arredondar]
-    I --> J[Escrever data/*.geojson por país]
-    J --> K[Reconstruir manifest.json]
-    K --> L{Validação:<br/>>= 80% das barragens?}
-    L -- não --> M[Abortar sem commit]
-    L -- sim --> N[Fim]
+    E --> F[Corrigir ligação por nome<br/>apply_name_links]
+    F --> G[Filtrar barragens irrelevantes]
+    G --> H[Ligar/filtrar albufeiras]
+    H --> I[Filtrar infraestruturas por proximidade]
+    I --> J[Simplificar + arredondar]
+    J --> K[Escrever data/*.geojson por país]
+    K --> L[Reconstruir manifest.json]
+    L --> M{Validação:<br/>>= 80% das barragens?}
+    M -- não --> N[Abortar sem commit]
+    M -- sim --> O[Fim]
 ```
 
 ## 2. Camadas extraídas
@@ -245,6 +248,26 @@ Regra partilhada (só stdlib) que decide a ligação pelo **nome**: `name_key`
 normaliza (sem acentos, sem prefixos `barragem`/`albufeira`/`presa`/`encoro`/…,
 pontuação → espaço) e `resolve` devolve as ligações a corrigir e o dono de cada
 albufeira. Ver [02 — Pipeline](02-pipeline-dados.md#correcção-pelo-nome-apply_name_links).
+
+### `fix_lost_city_points.py`
+
+Repara as coordenadas de `submersos_notion.geojson` / `bairros_notion.geojson`.
+O gerador antigo usava `Localização` ("Norte", "Centro", …) como fallback de
+`Coordenadas`; este script ancora os pontos na barragem-mãe (`dam_id`) quando o
+ponto atual está longe ou o texto tem cara de região/autoestrada. Ensaio por
+omissão; `--apply` escreve. É idempotente.
+
+### `fix_dam_geoms_points.py`
+
+Remove `Point` de `dam_geoms_*.geojson` — uma barragem mapeada só como nó não
+tem contorno e um ponto não é desenhável na camada de contorno. O pipeline novo
+já ignora esses casos em `write_dam_geoms`.
+
+### `validate_data.py`
+
+Validação local sem rede: contagens do manifest, `notion.json`, cascatas
+conhecidas, `dam_geoms` sem pontos, albufeiras com `dam_id` válido e pontos do
+Notion dentro da Península/perto da barragem. Sai com código 1 em erro.
 
 ### `build_pois.py`
 

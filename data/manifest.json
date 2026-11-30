@@ -11,7 +11,7 @@
   ],
   "counts": {
     "dams": 3620,
-    "dam_geoms": 3620,
+    "dam_geoms": 3530,
     "reservoirs": 3167,
     "weirs": 6506,
     "plants": 437,
@@ -70,7 +70,7 @@
   "counts_by_country": {
     "ES": {
       "dams": 2837,
-      "dam_geoms": 2837,
+      "dam_geoms": 2761,
       "reservoirs": 1887,
       "weirs": 4134,
       "plants": 195,
@@ -80,7 +80,7 @@
     },
     "PT": {
       "dams": 783,
-      "dam_geoms": 783,
+      "dam_geoms": 769,
       "reservoirs": 1280,
       "weirs": 2372,
       "plants": 242,
@@ -89,6 +89,7 @@
       "conduits": 2946
     }
   },
-  "total_features": 35051,
-  "notion_count": 50
+  "total_features": 34961,
+  "notion_count": 50,
+  "notion_updated_at": "2026-11-30T19:08:43+00:00"
 }

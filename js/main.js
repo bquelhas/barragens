@@ -13,6 +13,7 @@ let map;
 let manifest = null;
 let notion = {};
 let lastGenerated = null;
+let lastNotionUpdated = null;
 const REFRESH_MS = 60000;
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -83,6 +84,7 @@ async function boot() {
   manifest = manifestData;
   notion = notionData || {};
   lastGenerated = manifest?.generated_at || null;
+  lastNotionUpdated = manifest?.notion_updated_at || null;
   showSampleBanner(manifest);
 
   const initial = parseHash();
@@ -104,7 +106,7 @@ async function boot() {
 async function onMapReady(initial) {
   panel.initPanel({
     map, manifest,
-    onFiltersChange: (f) => { layers.applyFilters(f); writeHash(); },
+    onFiltersChange: (f) => { layers.applyFilters(f); discover.refreshList(); writeHash(); },
     onLayerToggle: (key, visible) => { layers.setVisibility(key, visible); panel.setLayerVisible(key, visible); },
     onListSort: (field) => discover.setSort(field),
     onListShow: () => discover.refreshList(),
@@ -128,6 +130,7 @@ async function onMapReady(initial) {
   discover.initDiscover({
     map, manifest,
     allDams: layers.allDams,
+    visibleDams: layers.visibleDams,
     onSelectDam: (damId, coords) => openDamById(damId, coords),
     onHoverDam: (damId) => layers.setHover(damId),
   });
@@ -146,8 +149,13 @@ async function onMapReady(initial) {
 async function checkForUpdates() {
   try {
     const fresh = await fetchJson(`${DATA.manifest}?t=${Date.now()}`, null);
-    if (!fresh || !fresh.generated_at || fresh.generated_at === lastGenerated) return;
-    lastGenerated = fresh.generated_at;
+    if (!fresh) return;
+    const osmChanged = fresh.generated_at && fresh.generated_at !== lastGenerated;
+    const notionChanged = fresh.notion_updated_at
+      && fresh.notion_updated_at !== lastNotionUpdated;
+    if (!osmChanged && !notionChanged) return;
+    lastGenerated = fresh.generated_at || lastGenerated;
+    lastNotionUpdated = fresh.notion_updated_at || lastNotionUpdated;
     manifest = fresh;
     notion = (await fetchJson(`${DATA.notion}?t=${Date.now()}`, {})) || {};
     layers.setNotion(notion);
@@ -234,7 +242,7 @@ function wireMapEvents() {
 function nearestDam(point, maxPx) {
   let best = null;
   let bestD = maxPx;
-  for (const d of layers.allDams()) {
+  for (const d of layers.visibleDams()) {
     const p = map.project(d.geometry.coordinates);
     const dx = p.x - point.x, dy = p.y - point.y;
     const dist = Math.hypot(dx, dy);

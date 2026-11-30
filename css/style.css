@@ -110,7 +110,7 @@ button, input, select { font: inherit; color: inherit; }
 
 .icon-btn, .btn-ghost {
   border: 1px solid var(--border); background: var(--surface-2); border-radius: var(--radius-sm);
-  min-width: 40px; min-height: 40px; padding: 0 10px; cursor: pointer;
+  min-width: 44px; min-height: 44px; padding: 0 10px; cursor: pointer;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: var(--fs-base);
 }
 .btn-ghost { font-weight: 600; }
@@ -221,7 +221,7 @@ fieldset.field { border: none; padding: 0; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   padding: 11px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
-  background: var(--surface-2); cursor: pointer; font-weight: 600; text-decoration: none; min-height: 42px;
+  background: var(--surface-2); cursor: pointer; font-weight: 600; text-decoration: none; min-height: 44px;
 }
 .btn:hover { background: var(--surface-3); }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }

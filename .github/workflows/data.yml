@@ -65,8 +65,12 @@ jobs:
             cc="$(echo "$cc" | tr -d ' ' | tr '[:lower:]' '[:upper:]')"
             echo "========== Extração de $cc =========="
             # Se a extração falhar, este país não é commitado — os dados bons
-            # anteriores mantêm-se.
-            python scripts/build_data_pbf.py --countries "$cc"
+            # anteriores mantêm-se — e o loop continua para o país seguinte.
+            if ! python scripts/build_data_pbf.py --countries "$cc" \
+               || ! python scripts/validate_data.py; then
+              echo "Extração/validação de $cc falhou; continuo com os restantes países."
+              continue
+            fi
 
             git add data/
             if git diff --cached --quiet; then

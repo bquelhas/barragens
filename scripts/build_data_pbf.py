@@ -282,8 +282,11 @@ def run(countries, skip_infra, force):
 
     log("[build] a associar albufeiras e centrais às barragens...")
     build_data.associate(all_dams, all_reservoirs, all_plants)
+    # A regra pelo nome tem de correr também no caminho PBF: sem isto, uma
+    # extração semanal volta a ligar a barragem à albufeira da vizinha (cascata).
+    owner = build_data.apply_name_links(all_dams, all_reservoirs)
     all_dams = build_data.filter_dams(all_dams)
-    all_reservoirs = build_data.link_and_filter_reservoirs(all_reservoirs, all_dams)
+    all_reservoirs = build_data.link_and_filter_reservoirs(all_reservoirs, all_dams, owner)
 
     if not skip_infra:
         dam_points = [geo.to_metric(d["point"]) for d in all_dams]
