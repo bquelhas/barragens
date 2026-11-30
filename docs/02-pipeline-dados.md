@@ -281,22 +281,6 @@ Remove `Point` de `dam_geoms_*.geojson` — uma barragem mapeada só como nó n�
 tem contorno e um ponto não é desenhável na camada de contorno. O pipeline novo
 já ignora esses casos em `write_dam_geoms`.
 
-### `fetch_snirh.py`
-
-Importa a série histórica de armazenamento das albufeiras do SNIRH/APA a
-partir do CSV agregado (86 albufeiras, série diária desde 2001). Gera
-`data/snirh/index.json`, `data/snirh/<codigo>.json` e `data/snirh_map.json`
-(ligação `dam_id`/`reservoir_id` → código SNIRH). O site mostra a série na ficha.
-Ensaio não aplicável: escreve diretamente; `--offline` usa a cache local.
-
-### `fetch_climate.py`
-
-Obtém precipitação e temperatura mensais desde 2001 para cada albufeira com
-SNIRH, via NASA POWER (MERRA-2, sem chave). Gera `data/climate/<codigo>.json`
-e `data/climate/index.json`; a ficha mostra a precipitação anual ao lado da
-série de armazenamento. Para a evolução da água por satélite, a ficha liga ao
-JRC Global Surface Water.
-
 ### `fetch_dgeg.py`
 
 Importa as centrais hidroelétricas licenciadas da DGEG via ArcGIS
@@ -304,13 +288,13 @@ FeatureServer (189 centrais em Portugal continental: potência, proprietário,
 licenças, concelho). Gera `data/dgeg_plants.geojson` e a camada
 `dgeg_plants` no manifest.
 
-### `fetch_cnpgb.py`
+### `fetch_sipa.py`
 
-Percorre a lista pública da CNPGB/APA e as fichas das grandes barragens
-(173 fichas), extraindo tipo, altura, capacidade, ano, bacia, linha de água,
-promotores e coordenadas. Gera `data/cnpgb.json` e `data/cnpgb_map.json`
-(ligação por nome/coordenada a `dam_id`). Scraping pequeno e pausado; uso
-pessoal.
+Usa o espelho público `monumentos.xyzbim.eu` (dados SIPA/DGPC) para ligar
+monumentos às 50 barragens do Notion. Seleciona por nome ou proximidade
+(≤ 5 km), descarrega detalhes apenas dos distritos necessários e gera
+`data/sipa.json`, `data/sipa_map.json` e `data/sipa.geojson`. O SIPA oficial
+está instável/sem API; o link oficial é mantido em cada registo.
 
 ### `build_sipa_scope.py`
 

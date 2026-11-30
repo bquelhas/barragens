@@ -8,20 +8,18 @@ import * as layers from "./layers.js";
 import * as panel from "./panel.js";
 import * as search from "./search.js";
 import * as discover from "./discover.js";
-import { clearHydroCache } from "./hydro.js";
 
 let map;
 let manifest = null;
 let notion = {};
-let snirh = {};
-let cnpgb = {};
 let arquitectura = {};
 let arquitecturaMap = {};
+let sipa = {};
+let sipaMap = {};
 let lastGenerated = null;
 let lastNotionUpdated = null;
-let lastSnirhUpdated = null;
-let lastCnpgbUpdated = null;
 let lastArquitecturaUpdated = null;
+let lastSipaUpdated = null;
 const REFRESH_MS = 60000;
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -85,26 +83,25 @@ async function boot() {
 
   applyTheme(currentTheme(), { restyle: false });
 
-  const [manifestData, notionData, snirhData, cnpgbData,
-    arquitecturaData, arquitecturaMapData] = await Promise.all([
+  const [manifestData, notionData, arquitecturaData, arquitecturaMapData,
+    sipaData, sipaMapData] = await Promise.all([
     fetchJson(DATA.manifest, null),
     fetchJson(DATA.notion, {}),
-    fetchJson(DATA.snirhMap, {}),
-    fetchJson(DATA.cnpgbMap, {}),
     fetchJson(DATA.arquitectura, {}),
     fetchJson(DATA.arquitecturaMap, {}),
+    fetchJson(DATA.sipa, {}),
+    fetchJson(DATA.sipaMap, {}),
   ]);
   manifest = manifestData;
   notion = notionData || {};
-  snirh = snirhData || {};
-  cnpgb = cnpgbData || {};
   arquitectura = arquitecturaData || {};
   arquitecturaMap = arquitecturaMapData || {};
+  sipa = sipaData || {};
+  sipaMap = sipaMapData || {};
   lastGenerated = manifest?.generated_at || null;
   lastNotionUpdated = manifest?.notion_updated_at || null;
-  lastSnirhUpdated = manifest?.snirh_updated_at || null;
-  lastCnpgbUpdated = manifest?.cnpgb_updated_at || null;
   lastArquitecturaUpdated = manifest?.arquitectura_updated_at || null;
+  lastSipaUpdated = manifest?.sipa_updated_at || null;
   showSampleBanner(manifest);
 
   const initial = parseHash();
@@ -136,7 +133,7 @@ async function onMapReady(initial) {
     onSelectDam: (damId, coords) => openDamById(damId, coords),
     onSelectReservoir: (item) => openReservoir(item),
   });
-  layers.init({ map, manifest, notion, snirh, cnpgb, arquitectura, arquitecturaMap });
+  layers.init({ map, manifest, notion, arquitectura, arquitecturaMap, sipa, sipaMap });
   // Pré-carrega (só dados) as camadas curadas, para a ficha poder listá-las.
   layers.preloadLayerData("submersos");
   layers.preloadLayerData("bairros");
@@ -173,35 +170,27 @@ async function checkForUpdates() {
     const osmChanged = fresh.generated_at && fresh.generated_at !== lastGenerated;
     const notionChanged = fresh.notion_updated_at
       && fresh.notion_updated_at !== lastNotionUpdated;
-    const snirhChanged = fresh.snirh_updated_at
-      && fresh.snirh_updated_at !== lastSnirhUpdated;
-    const cnpgbChanged = fresh.cnpgb_updated_at
-      && fresh.cnpgb_updated_at !== lastCnpgbUpdated;
     const arquitecturaChanged = fresh.arquitectura_updated_at
       && fresh.arquitectura_updated_at !== lastArquitecturaUpdated;
-    if (!osmChanged && !notionChanged && !snirhChanged
-        && !cnpgbChanged && !arquitecturaChanged) return;
+    const sipaChanged = fresh.sipa_updated_at
+      && fresh.sipa_updated_at !== lastSipaUpdated;
+    if (!osmChanged && !notionChanged && !arquitecturaChanged && !sipaChanged) return;
     lastGenerated = fresh.generated_at || lastGenerated;
     lastNotionUpdated = fresh.notion_updated_at || lastNotionUpdated;
-    lastSnirhUpdated = fresh.snirh_updated_at || lastSnirhUpdated;
-    lastCnpgbUpdated = fresh.cnpgb_updated_at || lastCnpgbUpdated;
     lastArquitecturaUpdated = fresh.arquitectura_updated_at || lastArquitecturaUpdated;
+    lastSipaUpdated = fresh.sipa_updated_at || lastSipaUpdated;
     manifest = fresh;
     notion = (await fetchJson(`${DATA.notion}?t=${Date.now()}`, {})) || {};
     layers.setNotion(notion);
-    if (snirhChanged || osmChanged) {
-      snirh = (await fetchJson(`${DATA.snirhMap}?t=${Date.now()}`, {})) || {};
-      layers.setSnirh(snirh);
-      clearHydroCache();
-    }
-    if (cnpgbChanged || osmChanged) {
-      cnpgb = (await fetchJson(`${DATA.cnpgbMap}?t=${Date.now()}`, {})) || {};
-      layers.setCnpgb(cnpgb);
-    }
     if (arquitecturaChanged || osmChanged) {
       arquitectura = (await fetchJson(`${DATA.arquitectura}?t=${Date.now()}`, {})) || {};
       arquitecturaMap = (await fetchJson(`${DATA.arquitecturaMap}?t=${Date.now()}`, {})) || {};
       layers.setArquitectura(arquitectura, arquitecturaMap);
+    }
+    if (sipaChanged || osmChanged) {
+      sipa = (await fetchJson(`${DATA.sipa}?t=${Date.now()}`, {})) || {};
+      sipaMap = (await fetchJson(`${DATA.sipaMap}?t=${Date.now()}`, {})) || {};
+      layers.setSipa(sipa, sipaMap);
     }
     await layers.reloadData();
     search.setData(layers.allDams(), layers.allReservoirs());
@@ -279,6 +268,11 @@ function wireMapEvents() {
       .filter((id) => map.getLayer(id));
     const aaHits = aaLayers.length ? map.queryRenderedFeatures(e.point, { layers: aaLayers }) : [];
     if (aaHits.length) { openAA(aaHits[0].properties); return; }
+
+    const sipaLayers = ["sipa-point", "sipa-label"]
+      .filter((id) => map.getLayer(id));
+    const sipaHits = sipaLayers.length ? map.queryRenderedFeatures(e.point, { layers: sipaLayers }) : [];
+    if (sipaHits.length) { openSipa(sipaHits[0].properties); return; }
 
     const curatedLayers = ["submersos-point", "submersos-label", "bairros-point", "bairros-label"]
       .filter((id) => map.getLayer(id));
@@ -455,6 +449,14 @@ function openCurated(feature) {
 function openAA(props) {
   layers.clearSelection();
   panel.showAA(props || {});
+  discover.markSelected(null);
+  writeHash();
+}
+
+/** Mostra o cartão de um monumento SIPA. */
+function openSipa(props) {
+  layers.clearSelection();
+  panel.showSipa(props || {});
   discover.markSelected(null);
   writeHash();
 }

@@ -95,6 +95,7 @@ export const LAYERS = [
   { key: "plants", label: "Centrais hidroelétricas", kind: "point", minzoom: 6, default: true, color: "#c97a2b", legendSwatch: "circle" },
   { key: "dgeg_plants", label: "Centrais licenciadas (DGEG)", kind: "outline", minzoom: 10, default: false, color: "#7a5c3e", legendSwatch: "polygon" },
   { key: "arquitectura", label: "Arquitectura Aqui", kind: "curated", minzoom: 9, default: true, color: "#8a5a44", legendSwatch: "circle" },
+  { key: "sipa", label: "Património (SIPA)", kind: "curated", minzoom: 9, default: false, color: "#7a5c3e", legendSwatch: "circle" },
   { key: "weirs", label: "Açudes", kind: "point", minzoom: 11, default: false, color: "#7fa6bd", legendSwatch: "circle" },
   { key: "substations", label: "Subestações", kind: "point", minzoom: 9, default: false, color: "#8e7cc3", legendSwatch: "circle" },
   { key: "power_lines", label: "Linhas elétricas", kind: "line", minzoom: 8, default: false, color: "#c8892b", legendSwatch: "line" },
@@ -217,12 +218,10 @@ export const FEATURED = [
 export const DATA = {
   manifest: "data/manifest.json",
   notion: "data/notion.json",
-  snirhMap: "data/snirh_map.json",
-  snirhDir: "data/snirh",
-  cnpgbMap: "data/cnpgb_map.json",
-  climateDir: "data/climate",
   arquitectura: "data/arquitectura_aqui.json",
   arquitecturaMap: "data/arquitectura_aqui_map.json",
+  sipa: "data/sipa.json",
+  sipaMap: "data/sipa_map.json",
 };
 
 // --- Clustering (despoluição em zoom baixo) --------------------------

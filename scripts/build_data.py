@@ -603,7 +603,7 @@ def simplify_and_round(geometry, layer: str):
 # Todas as camadas que o manifest pode anunciar.
 LAYER_KEYS = ["dams", "dam_geoms", "reservoirs", "weirs", "plants",
               "substations", "power_lines", "conduits", "pois", "bairros",
-              "submersos", "dgeg_plants", "arquitectura"]
+              "submersos", "dgeg_plants", "arquitectura", "sipa"]
 
 # Países processados na execução atual (definido em `run`).
 CURRENT_COUNTRIES: list[str] = []

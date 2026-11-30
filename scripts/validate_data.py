@@ -160,6 +160,29 @@ def main() -> int:
             if did not in dam_by_id:
                 errors.append(f"notion.json: {did} não existe nos dados")
 
+    # --- SIPA ------------------------------------------------------------
+    sipa_path = config.DATA_DIR / "sipa.json"
+    if sipa_path.exists():
+        sipa = json.loads(sipa_path.read_text(encoding="utf-8"))
+        recs = sipa.get("records") or {}
+        for mid, rec in recs.items():
+            if not rec.get("name"):
+                errors.append(f"sipa: registo {mid} sem nome")
+            if not (rec.get("url") or rec.get("official_url")):
+                errors.append(f"sipa: registo {mid} sem URL")
+            did = rec.get("dam_id")
+            if did and did not in dam_by_id:
+                errors.append(f"sipa: registo {mid} aponta para dam_id inexistente ({did})")
+        smap_path = config.DATA_DIR / "sipa_map.json"
+        if smap_path.exists():
+            smap = json.loads(smap_path.read_text(encoding="utf-8")).get("dams") or {}
+            for did, ids in smap.items():
+                if did not in dam_by_id:
+                    errors.append(f"sipa_map: dam_id inexistente {did}")
+                for mid in ids:
+                    if str(mid) not in recs:
+                        errors.append(f"sipa_map: registo {mid} não existe em sipa.json")
+
     # --- pontos do Notion ------------------------------------------------
     for layer, fname in (("submersos", "submersos_notion.geojson"),
                          ("bairros", "bairros_notion.geojson")):

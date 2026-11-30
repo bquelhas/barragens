@@ -5,7 +5,6 @@
 import { LAYERS, USO_COLORS, USO_LABELS, USO_ORDER, USO_INK, PALETTE,
          CONFIANCA_COLORS, CONFIANCA_LABELS, CONFIANCA_ORDER } from "./config.js";
 import { escapeHtml, fmtNumber } from "./utils.js";
-import { renderHydro } from "./hydro.js";
 
 let dom = {};
 let hooks = {};
@@ -173,7 +172,6 @@ export function showDetail(dam) {
   const uso = p.uso || "desconhecido";
   const usoColor = USO_COLORS[uso] || USO_COLORS["desconhecido"];
   const usoInk = USO_INK[uso] || "#ffffff";
-  const c = p.cnpgb || {};
 
   // Capa (foto do Notion) com fallback gráfico na cor do uso.
   const hero = `
@@ -184,24 +182,18 @@ export function showDetail(dam) {
     </div>`;
 
   const chips = [`<span class="chip">${escapeHtml(p.country || "")}</span>`];
-  const river = p.river || c.watercourse;
-  if (river) chips.push(`<span class="chip">${escapeHtml(river)}</span>`);
+  if (p.river) chips.push(`<span class="chip">${escapeHtml(p.river)}</span>`);
   chips.push(`<span class="chip uso" style="background:${usoColor};color:${usoInk}">${escapeHtml(USO_LABELS[uso] || uso)}</span>`);
 
   const facts = [];
   const addFact = (k, v) => { if (v != null && v !== "") facts.push(`<div class="fact"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(v)}</div></div>`); };
-  const altura = p.height != null ? p.height : c.height_foundation_m;
-  addFact("Altura", altura != null ? `${fmtNumber(altura)} m` : null);
-  addFact("Ano", p.start_date || c.year);
+  addFact("Altura", p.height != null ? `${fmtNumber(p.height)} m` : null);
+  addFact("Ano", p.start_date);
   addFact("Albufeira", p.reservoir_area_ha != null ? `${fmtNumber(p.reservoir_area_ha)} ha` : null);
-  addFact("Capacidade", c.capacity_total_hm3 != null ? `${fmtNumber(c.capacity_total_hm3)} hm³` : null);
-  addFact("Tipo", c.dam_type || p.dam_type);
   addFact("Potência", p.plant_power_mw != null ? `${fmtNumber(p.plant_power_mw)} MW` : null);
 
   const notionBtn = p.notion_url
     ? `<a class="btn notion block" href="${escapeHtml(p.notion_url)}" target="_blank" rel="noopener">Ver no Notion</a>` : "";
-  const cnpgbBtn = c.url
-    ? `<a class="btn block" href="${escapeHtml(c.url)}" target="_blank" rel="noopener">Ficha CNPGB</a>` : "";
   const aa = p.arquitectura || [];
   const aaBox = aa.length ? `<div class="related-box">
       <div class="related-title">Arquitectura Aqui · equipamentos na região</div>
@@ -211,6 +203,17 @@ export function showDetail(dam) {
         ${it.date ? `<span class="small muted"> · ${escapeHtml(it.date)}</span>` : ""}</div>
       </div>`).join("")}
       <div class="small muted">Fonte: <a href="https://arquitecturaaqui.eu" target="_blank" rel="noopener">Arquitectura Aqui</a> (equipamentos de uso coletivo, 1939–1985).</div>
+    </div>` : "";
+  const sipa = p.sipa || [];
+  const sipaBox = sipa.length ? `<div class="related-box">
+      <div class="related-title">Património (SIPA) · na região</div>
+      ${sipa.map((it) => `<div class="aa-item">
+        <div><a href="${escapeHtml(it.url || it.official_url || "#")}" target="_blank" rel="noopener">${escapeHtml(it.name)}</a>
+        ${it.type ? `<span class="small muted"> · ${escapeHtml(it.type)}</span>` : ""}
+        ${it.match ? `<span class="small muted"> · ${escapeHtml(it.match)}${it.distance_km != null ? ` ${fmtNumber(it.distance_km, 1)} km` : ""}</span>` : ""}
+        ${it.protection ? `<div class="small muted">${escapeHtml(it.protection)}</div>` : ""}</div>
+      </div>`).join("")}
+      <div class="small muted">Fonte: SIPA / DGPC · registos por nome ou proximidade (≤5 km).</div>
     </div>` : "";
   const resumo = p.notion_resumo ? `<p class="muted">${escapeHtml(p.notion_resumo)}</p>` : "";
 
@@ -231,10 +234,9 @@ export function showDetail(dam) {
       ${resumo}
       ${facts.length ? `<div class="facts">${facts.join("")}</div>` : ""}
       ${p.reservoir_name ? `<p class="small muted">Albufeira: ${escapeHtml(p.reservoir_name)}</p>` : ""}
-      <div id="detail-hydro" class="hydro-box" hidden></div>
       ${notionBtn}
-      ${cnpgbBtn}
       ${aaBox}
+      ${sipaBox}
       <div id="detail-related" class="related-box"><span class="muted small">A procurar rede elétrica relacionada…</span></div>
       <div id="detail-curated" class="curated-box" hidden></div>
 
@@ -255,7 +257,6 @@ export function showDetail(dam) {
   `;
 
   dom.detail.hidden = false;
-  if (p.snirh_code) renderHydro(p.snirh_code);
   // No telemóvel, abre a meio (bottom sheet).
   if (matchMedia("(max-width: 780px)").matches) setSheet("half");
   document.getElementById("copy-id")?.addEventListener("click", (e) => copyId(p.dam_id, e.currentTarget));
@@ -286,18 +287,6 @@ function techText(p) {
     `Fonte do uso: ${p.uso_fonte || "—"}`,
   ];
   if (p.reservoir_name) lines.push(`Albufeira associada: ${p.reservoir_name}${p.reservoir_area_ha != null ? ` (${p.reservoir_area_ha} ha)` : ""}`);
-  if (p.cnpgb) {
-    const c = p.cnpgb;
-    lines.push(
-      `CNPGB: ${c.name || "—"}`,
-      `Tipo (CNPGB): ${c.dam_type || "—"}`,
-      `Capacidade total: ${c.capacity_total_hm3 != null ? `${c.capacity_total_hm3} hm³` : "—"}`,
-      `Altura (fundação): ${c.height_foundation_m != null ? `${c.height_foundation_m} m` : "—"}`,
-      `Bacia: ${c.basin || "—"}`,
-      `Linha de água: ${c.watercourse || "—"}`,
-      `Promotor: ${c.promoter || "—"}`,
-      `Dono (RSB): ${c.owner || "—"}`);
-  }
   return lines.join("\n");
 }
 
@@ -379,13 +368,11 @@ export function showReservoir(p) {
         ${usage ? `<span class="chip">${escapeHtml(usage)}</span>` : ""}
       </div>
       ${facts.length ? `<div class="facts">${facts.join("")}</div>` : ""}
-      <div id="detail-hydro" class="hydro-box" hidden></div>
       ${p.dam_id
         ? `<button class="btn primary block" id="res-dam" type="button">Ver a barragem</button>`
         : `<p class="muted small">Sem barragem associada no OpenStreetMap.</p>`}
     </div>`;
   dom.detail.hidden = false;
-  if (p.snirh_code) renderHydro(p.snirh_code);
   if (matchMedia("(max-width: 780px)").matches) setSheet("half");
   document.getElementById("res-dam")?.addEventListener("click", () => hooks.onOpenDamById?.(p.dam_id));
 }
@@ -507,6 +494,38 @@ export function showAA(p) {
   dom.detail.hidden = false;
   if (matchMedia("(max-width: 780px)").matches) setSheet("half");
   document.getElementById("aa-dam")?.addEventListener("click", () => hooks.onOpenDamById?.(p.dam_id));
+}
+
+/** Cartão de um monumento SIPA. */
+export function showSipa(p) {
+  const facts = [];
+  const addFact = (k, v) => { if (v != null && v !== "") facts.push(`<div class="fact"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(v)}</div></div>`); };
+  addFact("Tipo", p.type);
+  addFact("Proteção", p.protection);
+  addFact("Concelho", p.municipality);
+  addFact("Distrito", p.district);
+  const link = p.url
+    ? `<a class="btn block" href="${escapeHtml(p.url)}" target="_blank" rel="noopener">Ver no SIPA (espelho)</a>`
+    : "";
+  dom.detailBody.innerHTML = `
+    <div class="ficha-hero"><div class="hero-fallback">${heroSvg("#7a5c3e")}</div></div>
+    <div class="ficha-body">
+      <h2 class="ficha-title">${escapeHtml(p.name || "Monumento SIPA")}</h2>
+      <div class="chips">
+        <span class="chip">PT</span>
+        <span class="chip uso" style="background:#7a5c3e;color:#fff">SIPA</span>
+        ${p.match ? `<span class="chip">${escapeHtml(p.match)}</span>` : ""}
+      </div>
+      ${facts.length ? `<div class="facts">${facts.join("")}</div>` : ""}
+      ${p.description ? `<p class="small">${escapeHtml(p.description)}</p>` : ""}
+      ${link}
+      ${p.official_url ? `<a class="btn block" href="${escapeHtml(p.official_url)}" target="_blank" rel="noopener">Página oficial SIPA</a>` : ""}
+      ${p.dam_id ? `<button class="btn block" id="sipa-dam" type="button">Ver a barragem</button>` : ""}
+      <p class="small muted">Fonte: SIPA / DGPC. Dados via espelho XYZ BIM; confirmar no SIPA oficial.</p>
+    </div>`;
+  dom.detail.hidden = false;
+  if (matchMedia("(max-width: 780px)").matches) setSheet("half");
+  document.getElementById("sipa-dam")?.addEventListener("click", () => hooks.onOpenDamById?.(p.dam_id));
 }
 
 /** Mostra a data dos dados + contagens (usado no ecrã de boas-vindas). */

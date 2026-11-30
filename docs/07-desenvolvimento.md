@@ -96,16 +96,11 @@ python scripts/fix_uso.py --apply                 # recalcula uso (usage compost
 python scripts/enrich_rivers.py --countries ES
 python scripts/enrich_rivers.py --countries ES --apply
 
-# Série histórica de armazenamento (SNIRH)
-python scripts/fetch_snirh.py
-python scripts/fetch_snirh.py --offline   # usa cache local
-python scripts/fetch_climate.py            # precipitação/temperatura (NASA POWER)
-
-# Fontes técnicas/patrimoniais
+# Fontes externas
 python scripts/fetch_dgeg.py             # centrais licenciadas (DGEG)
-python scripts/fetch_cnpgb.py            # fichas das grandes barragens (CNPGB)
 python scripts/fetch_arquitectura_aqui.py # equipamentos perto das barragens
 python scripts/build_sipa_scope.py       # âmbito SIPA: barragens do Notion
+python scripts/fetch_sipa.py             # património SIPA ligado às barragens
 ```
 
 ## 7. Validar o trabalho

@@ -12,10 +12,10 @@ const state = {
   map: null,
   manifest: null,
   notion: {},
-  snirh: {},
-  cnpgb: {},
   arquitectura: {},
   arquitecturaMap: {},
+  sipa: {},
+  sipaMap: {},
   loaded: new Set(),
   loading: {},
   data: {},
@@ -41,6 +41,7 @@ const DAM_LAYERS = [
   ["submersos", ["submersos-point", "submersos-label"]],
   ["bairros", ["bairros-point", "bairros-label"]],
   ["arquitectura", ["arquitectura-point", "arquitectura-label"]],
+  ["sipa", ["sipa-point", "sipa-label"]],
 ];
 const DAM_LAYER_KEYS = new Set(DAM_LAYERS.map(([k]) => k));
 
@@ -350,9 +351,8 @@ async function loadLayerData(key) {
 
   if (key === "dams") {
     attachNotion(features);
-    attachSnirh(features);
-    attachCnpgb(features);
     attachArquitectura(features);
+    attachSipa(features);
     const unicas = dedupeDams(features);
     computeDamSizes(unicas);
     buildFidIndex(unicas);
@@ -361,8 +361,6 @@ async function loadLayerData(key) {
   }
 
   const unicas = dedupe(features, key);
-  attachSnirh(unicas);
-  attachCnpgb(unicas);
   state.data[key] = unicas;
   return { type: "FeatureCollection", features: unicas };
 }
@@ -434,16 +432,6 @@ function attachNotion(features) {
   }
 }
 
-/** Liga cada barragem à ficha técnica da CNPGB (quando existe). */
-function attachCnpgb(features) {
-  const map = (state.cnpgb && state.cnpgb.dams) || {};
-  for (const f of features) {
-    const p = f.properties;
-    if (!p) continue;
-    p.cnpgb = map[p.dam_id] || null;
-  }
-}
-
 /** Liga equipamentos do Arquitectura Aqui à barragem (até 8 por ficha). */
 function attachArquitectura(features) {
   const byDam = (state.arquitecturaMap && state.arquitecturaMap.dams) || {};
@@ -458,15 +446,22 @@ function attachArquitectura(features) {
   }
 }
 
-/** Liga cada barragem/albufeira ao código SNIRH (série histórica). */
-function attachSnirh(features) {
-  const map = state.snirh || {};
+/** Liga monumentos SIPA à barragem (até 8 por ficha). */
+function attachSipa(features) {
+  const byDam = (state.sipaMap && state.sipaMap.dams) || {};
+  const records = (state.sipa && state.sipa.records) || {};
   for (const f of features) {
     const p = f.properties;
     if (!p) continue;
-    p.snirh_code = (map.dams && map.dams[p.dam_id])
-      || (map.reservoirs && map.reservoirs[p.reservoir_id])
-      || null;
+    p.sipa = (byDam[p.dam_id] || [])
+      .map((id) => records[id] || records[String(id)])
+      .filter(Boolean)
+      .sort((a, b) => {
+        const am = a.match === "nome" ? 0 : 1;
+        const bm = b.match === "nome" ? 0 : 1;
+        return am - bm || (a.distance_km || 999) - (b.distance_km || 999);
+      })
+      .slice(0, 8);
   }
 }
 
@@ -1037,11 +1032,13 @@ export async function reloadData() {
 // ---------------------------------------------------------------------
 
 export function setNotion(notion) { state.notion = notion || {}; }
-export function setSnirh(map) { state.snirh = map || {}; }
-export function setCnpgb(map) { state.cnpgb = map || {}; }
 export function setArquitectura(records, map) {
   state.arquitectura = records || {};
   state.arquitecturaMap = map || {};
+}
+export function setSipa(records, map) {
+  state.sipa = records || {};
+  state.sipaMap = map || {};
 }
 export function getDam(damId) { return (state.data.dams || []).find((f) => f.properties.dam_id === damId) || null; }
 export function allDams() { return state.data.dams || []; }
