@@ -5,9 +5,11 @@ import { DATA } from "./config.js";
 import { fetchJson, fmtNumber } from "./utils.js";
 
 const cache = new Map();
+const climateCache = new Map();
 
 export function clearHydroCache() {
   cache.clear();
+  climateCache.clear();
 }
 
 function niceDate(iso) {
@@ -41,6 +43,44 @@ function sparkline(points, width = 640, height = 150) {
   </svg>`;
 }
 
+function annualClimate(monthly) {
+  const by = new Map();
+  for (const row of monthly || []) {
+    if (!Array.isArray(row) || row.length < 2 || !/^\d{4}-\d{2}$/.test(row[0])) continue;
+    const year = row[0].slice(0, 4);
+    const b = by.get(year) || { p: 0, t: 0, n: 0 };
+    if (Number.isFinite(row[1])) b.p += row[1];
+    if (Number.isFinite(row[2])) { b.t += row[2]; b.n += 1; }
+    by.set(year, b);
+  }
+  return [...by.entries()]
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .map(([year, b]) => [year, Math.round(b.p), b.n ? (b.t / b.n) : null]);
+}
+
+function climateChart(annual, width = 640, height = 90) {
+  if (!annual.length) return "";
+  const shown = annual.slice(-20);
+  const max = Math.max(...shown.map((a) => a[1]), 1);
+  const pad = 4;
+  const bw = (width - pad * 2) / shown.length;
+  const bars = shown.map((a, i) => {
+    const h = (a[1] / max) * (height - 22);
+    const x = pad + i * bw;
+    return `<rect x="${(x + 1).toFixed(1)}" y="${(height - 16 - h).toFixed(1)}"
+      width="${Math.max(1, bw - 2).toFixed(1)}" height="${h.toFixed(1)}" class="hydro-rain"
+      ><title>${a[0]}: ${fmtNumber(a[1])} mm${a[2] != null ? ` · ${fmtNumber(a[2], 1)} °C` : ""}</title></rect>`;
+  }).join("");
+  return `<div class="hydro-subtitle">Precipitação anual · NASA POWER</div>
+    <svg class="hydro-climate-chart" viewBox="0 0 ${width} ${height}" role="img"
+      aria-label="Precipitação anual na região da albufeira">
+      ${bars}
+      <text x="${pad}" y="${height - 2}" class="hydro-axis">${shown[0][0]}</text>
+      <text x="${width - pad}" y="${height - 2}" text-anchor="end" class="hydro-axis">${shown[shown.length - 1][0]}</text>
+      <text x="${pad}" y="10" class="hydro-axis">máx. ${fmtNumber(max)} mm</text>
+    </svg>`;
+}
+
 /** Desenha a série no contentor `#detail-hydro` (se existir). */
 export async function renderHydro(code, containerId = "detail-hydro") {
   if (!code) return null;
@@ -54,6 +94,11 @@ export async function renderHydro(code, containerId = "detail-hydro") {
   if (!data) {
     data = await fetchJson(`${DATA.snirhDir}/${encodeURIComponent(code)}.json`, null);
     if (data) cache.set(code, data);
+  }
+  let climate = climateCache.get(code);
+  if (!climate) {
+    climate = await fetchJson(`${DATA.climateDir}/${encodeURIComponent(code)}.json`, null);
+    if (climate) climateCache.set(code, climate);
   }
 
   // A ficha pode ter sido substituída enquanto o pedido estava em curso.
@@ -80,6 +125,7 @@ export async function renderHydro(code, containerId = "detail-hydro") {
   const cap = Number(data.capacity_hm3);
   const pct = cap ? (last[1] / cap) * 100 : null;
   const maxPoint = points.find((p) => p[1] === max);
+  const climateHtml = climateChart(annualClimate(climate?.monthly));
 
   el.innerHTML = `
     <div class="hydro-head">
@@ -94,6 +140,11 @@ export async function renderHydro(code, containerId = "detail-hydro") {
     <div class="hydro-foot muted">
       <span>${data.name || code}${data.basin ? ` · bacia do ${data.basin}` : ""}</span>
       <span>${data.capacity_hm3 ? `Capacidade ${fmtNumber(cap)} hm³` : ""}</span>
+    </div>
+    ${climateHtml}
+    <div class="hydro-foot muted">
+      <span>Clima: NASA POWER (MERRA-2)</span>
+      <a href="https://global-surface-water.appspot.com/" target="_blank" rel="noopener">Água por satélite (JRC)</a>
     </div>`;
   return data;
 }

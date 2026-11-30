@@ -219,6 +219,7 @@ export const DATA = {
   snirhMap: "data/snirh_map.json",
   snirhDir: "data/snirh",
   cnpgbMap: "data/cnpgb_map.json",
+  climateDir: "data/climate",
   arquitectura: "data/arquitectura_aqui.json",
   arquitecturaMap: "data/arquitectura_aqui_map.json",
 };

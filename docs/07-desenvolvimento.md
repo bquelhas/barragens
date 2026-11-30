@@ -99,6 +99,7 @@ python scripts/enrich_rivers.py --countries ES --apply
 # Série histórica de armazenamento (SNIRH)
 python scripts/fetch_snirh.py
 python scripts/fetch_snirh.py --offline   # usa cache local
+python scripts/fetch_climate.py            # precipitação/temperatura (NASA POWER)
 
 # Fontes técnicas/patrimoniais
 python scripts/fetch_dgeg.py             # centrais licenciadas (DGEG)

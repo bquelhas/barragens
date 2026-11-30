@@ -26,6 +26,7 @@ validação.
 | `notion_updated_at` | ISO-8601 (UTC) | Última atualização de dados do Notion; o site usa-o para recarregar separadores abertos |
 | `snirh_updated_at` | ISO-8601 (UTC) | Última importação das séries do SNIRH |
 | `snirh_count` | int | Nº de albufeiras com série SNIRH |
+| `climate_updated_at` / `climate_count` | ISO / int | Última importação climática (NASA POWER) |
 | `cnpgb_updated_at` / `cnpgb_count` | ISO / int | Última importação das fichas CNPGB |
 | `dgeg_updated_at` | ISO-8601 (UTC) | Última importação das centrais DGEG |
 | `arquitectura_updated_at` / `arquitectura_count` | ISO / int | Última importação do Arquitectura Aqui |
@@ -245,6 +246,8 @@ o gráfico amostra para ~900 pontos.
 - `data/arquitectura_aqui.json` / `data/arquitectura_aqui_map.json` —
   equipamentos de uso coletivo do projeto Arquitectura Aqui perto das barragens
   (`dam_id -> [ids]`; cada registo tem nome, data, URL, imagem e descrição).
+- `data/climate/<codigo>.json` — série mensal de precipitação e temperatura
+  desde 2001 (NASA POWER/MERRA-2), usada para a precipitação anual na ficha.
 
 Estes ficheiros são carregados no arranque (mapas pequenos) ou sob demanda
 (SNIRH). As séries/imagens grandes ficam em ficheiros separados.

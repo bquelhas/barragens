@@ -289,6 +289,14 @@ partir do CSV agregado (86 albufeiras, série diária desde 2001). Gera
 (ligação `dam_id`/`reservoir_id` → código SNIRH). O site mostra a série na ficha.
 Ensaio não aplicável: escreve diretamente; `--offline` usa a cache local.
 
+### `fetch_climate.py`
+
+Obtém precipitação e temperatura mensais desde 2001 para cada albufeira com
+SNIRH, via NASA POWER (MERRA-2, sem chave). Gera `data/climate/<codigo>.json`
+e `data/climate/index.json`; a ficha mostra a precipitação anual ao lado da
+série de armazenamento. Para a evolução da água por satélite, a ficha liga ao
+JRC Global Surface Water.
+
 ### `fetch_dgeg.py`
 
 Importa as centrais hidroelétricas licenciadas da DGEG via ArcGIS

@@ -241,6 +241,9 @@ fieldset.field { border: none; padding: 0; }
 .hydro-line { fill: none; stroke: #2f7fb5; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
 .hydro-axis { fill: var(--text-muted); font-size: 9px; }
 .hydro-foot { color: var(--text-muted); margin-top: 4px; }
+.hydro-subtitle { font-size: var(--fs-xs); font-weight: 600; margin-top: 8px; color: var(--text-muted); }
+.hydro-climate-chart { width: 100%; height: auto; display: block; margin-top: 2px; }
+.hydro-rain { fill: color-mix(in srgb, #2f7fb5 60%, var(--surface-2)); }
 
 .related-box { margin: 12px 0 6px; padding: 10px; border: 1px solid var(--border); border-left: 4px solid var(--related); border-radius: var(--radius-sm); background: var(--surface-2); }
 .related-box .related-title { font-weight: 700; font-size: var(--fs-sm); margin-bottom: 4px; }
