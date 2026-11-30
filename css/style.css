@@ -230,6 +230,18 @@ fieldset.field { border: none; padding: 0; }
 [data-theme="dark"] .btn.notion { background: #ece9e3; color: #14161a; border-color: #ece9e3; }
 .btn.block { width: 100%; }
 
+/* Série histórica SNIRH na ficha */
+.hydro-box { margin: 12px 0 6px; padding: 10px; border: 1px solid var(--border); border-left: 4px solid #2f7fb5; border-radius: var(--radius-sm); background: var(--surface-2); }
+.hydro-head, .hydro-foot { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: var(--fs-xs); }
+.hydro-head { margin-bottom: 6px; }
+.hydro-title { font-weight: 700; }
+.hydro-current { color: var(--accent); font-weight: 700; }
+.hydro-chart { width: 100%; height: auto; display: block; margin: 4px 0; }
+.hydro-area { fill: color-mix(in srgb, #2f7fb5 18%, transparent); }
+.hydro-line { fill: none; stroke: #2f7fb5; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.hydro-axis { fill: var(--text-muted); font-size: 9px; }
+.hydro-foot { color: var(--text-muted); margin-top: 4px; }
+
 .related-box { margin: 12px 0 6px; padding: 10px; border: 1px solid var(--border); border-left: 4px solid var(--related); border-radius: var(--radius-sm); background: var(--surface-2); }
 .related-box .related-title { font-weight: 700; font-size: var(--fs-sm); margin-bottom: 4px; }
 

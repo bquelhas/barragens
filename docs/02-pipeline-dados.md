@@ -281,6 +281,14 @@ Remove `Point` de `dam_geoms_*.geojson` — uma barragem mapeada só como nó n�
 tem contorno e um ponto não é desenhável na camada de contorno. O pipeline novo
 já ignora esses casos em `write_dam_geoms`.
 
+### `fetch_snirh.py`
+
+Importa a série histórica de armazenamento das albufeiras do SNIRH/APA a
+partir do CSV agregado (86 albufeiras, série diária desde 2001). Gera
+`data/snirh/index.json`, `data/snirh/<codigo>.json` e `data/snirh_map.json`
+(ligação `dam_id`/`reservoir_id` → código SNIRH). O site mostra a série na ficha.
+Ensaio não aplicável: escreve diretamente; `--offline` usa a cache local.
+
 ### `enrich_rivers.py`
 
 Preenche `river` nas barragens já escritas percorrendo o `.pbf` do país, sem

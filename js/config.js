@@ -215,6 +215,8 @@ export const FEATURED = [
 export const DATA = {
   manifest: "data/manifest.json",
   notion: "data/notion.json",
+  snirhMap: "data/snirh_map.json",
+  snirhDir: "data/snirh",
 };
 
 // --- Clustering (despoluição em zoom baixo) --------------------------

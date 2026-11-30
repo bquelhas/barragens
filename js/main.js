@@ -8,12 +8,15 @@ import * as layers from "./layers.js";
 import * as panel from "./panel.js";
 import * as search from "./search.js";
 import * as discover from "./discover.js";
+import { clearHydroCache } from "./hydro.js";
 
 let map;
 let manifest = null;
 let notion = {};
+let snirh = {};
 let lastGenerated = null;
 let lastNotionUpdated = null;
+let lastSnirhUpdated = null;
 const REFRESH_MS = 60000;
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -77,14 +80,17 @@ async function boot() {
 
   applyTheme(currentTheme(), { restyle: false });
 
-  const [manifestData, notionData] = await Promise.all([
+  const [manifestData, notionData, snirhData] = await Promise.all([
     fetchJson(DATA.manifest, null),
     fetchJson(DATA.notion, {}),
+    fetchJson(DATA.snirhMap, {}),
   ]);
   manifest = manifestData;
   notion = notionData || {};
+  snirh = snirhData || {};
   lastGenerated = manifest?.generated_at || null;
   lastNotionUpdated = manifest?.notion_updated_at || null;
+  lastSnirhUpdated = manifest?.snirh_updated_at || null;
   showSampleBanner(manifest);
 
   const initial = parseHash();
@@ -116,7 +122,7 @@ async function onMapReady(initial) {
     onSelectDam: (damId, coords) => openDamById(damId, coords),
     onSelectReservoir: (item) => openReservoir(item),
   });
-  layers.init({ map, manifest, notion });
+  layers.init({ map, manifest, notion, snirh });
   // Pré-carrega (só dados) as camadas curadas, para a ficha poder listá-las.
   layers.preloadLayerData("submersos");
   layers.preloadLayerData("bairros");
@@ -153,12 +159,20 @@ async function checkForUpdates() {
     const osmChanged = fresh.generated_at && fresh.generated_at !== lastGenerated;
     const notionChanged = fresh.notion_updated_at
       && fresh.notion_updated_at !== lastNotionUpdated;
-    if (!osmChanged && !notionChanged) return;
+    const snirhChanged = fresh.snirh_updated_at
+      && fresh.snirh_updated_at !== lastSnirhUpdated;
+    if (!osmChanged && !notionChanged && !snirhChanged) return;
     lastGenerated = fresh.generated_at || lastGenerated;
     lastNotionUpdated = fresh.notion_updated_at || lastNotionUpdated;
+    lastSnirhUpdated = fresh.snirh_updated_at || lastSnirhUpdated;
     manifest = fresh;
     notion = (await fetchJson(`${DATA.notion}?t=${Date.now()}`, {})) || {};
     layers.setNotion(notion);
+    if (snirhChanged || osmChanged) {
+      snirh = (await fetchJson(`${DATA.snirhMap}?t=${Date.now()}`, {})) || {};
+      layers.setSnirh(snirh);
+      clearHydroCache();
+    }
     await layers.reloadData();
     search.setData(layers.allDams(), layers.allReservoirs());
     showSampleBanner(manifest);

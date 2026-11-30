@@ -24,6 +24,8 @@ validação.
 | `total_features` | int | Soma de `counts` |
 | `notion_count` | int | Nº de barragens com página Notion (se `notion.json` existir) |
 | `notion_updated_at` | ISO-8601 (UTC) | Última atualização de dados do Notion; o site usa-o para recarregar separadores abertos |
+| `snirh_updated_at` | ISO-8601 (UTC) | Última importação das séries do SNIRH |
+| `snirh_count` | int | Nº de albufeiras com série SNIRH |
 
 ### Camadas possíveis (`layers`)
 
@@ -214,7 +216,20 @@ Cedillo, Frieira, Arroyo de la Ribera, Chança, O Caneiro e 5 sem nome.
 > é o pipeline resolver o país na origem (por ponto-no-país); até lá,
 > `DAM_COUNTRY_OVERRIDES` é a fonte de verdade.
 
-## 6. Tamanhos e orçamento
+## 6. SNIRH (série histórica)
+
+Fora do GeoJSON principal, `data/snirh/` guarda a série de armazenamento:
+
+- `data/snirh/index.json` — metadados das 86 albufeiras (código SNIRH, nome,
+  bacia, capacidade, uso, coordenadas, datas).
+- `data/snirh/<codigo>.json` — `{code, name, capacity_hm3, ..., series: [[data, hm3], ...]}`.
+- `data/snirh_map.json` — `{"dams": {dam_id: code}, "reservoirs": {reservoir_id: code}}`.
+
+O frontend carrega `snirh_map.json` no arranque e só pede a série de uma
+albufeira quando a ficha é aberta. A série pode ter milhares de pontos diários;
+o gráfico amostra para ~900 pontos.
+
+## 7. Tamanhos e orçamento
 
 - O objetivo é manter o carregamento inicial leve. As camadas são sempre
 escritas **por país** (`<camada>_<cc>.geojson`), o que já limita o tamanho de
@@ -228,7 +243,7 @@ as menos usadas ficam desligadas por defeito.
 - O `PROMPT_DEEPSEEK_v2.md` descreve um plano **condicional** para converter
   camadas pesadas em PMTiles se excederem o orçamento.
 
-## 7. Aviso de dados de amostra
+## 8. Aviso de dados de amostra
 
 Se `manifest.sample` for `true` (ou `sample_countries` não vazio), o site
 mostra um **aviso amarelo** e explica que são dados de amostra. O campo

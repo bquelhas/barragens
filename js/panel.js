@@ -5,6 +5,7 @@
 import { LAYERS, USO_COLORS, USO_LABELS, USO_ORDER, USO_INK, PALETTE,
          CONFIANCA_COLORS, CONFIANCA_LABELS, CONFIANCA_ORDER } from "./config.js";
 import { escapeHtml, fmtNumber } from "./utils.js";
+import { renderHydro } from "./hydro.js";
 
 let dom = {};
 let hooks = {};
@@ -213,6 +214,7 @@ export function showDetail(dam) {
       ${resumo}
       ${facts.length ? `<div class="facts">${facts.join("")}</div>` : ""}
       ${p.reservoir_name ? `<p class="small muted">Albufeira: ${escapeHtml(p.reservoir_name)}</p>` : ""}
+      <div id="detail-hydro" class="hydro-box" hidden></div>
       ${notionBtn}
       <div id="detail-related" class="related-box"><span class="muted small">A procurar rede elétrica relacionada…</span></div>
       <div id="detail-curated" class="curated-box" hidden></div>
@@ -234,6 +236,7 @@ export function showDetail(dam) {
   `;
 
   dom.detail.hidden = false;
+  if (p.snirh_code) renderHydro(p.snirh_code);
   // No telemóvel, abre a meio (bottom sheet).
   if (matchMedia("(max-width: 780px)").matches) setSheet("half");
   document.getElementById("copy-id")?.addEventListener("click", (e) => copyId(p.dam_id, e.currentTarget));
@@ -345,11 +348,13 @@ export function showReservoir(p) {
         ${usage ? `<span class="chip">${escapeHtml(usage)}</span>` : ""}
       </div>
       ${facts.length ? `<div class="facts">${facts.join("")}</div>` : ""}
+      <div id="detail-hydro" class="hydro-box" hidden></div>
       ${p.dam_id
         ? `<button class="btn primary block" id="res-dam" type="button">Ver a barragem</button>`
         : `<p class="muted small">Sem barragem associada no OpenStreetMap.</p>`}
     </div>`;
   dom.detail.hidden = false;
+  if (p.snirh_code) renderHydro(p.snirh_code);
   if (matchMedia("(max-width: 780px)").matches) setSheet("half");
   document.getElementById("res-dam")?.addEventListener("click", () => hooks.onOpenDamById?.(p.dam_id));
 }

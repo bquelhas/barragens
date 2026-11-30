@@ -95,6 +95,10 @@ python scripts/fix_uso.py --apply                 # recalcula uso (usage compost
 # Só preencher o rio de um país (sem re-extrair tudo)
 python scripts/enrich_rivers.py --countries ES
 python scripts/enrich_rivers.py --countries ES --apply
+
+# Série histórica de armazenamento (SNIRH)
+python scripts/fetch_snirh.py
+python scripts/fetch_snirh.py --offline   # usa cache local
 ```
 
 ## 7. Validar o trabalho

@@ -12,6 +12,7 @@ const state = {
   map: null,
   manifest: null,
   notion: {},
+  snirh: {},
   loaded: new Set(),
   loading: {},
   data: {},
@@ -344,6 +345,7 @@ async function loadLayerData(key) {
 
   if (key === "dams") {
     attachNotion(features);
+    attachSnirh(features);
     const unicas = dedupeDams(features);
     computeDamSizes(unicas);
     buildFidIndex(unicas);
@@ -352,6 +354,7 @@ async function loadLayerData(key) {
   }
 
   const unicas = dedupe(features, key);
+  attachSnirh(unicas);
   state.data[key] = unicas;
   return { type: "FeatureCollection", features: unicas };
 }
@@ -420,6 +423,18 @@ function attachNotion(features) {
       f.properties.notion_foto = meta.foto_capa || null;
       f.properties.notion_resumo = meta.resumo || null;
     }
+  }
+}
+
+/** Liga cada barragem/albufeira ao código SNIRH (série histórica). */
+function attachSnirh(features) {
+  const map = state.snirh || {};
+  for (const f of features) {
+    const p = f.properties;
+    if (!p) continue;
+    p.snirh_code = (map.dams && map.dams[p.dam_id])
+      || (map.reservoirs && map.reservoirs[p.reservoir_id])
+      || null;
   }
 }
 
@@ -990,6 +1005,7 @@ export async function reloadData() {
 // ---------------------------------------------------------------------
 
 export function setNotion(notion) { state.notion = notion || {}; }
+export function setSnirh(map) { state.snirh = map || {}; }
 export function getDam(damId) { return (state.data.dams || []).find((f) => f.properties.dam_id === damId) || null; }
 export function allDams() { return state.data.dams || []; }
 export function allReservoirs() { return state.data.reservoirs || []; }
