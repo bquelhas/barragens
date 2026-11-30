@@ -51,7 +51,7 @@ CACHE_DIR = Path(os.environ.get("OSM_CACHE", "/tmp/osm-cache"))
 OSM_IDX = os.environ.get("OSM_IDX") or "flex_mem"
 
 BASE = ["dams", "weirs", "reservoirs"]
-INFRA = ["plants", "substations", "power_lines", "conduits"]
+INFRA = ["plants", "substations", "power_lines", "conduits", "rivers"]
 
 
 # ---------------------------------------------------------------------------
@@ -77,6 +77,8 @@ def matches(layer: str, t: dict) -> bool:
         return (t.get("man_made") == "pipeline" and t.get("substance") == "water") \
             or t.get("waterway") in ("pressurised", "canal", "spillway") \
             or t.get("lock") == "yes"
+    if layer == "rivers":
+        return t.get("waterway") in ("river", "stream") and bool(t.get("name"))
     return False
 
 
@@ -145,7 +147,7 @@ class Extractor(osmium.SimpleHandler):
     def way(self, w):
         t = w.tags
         closed = w.is_closed()
-        for layer in ("dams", "weirs", "power_lines", "conduits"):
+        for layer in ("dams", "weirs", "power_lines", "conduits", "rivers"):
             if layer in self.layers and matches(layer, t):
                 # Malhas que atravessam a fronteira do extract referem nós que
                 # não estão no ficheiro (localização inválida): ignorá-los.
@@ -259,13 +261,15 @@ def run(countries, skip_infra, force):
         "counts": {},
         "layers": {},
     }
+    if prev and prev.get("notion_updated_at"):
+        manifest["notion_updated_at"] = prev["notion_updated_at"]
     log(f"[build] países={countries} fonte=pbf skip_infra={skip_infra} "
         f"amostra={sorted(sample_countries) or 'nenhuma'}")
 
     layers = list(BASE) + ([] if skip_infra else list(INFRA))
 
     all_dams, all_reservoirs, all_weirs = [], [], []
-    all_plants, all_substations, all_lines, all_conduits = [], [], [], []
+    all_plants, all_substations, all_lines, all_conduits, all_rivers = [], [], [], [], []
 
     for cc in countries:
         out = extract_country(cc, layers)
@@ -276,12 +280,19 @@ def run(countries, skip_infra, force):
         all_substations.extend(out.get("substations", []))
         all_lines.extend(out.get("power_lines", []))
         all_conduits.extend(out.get("conduits", []))
+        all_rivers.extend(out.get("rivers", []))
 
     if not all_dams:
         raise SystemExit("[validação] nenhuma barragem extraída. A abortar.")
 
-    log("[build] a associar albufeiras e centrais às barragens...")
-    build_data.associate(all_dams, all_reservoirs, all_plants)
+    dam_points = [geo.to_metric(d["point"]) for d in all_dams]
+    if not skip_infra:
+        # Os rios são usados na associação: filtrar já os que estão longe evita
+        # guardar em memória todos os cursos de água do país.
+        all_rivers = within_dams(all_rivers, dam_points, config.RIVER_NEAR_M)
+
+    log("[build] a associar albufeiras, centrais e rios às barragens...")
+    build_data.associate(all_dams, all_reservoirs, all_plants, all_rivers)
     # A regra pelo nome tem de correr também no caminho PBF: sem isto, uma
     # extração semanal volta a ligar a barragem à albufeira da vizinha (cascata).
     owner = build_data.apply_name_links(all_dams, all_reservoirs)

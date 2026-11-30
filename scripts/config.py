@@ -113,6 +113,11 @@ INFRA_LAYERS = {
         'nwr["waterway"="spillway"]',
         'nwr["lock"="yes"]',
     ],
+    # Cursos de água nomeados, para preencher `river` nas barragens.
+    "rivers": [
+        'way["waterway"="river"]["name"]',
+        'way["waterway"="stream"]["name"]',
+    ],
 }
 
 # Raio (metros) a usar no `around` da Overpass para cada camada de infra.
@@ -121,6 +126,7 @@ INFRA_RADIUS_M = {
     "substations": 3000,
     "power_lines": 3000,
     "conduits": 3000,
+    "rivers": 3000,
 }
 
 # ---------------------------------------------------------------------------
@@ -130,6 +136,7 @@ INFRA_RADIUS_M = {
 RESERVOIR_NEAR_M = 200      # albufeira toca/interseta a barragem
 RESERVOIR_FALLBACK_M = 200  # ou a mais próxima a <= 200 m
 PLANT_NEAR_M = 2000         # central hidroelétrica associada
+RIVER_NEAR_M = 3000         # curso de água nomeado associado à barragem
 SUBSTATION_KEEP_M = 3000    # subestações a manter no GeoJSON
 CONDUIT_KEEP_M = 3000       # condutas/canais a manter no GeoJSON
 LINE_KEEP_M = 3000          # linhas elétricas a manter no GeoJSON
@@ -190,6 +197,16 @@ MIN_RESERVOIR_AREA_HA = 5.0
 # estrutura tiver um tamanho mínimo (metros de linha ou m² de área) —
 # descarta estruturas minúsculas (levadas, pequenos açudes sem nome).
 MIN_DAM_SIZE_M = 15.0
+
+# Nomes que não identificam uma barragem (só o tipo ou uma estrutura genérica).
+# Contam como "sem nome" para filtragem, pesquisa e apresentação. A comparação
+# é feita depois de `build_data.normalize_name` (sem acentos/prefixos).
+GENERIC_DAM_NAMES = {
+    "presa", "la presa", "azud", "azud del molino", "muro de contencion",
+    "muro", "compuerta", "balsa", "estanque", "estanque de riego",
+    "dique", "represa", "pantano", "embalse", "barragem", "barragens",
+    "acude", "azude", "reservatorio", "presa romana", "presa vieja",
+}
 
 COORD_DECIMALS = 5  # arredondamento das coordenadas (~1 m)
 

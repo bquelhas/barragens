@@ -42,8 +42,8 @@ A configuração está centralizada em dois ficheiros que se **espelham**:
 | Nome | Descrição |
 | --- | --- |
 | `BASE_LAYERS` | Query Overpass por camada base (dams, weirs, reservoirs) |
-| `INFRA_LAYERS` | Query por camada de infraestrutura (plants, substations, power_lines, conduits) |
-| `INFRA_RADIUS_M` | Raio do `around` por camada de infra (todos `3000` m) |
+| `INFRA_LAYERS` | Query por camada de infraestrutura (plants, substations, power_lines, conduits, rivers) |
+| `INFRA_RADIUS_M` | Raio do `around` por camada de infra (todos `3000` m, incluindo `rivers`) |
 
 ### Associação e classificação
 
@@ -52,6 +52,7 @@ A configuração está centralizada em dois ficheiros que se **espelham**:
 | `RESERVOIR_NEAR_M` | `200` | Barragem "toca" a albufeira |
 | `RESERVOIR_FALLBACK_M` | `200` | Albufeira mais próxima aceitável |
 | `PLANT_NEAR_M` | `2000` | Central associada |
+| `RIVER_NEAR_M` | `3000` | Curso de água nomeado (`river`/`stream`) associado à barragem |
 | `SUBSTATION_KEEP_M` | `3000` | Subestações a manter |
 | `CONDUIT_KEEP_M` | `3000` | Condutas a manter |
 | `LINE_KEEP_M` | `3000` | Linhas elétricas a manter |
@@ -72,6 +73,7 @@ A configuração está centralizada em dois ficheiros que se **espelham**:
 | `SIMPLIFY_TOLERANCE_M` | por camada | Douglas–Peucker (m): dams 0, dam_geoms 2, reservoirs 20, power_lines 40, conduits 30, bairros 10 |
 | `MIN_RESERVOIR_AREA_HA` | `5.0` | Área mínima de albufeira (se não ligada a barragem) |
 | `MIN_DAM_SIZE_M` | `15.0` | Tamanho mínimo de barragem sem nome/álveo/central |
+| `GENERIC_DAM_NAMES` | conjunto | Nomes que não identificam a barragem ("Presa", "Azud", "Compuerta", …); contam como sem nome |
 | `COORD_DECIMALS` | `5` | Casas decimais das coordenadas (~1 m) |
 | `MIN_AREA_M2` | `1.0` | Descarta polígonos degenerados |
 | `MIN_LEN_M` | `1.0` | Descarta linhas degeneradas |

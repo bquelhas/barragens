@@ -53,6 +53,7 @@ Definidas em `scripts/config.py` (`BASE_LAYERS` e `INFRA_LAYERS`).
 | `substations` | `power=substation` | 3 km |
 | `power_lines` | `way[power=line]` | 3 km |
 | `conduits` | `man_made=pipeline` + `substance=water`; `waterway` ∈ {`pressurised`, `canal`, `spillway`}; `lock=yes` | 3 km |
+| `rivers` | `waterway` ∈ {`river`, `stream`} + `name` (só para preencher `river`; não é publicado) | 3 km |
 
 > No OSM a tag correta para hidroelétricas é `plant:source=hydro`; aceita-se
 > também `water` por robustez.
@@ -139,8 +140,25 @@ flowchart TD
 ```
 
   - Se várias categorias se aplicam → `misto`; nenhuma → `desconhecido`.
+  - `usage`/`purpose`/`reservoir_type` são divididos por `;`/`,`, pelo que
+    valores compostos (`irrigation;drinking_water`) contam para todas as
+    categorias. As tags da própria barragem também entram na classificação.
   - `uso_fonte` guarda a proveniência (ex.: `"albufeira (usage=power); central
     associada (4)"`) para transparência — mostrada em "Detalhes técnicos".
+
+- **`river`** — procura o curso de água nomeado (`waterway=river|stream`) mais
+  próximo do ponto da barragem, até `RIVER_NEAR_M` (3 km); em empate ganha
+  `river`. A tag explícita da barragem (`waterway:name`, `river`, `is_in:river`)
+  tem prioridade. Os rios são extraídos só para associação — não são publicados
+  como camada.
+
+### Nomes genéricos
+
+Nomes como `Presa`, `La Presa`, `Azud`, `Muro de contenção` ou `Compuerta no3`
+não identificam a barragem. `is_generic_dam_name` (lista `GENERIC_DAM_NAMES`)
+trata-os como **sem nome** em `filter_dams` e na apresentação; o valor original
+fica em `osm_name` na camada `dams`. Isso evita que pequenas estruturas sem
+nome passem o filtro e que a pesquisa mostre dezenas de "Presa".
 
 ### Correcção pelo nome (`apply_name_links`)
 
@@ -262,6 +280,25 @@ omissão; `--apply` escreve. É idempotente.
 Remove `Point` de `dam_geoms_*.geojson` — uma barragem mapeada só como nó não
 tem contorno e um ponto não é desenhável na camada de contorno. O pipeline novo
 já ignora esses casos em `write_dam_geoms`.
+
+### `enrich_rivers.py`
+
+Preenche `river` nas barragens já escritas percorrendo o `.pbf` do país, sem
+re-extrair as restantes camadas. Guarda só o rio nomeado mais próximo de cada
+barragem (pouca memória). Ensaio por omissão; `--apply` escreve. É útil quando
+só se quer atualizar o rio de um país.
+
+### `fix_generic_names.py`
+
+Aplica a regra dos nomes genéricos aos GeoJSON já escritos (`dams` e
+`dam_geoms`), guardando o nome original em `osm_name`. Ensaio por omissão;
+`--apply` escreve.
+
+### `fix_uso.py`
+
+Recalcula `uso`/`uso_fonte` a partir das tags de uso já presentes nas
+albufeiras e da existência de centrais, incluindo valores compostos. Atualiza
+também o `uso` dos contornos. Ensaio por omissão; `--apply` escreve.
 
 ### `validate_data.py`
 

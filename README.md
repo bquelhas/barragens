@@ -350,11 +350,11 @@ A camada de **povoados submersos** junta também uma lista **curada**
 ## 11. Próximos passos sugeridos
 
 * Correr `python scripts/validate_data.py` antes de publicar.
-* Preencher o rio das barragens (extrair `waterway=river|stream` próximo) —
-  atualmente o campo `river` vem vazio do OSM.
-* Melhorar a classificação de `uso` (tags `purpose`/`usage` da barragem e
-  valores compostos das albufeiras).
-* Tratar nomes genéricos ("Presa", "Azud", "Compuerta") como sem nome.
+* Ampliar a cobertura de `river` (rios/streams) e de `uso`; o
+  `validate_data.py` mostra quantas barragens ainda ficam sem rio ou com uso
+  desconhecido.
+* Afinar a associação de centrais (2 km) e de albufeiras (200 m) nos vales com
+  várias infraestruturas.
 * Opcional: estatísticas por país/uso e exportação CSV.
 
 ## 12. Documentação técnica

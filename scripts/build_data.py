@@ -75,6 +75,28 @@ def first_tag(tags: dict, *keys: str):
     return None
 
 
+def is_generic_dam_name(name: str | None) -> bool:
+    """Nome que não identifica a barragem (só o tipo/estrutura genérica)."""
+    key = normalize_name(name)
+    if not key:
+        return True
+    if key in config.GENERIC_DAM_NAMES:
+        return True
+    # "Compuerta no3", "Compuerta 12" e afins.
+    if re.match(r"^compuerta\s+(?:no|n[º°.]?\s*)?\d+$", key):
+        return True
+    return key.startswith("muro de contencion ")
+
+
+def non_generic_name(tags: dict) -> str | None:
+    """Primeiro nome útil entre `name`, `name:pt` e `name:es`."""
+    for key in ("name", "name:pt", "name:es"):
+        value = tags.get(key)
+        if value and not is_generic_dam_name(value):
+            return value
+    return None
+
+
 def to_float(value):
     """Converte tags numéricas (aceita '123', '123 m', '1,5')."""
     if value is None:
@@ -250,11 +272,13 @@ def build_dams(features: list[dict], country: str) -> list[dict]:
     # sobrepuserem — é a mesma estrutura mapeada como linha + área/relação
     # (evita marcadores duplicados, ex.: Picote relação + linha).
     for i, geom in enumerate(metric_geoms):
-        name_i = normalize_name(features[i]["tags"].get("name"))
+        raw_i = non_generic_name(features[i]["tags"])
+        name_i = normalize_name(raw_i)
         for j in tree.query(geom.buffer(300)):
             if j <= i:
                 continue
-            name_j = normalize_name(features[j]["tags"].get("name"))
+            raw_j = non_generic_name(features[j]["tags"])
+            name_j = normalize_name(raw_j)
             if name_i and name_j and name_i != name_j and not geom.intersects(metric_geoms[j]):
                 continue
             union(i, j)
@@ -265,10 +289,10 @@ def build_dams(features: list[dict], country: str) -> list[dict]:
 
     dams = []
     for members in groups.values():
-        # Primário: com nome e com mais tags.
+        # Primário: com nome útil (não genérico) e com mais tags.
         members.sort(
             key=lambda idx: (
-                bool(features[idx]["tags"].get("name")),
+                bool(non_generic_name(features[idx]["tags"])),
                 len(features[idx]["tags"]),
             ),
             reverse=True,
@@ -311,21 +335,32 @@ def build_dams(features: list[dict], country: str) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 def _tag_category(tags: dict) -> set[str]:
-    """Categorias de uso inferidas a partir das tags de uma albufeira."""
-    cats = set()
-    usage = (tags.get("usage") or "").lower()
-    rtype = (tags.get("reservoir_type") or "").lower()
-    if usage in ("hydro", "power", "hydropower") or rtype in ("hydro", "power"):
+    """Categorias de uso inferidas a partir das tags da albufeira/barragem.
+
+    `usage`/`purpose`/`reservoir_type` podem ter vários valores separados por
+    `;` (ex.: `irrigation;drinking_water`) — todos contam. Antes só o valor
+    exato era reconhecido, o que deixava de fora a maioria dos casos compostos.
+    """
+    values: set[str] = set()
+    for key in ("usage", "purpose", "reservoir_type"):
+        raw = tags.get(key) or ""
+        values.update(v.strip().lower() for v in re.split(r"[;,]", raw) if v.strip())
+
+    cats: set[str] = set()
+    if values & {"hydro", "power", "hydropower", "hydroelectric",
+                 "hydroelectricity", "electricity"}:
         cats.add("hidroelétrica")
-    if usage == "irrigation" or rtype == "irrigation":
+    if values & {"irrigation", "irrigacao", "regadio"}:
         cats.add("regadio")
-    if usage in ("water_supply", "drinking_water") or rtype in ("water_supply", "drinking_water"):
+    if values & {"water_supply", "drinking_water", "water", "abastecimento",
+                 "urban", "municipal"}:
         cats.add("abastecimento")
     return cats
 
 
-def associate(dams: list[dict], reservoirs: list[dict], plants: list[dict]):
-    """Calcula reservoir_id, plant_ids e a classificação `uso` de cada barragem."""
+def associate(dams: list[dict], reservoirs: list[dict], plants: list[dict],
+              rivers: list[dict] | None = None):
+    """Calcula reservoir_id, plant_ids, rio e a classificação `uso` de cada barragem."""
     # Índices métricos.
     res_metric = [geo.to_metric(r["geom"]) for r in reservoirs]
     res_tree = STRtree(res_metric) if res_metric else None
@@ -333,10 +368,13 @@ def associate(dams: list[dict], reservoirs: list[dict], plants: list[dict]):
     plant_metric = [geo.to_metric(p["geom"]) for p in plants]
     plant_tree = STRtree(plant_metric) if plant_metric else None
 
+    river_metric = [geo.to_metric(r["geom"]) for r in (rivers or [])]
+    river_tree = STRtree(river_metric) if river_metric else None
+
     for dam in dams:
         point_m = geo.to_metric(dam["point"])
-        cats: set[str] = set()
-        fontes: list[str] = []
+        cats: set[str] = _tag_category(dam["tags"])
+        fontes: list[str] = ["barragem (tags de uso)"] if cats else []
 
         # ---- albufeira associada ------------------------------------
         reservoir = None
@@ -389,6 +427,24 @@ def associate(dams: list[dict], reservoirs: list[dict], plants: list[dict]):
             cats.add("hidroelétrica")
             fontes.append(f'central associada ({len(plant_ids)})')
 
+        # ---- rio associado -----------------------------------------
+        river_name = first_tag(dam["tags"], "waterway:name", "river", "is_in:river")
+        if not river_name and river_tree is not None:
+            best: tuple[float, int] | None = None
+            for idx in river_tree.query(point_m.buffer(config.RIVER_NEAR_M + 5)):
+                dist = river_metric[idx].distance(point_m)
+                if dist > config.RIVER_NEAR_M:
+                    continue
+                name = rivers[idx]["tags"].get("name")
+                if not name:
+                    continue
+                # Distância primeiro; em empate, `river` ganha a `stream`.
+                rank = 0 if rivers[idx]["tags"].get("waterway") == "river" else 1
+                key = (dist, rank)
+                if best is None or key < best:
+                    best, river_name = key, name
+        dam["river"] = river_name
+
         # ---- classificação final -----------------------------------
         if len(cats) > 1:
             dam["uso"] = "misto"
@@ -415,7 +471,7 @@ def filter_dams(dams: list[dict]) -> list[dict]:
     dropped = 0
     for d in dams:
         tags = d["tags"]
-        named = bool(tags.get("name") or tags.get("name:pt") or tags.get("name:es"))
+        named = bool(non_generic_name(tags))
         if named or d.get("reservoir_id") or d.get("plant_ids"):
             kept.append(d)
             continue
@@ -676,6 +732,8 @@ def run(countries: list[str], offline: bool, force: bool, skip_infra: bool = Fal
         "counts": {},
         "layers": {},
     }
+    if prev and prev.get("notion_updated_at"):
+        manifest["notion_updated_at"] = prev["notion_updated_at"]
     log(f"[build] países={countries} offline={offline} "
         f"amostra={sorted(sample_countries) or 'nenhuma'}")
 
@@ -686,6 +744,7 @@ def run(countries: list[str], offline: bool, force: bool, skip_infra: bool = Fal
     all_substations: list[dict] = []
     all_lines: list[dict] = []
     all_conduits: list[dict] = []
+    all_rivers: list[dict] = []
 
     # -- Base (por país) --------------------------------------------------
     for cc in countries:
@@ -738,6 +797,9 @@ def run(countries: list[str], offline: bool, force: bool, skip_infra: bool = Fal
         "conduits": [{"filter": f, "ref": "dams",
                       "radius": config.INFRA_RADIUS_M["conduits"]}
                      for f in config.INFRA_LAYERS["conduits"]],
+        "rivers": [{"filter": f, "ref": "dams",
+                    "radius": config.INFRA_RADIUS_M["rivers"]}
+                   for f in config.INFRA_LAYERS["rivers"]],
     }
 
     # Com `--skip-infra` não vamos buscar centrais/subestações/linhas/condutas.
@@ -748,21 +810,23 @@ def run(countries: list[str], offline: bool, force: bool, skip_infra: bool = Fal
     for cc in countries:
         area_expr = config.COUNTRIES[cc]
         for layer, collect in collect_map.items():
-            plant_filters = config.INFRA_LAYERS["plants"] if layer != "plants" else None
+            plant_filters = (config.INFRA_LAYERS["plants"]
+                             if layer in ("substations", "power_lines") else None)
             els = fetch_layer(cc, layer, area_expr, cc, config.INFRA_LAYERS[layer],
                               offline, collect=collect, plant_filters=plant_filters)
             feats = geo.elements_to_features(dedupe_elements(els))
             for f in feats:
                 f["country"] = cc
             target = {"plants": all_plants, "substations": all_substations,
-                      "power_lines": all_lines, "conduits": all_conduits}[layer]
+                      "power_lines": all_lines, "conduits": all_conduits,
+                      "rivers": all_rivers}[layer]
             target.extend(feats)
             if not offline:
                 overpass.pause()
 
     # -- Associação espacial ---------------------------------------------
-    log("[build] a associar albufeiras e centrais às barragens...")
-    associate(all_dams, all_reservoirs, all_plants)
+    log("[build] a associar albufeiras, centrais e rios às barragens...")
+    associate(all_dams, all_reservoirs, all_plants, all_rivers)
     owner = apply_name_links(all_dams, all_reservoirs)
     all_dams = filter_dams(all_dams)
     all_reservoirs = link_and_filter_reservoirs(all_reservoirs, all_dams, owner)
@@ -855,6 +919,15 @@ def write_dams(dams: list[dict]):
     for d in dams:
         tags = d["tags"]
         props = common_attrs(tags)
+        useful_name = non_generic_name(tags)
+        props["name"] = useful_name
+        for key in ("name_pt", "name_es"):
+            if is_generic_dam_name(props.get(key)):
+                props[key] = None
+        if not useful_name:
+            # "Presa", "Azud", "Compuerta no3"… não identificam a barragem:
+            # ficam sem nome apresentável (o original fica em `osm_name`).
+            props["osm_name"] = first_tag(tags, "name", "name:pt", "name:es")
         props.update({
             "dam_id": d["dam_id"],
             "osm_type": d["osm_type"],
@@ -862,7 +935,7 @@ def write_dams(dams: list[dict]):
             "country": d["country"],
             "uso": d["uso"],
             "uso_fonte": d["uso_fonte"],
-            "river": first_tag(tags, "waterway:name", "river", "is_in:river"),
+            "river": d.get("river") or first_tag(tags, "waterway:name", "river", "is_in:river"),
             "reservoir_id": d.get("reservoir_id"),
             "reservoir_name": d.get("reservoir_name"),
             "reservoir_area_ha": d.get("reservoir_area_ha"),
@@ -895,7 +968,7 @@ def write_dam_geoms(dams: list[dict]):
             "osm_type": d["osm_type"],
             "osm_id": d["osm_id"],
             "country": d["country"],
-            "name": d["tags"].get("name"),
+            "name": non_generic_name(d["tags"]),
             "uso": d["uso"],
         }
         add_feature(features, d, props, simplify_and_round(d["geom"], "dam_geoms"))

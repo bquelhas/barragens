@@ -23,6 +23,7 @@ validação.
 | `layers` | object | `{ "dams": ["dams_es.geojson", "dams_pt.geojson"], ... }` |
 | `total_features` | int | Soma de `counts` |
 | `notion_count` | int | Nº de barragens com página Notion (se `notion.json` existir) |
+| `notion_updated_at` | ISO-8601 (UTC) | Última atualização de dados do Notion; o site usa-o para recarregar separadores abertos |
 
 ### Camadas possíveis (`layers`)
 
@@ -52,7 +53,8 @@ Camada principal. Cada ponto é o ponto representativo de uma barragem.
 | `dam_id` | **ID estável** `tipo/id` (ex. `way/123456`) — chave do Notion |
 | `osm_type`, `osm_id` | Tipo e id OSM da feature primária |
 | `country` | `PT` / `ES` |
-| `name`, `name_pt`, `name_es` | Nomes |
+| `name`, `name_pt`, `name_es` | Nomes (`null` para nomes genéricos como "Presa") |
+| `osm_name` | Nome original do OSM quando foi tratado como genérico |
 | `uso` | `hidroelétrica` \| `regadio` \| `abastecimento` \| `misto` \| `desconhecido` |
 | `uso_fonte` | Proveniência da classificação (texto) |
 | `operator` | Operador |
@@ -60,7 +62,7 @@ Camada principal. Cada ponto é o ponto representativo de uma barragem.
 | `ele` | Elevação (m) |
 | `volume` | Volume/capacidade (se existir) |
 | `start_date` | Ano/data de construção |
-| `river` | Rio (`waterway:name`, `river`, `is_in:river`) |
+| `river` | Rio: tag explícita (`waterway:name`, `river`, `is_in:river`) ou o curso de água nomeado mais próximo (≤ 3 km) |
 | `wikidata`, `wikipedia`, `ref` | Referências externas |
 | `reservoir_id` | Albufeira associada (`tipo/id`) |
 | `reservoir_name` | Nome da albufeira associada |

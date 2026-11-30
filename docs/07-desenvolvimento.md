@@ -89,6 +89,12 @@ python scripts/fix_lost_city_points.py            # ensaio
 python scripts/fix_lost_city_points.py --apply    # ancora na barragem-mãe
 python scripts/fix_dam_geoms_points.py            # remove pontos de dam_geoms
 python scripts/fix_dam_geoms_points.py --apply
+python scripts/fix_generic_names.py --apply       # "Presa"/"Azud"/… -> sem nome
+python scripts/fix_uso.py --apply                 # recalcula uso (usage composto)
+
+# Só preencher o rio de um país (sem re-extrair tudo)
+python scripts/enrich_rivers.py --countries ES
+python scripts/enrich_rivers.py --countries ES --apply
 ```
 
 ## 7. Validar o trabalho
