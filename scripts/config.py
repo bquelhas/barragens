@@ -81,6 +81,7 @@ SUBDIVISION = {
 BASE_LAYERS = {
     "dams": [
         'nwr["waterway"="dam"]',
+        'nwr["man_made"="dam"]',
     ],
     "weirs": [
         'nwr["waterway"="weir"]',

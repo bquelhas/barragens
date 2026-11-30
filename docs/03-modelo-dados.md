@@ -26,11 +26,14 @@ validação.
 | `notion_updated_at` | ISO-8601 (UTC) | Última atualização de dados do Notion; o site usa-o para recarregar separadores abertos |
 | `snirh_updated_at` | ISO-8601 (UTC) | Última importação das séries do SNIRH |
 | `snirh_count` | int | Nº de albufeiras com série SNIRH |
+| `cnpgb_updated_at` / `cnpgb_count` | ISO / int | Última importação das fichas CNPGB |
+| `dgeg_updated_at` | ISO-8601 (UTC) | Última importação das centrais DGEG |
+| `arquitectura_updated_at` / `arquitectura_count` | ISO / int | Última importação do Arquitectura Aqui |
 
 ### Camadas possíveis (`layers`)
 
 `dams`, `dam_geoms`, `reservoirs`, `weirs`, `plants`, `substations`,
-`power_lines`, `conduits`, `pois`, `bairros`, `submersos`.
+`power_lines`, `conduits`, `pois`, `bairros`, `submersos`, `dgeg_plants`.
 
 Cada camada pode ter:
 
@@ -60,9 +63,13 @@ Camada principal. Cada ponto é o ponto representativo de uma barragem.
 | `uso` | `hidroelétrica` \| `regadio` \| `abastecimento` \| `misto` \| `desconhecido` |
 | `uso_fonte` | Proveniência da classificação (texto) |
 | `operator` | Operador |
-| `height` | Altura (m) |
+| `height` | Altura (m) (`height` ou `dam:height`) |
+| `dam_type` | Tipo de barragem (`dam:type`) |
+| `dam_length` | Comprimento (`dam:length`) |
+| `crest_elevation` | Cota do coroamento (`dam:crest_elevation`) |
 | `ele` | Elevação (m) |
 | `volume` | Volume/capacidade (se existir) |
+| `image` | Imagem OSM (`image`) usada como fallback de capa |
 | `start_date` | Ano/data de construção |
 | `river` | Rio: tag explícita (`waterway:name`, `river`, `is_in:river`) ou o curso de água nomeado mais próximo (≤ 3 km) |
 | `wikidata`, `wikipedia`, `ref` | Referências externas |
@@ -229,7 +236,20 @@ O frontend carrega `snirh_map.json` no arranque e só pede a série de uma
 albufeira quando a ficha é aberta. A série pode ter milhares de pontos diários;
 o gráfico amostra para ~900 pontos.
 
-## 7. Tamanhos e orçamento
+## 7. Fontes externas ligadas
+
+- `data/cnpgb.json` / `data/cnpgb_map.json` — fichas técnicas da CNPGB
+  (`dam_id -> {name, dam_type, height_foundation_m, capacity_total_hm3, ...}`).
+- `data/dgeg_plants.geojson` — camada de centrais licenciadas da DGEG (polígonos;
+  potência, proprietário, licenças).
+- `data/arquitectura_aqui.json` / `data/arquitectura_aqui_map.json` —
+  equipamentos de uso coletivo do projeto Arquitectura Aqui perto das barragens
+  (`dam_id -> [ids]`; cada registo tem nome, data, URL, imagem e descrição).
+
+Estes ficheiros são carregados no arranque (mapas pequenos) ou sob demanda
+(SNIRH). As séries/imagens grandes ficam em ficheiros separados.
+
+## 8. Tamanhos e orçamento
 
 - O objetivo é manter o carregamento inicial leve. As camadas são sempre
 escritas **por país** (`<camada>_<cc>.geojson`), o que já limita o tamanho de
@@ -243,7 +263,7 @@ as menos usadas ficam desligadas por defeito.
 - O `PROMPT_DEEPSEEK_v2.md` descreve um plano **condicional** para converter
   camadas pesadas em PMTiles se excederem o orçamento.
 
-## 8. Aviso de dados de amostra
+## 9. Aviso de dados de amostra
 
 Se `manifest.sample` for `true` (ou `sample_countries` não vazio), o site
 mostra um **aviso amarelo** e explica que são dados de amostra. O campo

@@ -289,6 +289,29 @@ partir do CSV agregado (86 albufeiras, série diária desde 2001). Gera
 (ligação `dam_id`/`reservoir_id` → código SNIRH). O site mostra a série na ficha.
 Ensaio não aplicável: escreve diretamente; `--offline` usa a cache local.
 
+### `fetch_dgeg.py`
+
+Importa as centrais hidroelétricas licenciadas da DGEG via ArcGIS
+FeatureServer (189 centrais em Portugal continental: potência, proprietário,
+licenças, concelho). Gera `data/dgeg_plants.geojson` e a camada
+`dgeg_plants` no manifest.
+
+### `fetch_cnpgb.py`
+
+Percorre a lista pública da CNPGB/APA e as fichas das grandes barragens
+(173 fichas), extraindo tipo, altura, capacidade, ano, bacia, linha de água,
+promotores e coordenadas. Gera `data/cnpgb.json` e `data/cnpgb_map.json`
+(ligação por nome/coordenada a `dam_id`). Scraping pequeno e pausado; uso
+pessoal.
+
+### `fetch_arquitectura_aqui.py`
+
+Usa o JSON público do projeto **Arquitectura Aqui**
+(https://arquitecturaaqui.eu) para encontrar equipamentos de uso coletivo
+(bairros, escolas, postos, centros sociais, casas do povo) perto das barragens.
+Gera `data/arquitectura_aqui.json` e `data/arquitectura_aqui_map.json`
+(`dam_id -> [ids]`). A ficha mostra até 8 entradas com link e miniatura.
+
 ### `enrich_rivers.py`
 
 Preenche `river` nas barragens já escritas percorrendo o `.pbf` do país, sem

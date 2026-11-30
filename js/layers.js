@@ -13,6 +13,9 @@ const state = {
   manifest: null,
   notion: {},
   snirh: {},
+  cnpgb: {},
+  arquitectura: {},
+  arquitecturaMap: {},
   loaded: new Set(),
   loading: {},
   data: {},
@@ -43,7 +46,8 @@ const DAM_LAYER_KEYS = new Set(DAM_LAYERS.map(([k]) => k));
 // Infraestrutura auxiliar: segue só o país (não tem uso nem barragem associada).
 // Os POIs curados também seguem o país (têm `country`); não têm `uso`.
 const COUNTRY_LAYERS = ["weirs-point", "substations-point", "power_lines-line",
-                        "conduits-line", "pois-fill", "pois-line", "pois-label"];
+                        "conduits-line", "pois-fill", "pois-line", "pois-label",
+                        "dgeg_plants-fill", "dgeg_plants-line"];
 
 // Chave estável por camada, para remover as cópias PT/ES dos objectos de
 // fronteira (o mesmo objecto OSM aparece em `*_pt` e `*_es`). Ver
@@ -346,6 +350,8 @@ async function loadLayerData(key) {
   if (key === "dams") {
     attachNotion(features);
     attachSnirh(features);
+    attachCnpgb(features);
+    attachArquitectura(features);
     const unicas = dedupeDams(features);
     computeDamSizes(unicas);
     buildFidIndex(unicas);
@@ -355,6 +361,7 @@ async function loadLayerData(key) {
 
   const unicas = dedupe(features, key);
   attachSnirh(unicas);
+  attachCnpgb(unicas);
   state.data[key] = unicas;
   return { type: "FeatureCollection", features: unicas };
 }
@@ -423,6 +430,30 @@ function attachNotion(features) {
       f.properties.notion_foto = meta.foto_capa || null;
       f.properties.notion_resumo = meta.resumo || null;
     }
+  }
+}
+
+/** Liga cada barragem à ficha técnica da CNPGB (quando existe). */
+function attachCnpgb(features) {
+  const map = (state.cnpgb && state.cnpgb.dams) || {};
+  for (const f of features) {
+    const p = f.properties;
+    if (!p) continue;
+    p.cnpgb = map[p.dam_id] || null;
+  }
+}
+
+/** Liga equipamentos do Arquitectura Aqui à barragem (até 8 por ficha). */
+function attachArquitectura(features) {
+  const byDam = (state.arquitecturaMap && state.arquitecturaMap.dams) || {};
+  const records = (state.arquitectura && state.arquitectura.records) || {};
+  for (const f of features) {
+    const p = f.properties;
+    if (!p) continue;
+    p.arquitectura = (byDam[p.dam_id] || [])
+      .map((id) => records[id])
+      .filter(Boolean)
+      .slice(0, 8);
   }
 }
 
@@ -1006,6 +1037,11 @@ export async function reloadData() {
 
 export function setNotion(notion) { state.notion = notion || {}; }
 export function setSnirh(map) { state.snirh = map || {}; }
+export function setCnpgb(map) { state.cnpgb = map || {}; }
+export function setArquitectura(records, map) {
+  state.arquitectura = records || {};
+  state.arquitecturaMap = map || {};
+}
 export function getDam(damId) { return (state.data.dams || []).find((f) => f.properties.dam_id === damId) || null; }
 export function allDams() { return state.data.dams || []; }
 export function allReservoirs() { return state.data.reservoirs || []; }

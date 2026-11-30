@@ -93,6 +93,7 @@ export const LAYERS = [
   { key: "dam_geoms", label: "Contorno das barragens", kind: "outline", minzoom: 12, default: true, internal: true, color: "#16324a", legendSwatch: "line" },
   { key: "reservoirs", label: "Albufeiras", kind: "polygon", minzoom: 4, default: true, color: PALETTE.water, legendSwatch: "polygon" },
   { key: "plants", label: "Centrais hidroelétricas", kind: "point", minzoom: 6, default: true, color: "#c97a2b", legendSwatch: "circle" },
+  { key: "dgeg_plants", label: "Centrais licenciadas (DGEG)", kind: "outline", minzoom: 10, default: false, color: "#7a5c3e", legendSwatch: "polygon" },
   { key: "weirs", label: "Açudes", kind: "point", minzoom: 11, default: false, color: "#7fa6bd", legendSwatch: "circle" },
   { key: "substations", label: "Subestações", kind: "point", minzoom: 9, default: false, color: "#8e7cc3", legendSwatch: "circle" },
   { key: "power_lines", label: "Linhas elétricas", kind: "line", minzoom: 8, default: false, color: "#c8892b", legendSwatch: "line" },
@@ -217,6 +218,9 @@ export const DATA = {
   notion: "data/notion.json",
   snirhMap: "data/snirh_map.json",
   snirhDir: "data/snirh",
+  cnpgbMap: "data/cnpgb_map.json",
+  arquitectura: "data/arquitectura_aqui.json",
+  arquitecturaMap: "data/arquitectura_aqui_map.json",
 };
 
 // --- Clustering (despoluição em zoom baixo) --------------------------

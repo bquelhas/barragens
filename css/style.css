@@ -244,6 +244,10 @@ fieldset.field { border: none; padding: 0; }
 
 .related-box { margin: 12px 0 6px; padding: 10px; border: 1px solid var(--border); border-left: 4px solid var(--related); border-radius: var(--radius-sm); background: var(--surface-2); }
 .related-box .related-title { font-weight: 700; font-size: var(--fs-sm); margin-bottom: 4px; }
+.aa-item { display: flex; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid var(--border); }
+.aa-item:first-of-type { border-top: 0; }
+.aa-item img { width: 54px; height: 40px; object-fit: cover; border-radius: 4px; flex: none; }
+.aa-item a { font-size: var(--fs-sm); }
 
 /* Aldeias submersas / bairros ligados a uma barragem (na ficha). */
 .curated-box { margin: 12px 0 6px; padding: 10px; border: 1px solid var(--border); border-left: 4px solid var(--submerged, #2f8f6b); border-radius: var(--radius-sm); background: var(--surface-2); }

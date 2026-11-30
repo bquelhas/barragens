@@ -20,7 +20,8 @@
     "conduits": 9365,
     "pois": 1,
     "bairros": 16,
-    "submersos": 18
+    "submersos": 18,
+    "dgeg_plants": 189
   },
   "layers": {
     "dams": [
@@ -65,6 +66,9 @@
     "submersos": [
       "submersos.geojson",
       "submersos_notion.geojson"
+    ],
+    "dgeg_plants": [
+      "dgeg_plants.geojson"
     ]
   },
   "counts_by_country": {
@@ -89,9 +93,14 @@
       "conduits": 3036
     }
   },
-  "total_features": 35101,
+  "total_features": 35290,
   "notion_count": 50,
   "notion_updated_at": "2026-11-30T19:08:43+00:00",
   "snirh_updated_at": "2026-11-30T20:03:37+00:00",
-  "snirh_count": 86
+  "snirh_count": 86,
+  "dgeg_updated_at": "2026-11-30T20:07:19+00:00",
+  "cnpgb_updated_at": "2026-11-30T20:11:09+00:00",
+  "cnpgb_count": 169,
+  "arquitectura_updated_at": "2026-11-30T20:20:16+00:00",
+  "arquitectura_count": 169
 }

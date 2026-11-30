@@ -60,7 +60,7 @@ INFRA = ["plants", "substations", "power_lines", "conduits", "rivers"]
 
 def matches(layer: str, t: dict) -> bool:
     if layer == "dams":
-        return t.get("waterway") == "dam"
+        return t.get("waterway") == "dam" or t.get("man_made") == "dam"
     if layer == "weirs":
         return t.get("waterway") == "weir"
     if layer == "reservoirs":

@@ -603,7 +603,7 @@ def simplify_and_round(geometry, layer: str):
 # Todas as camadas que o manifest pode anunciar.
 LAYER_KEYS = ["dams", "dam_geoms", "reservoirs", "weirs", "plants",
               "substations", "power_lines", "conduits", "pois", "bairros",
-              "submersos"]
+              "submersos", "dgeg_plants"]
 
 # Países processados na execução atual (definido em `run`).
 CURRENT_COUNTRIES: list[str] = []
@@ -904,13 +904,17 @@ def common_attrs(tags: dict) -> dict:
         "name_pt": first_tag(tags, "name:pt"),
         "name_es": first_tag(tags, "name:es"),
         "operator": tags.get("operator"),
-        "height": to_float(tags.get("height")),
+        "height": to_float(first_tag(tags, "height", "dam:height")),
+        "dam_type": first_tag(tags, "dam:type"),
+        "dam_length": to_float(first_tag(tags, "dam:length", "length")),
+        "crest_elevation": to_float(tags.get("dam:crest_elevation")),
         "ele": to_float(tags.get("ele")),
         "start_date": tags.get("start_date"),
         "wikidata": tags.get("wikidata"),
         "wikipedia": tags.get("wikipedia"),
+        "image": tags.get("image"),
         "ref": tags.get("ref"),
-        "volume": to_float(first_tag(tags, "volume", "capacity")),
+        "volume": to_float(first_tag(tags, "volume", "capacity", "dam:volume")),
     }
 
 

@@ -99,6 +99,11 @@ python scripts/enrich_rivers.py --countries ES --apply
 # Série histórica de armazenamento (SNIRH)
 python scripts/fetch_snirh.py
 python scripts/fetch_snirh.py --offline   # usa cache local
+
+# Fontes técnicas/patrimoniais
+python scripts/fetch_dgeg.py             # centrais licenciadas (DGEG)
+python scripts/fetch_cnpgb.py            # fichas das grandes barragens (CNPGB)
+python scripts/fetch_arquitectura_aqui.py # equipamentos perto das barragens
 ```
 
 ## 7. Validar o trabalho
