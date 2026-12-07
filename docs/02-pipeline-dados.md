@@ -288,6 +288,13 @@ FeatureServer (189 centrais em Portugal continental: potência, proprietário,
 licenças, concelho). Gera `data/dgeg_plants.geojson` e a camada
 `dgeg_plants` no manifest.
 
+### `export_notion_kml.py`
+
+Gera `exports/notion_barragens.kml` só com objetos do Notion: as 50 barragens
+com página, as 8 aldeias submersas e os 16 bairros novos. Inclui links, fotos,
+ID OSM, uso, albufeira, rio e factos técnicos. As fotos/capas do Notion podem
+expirar.
+
 ### `fetch_sipa.py`
 
 Usa o espelho público `monumentos.xyzbim.eu` (dados SIPA/DGPC) para ligar

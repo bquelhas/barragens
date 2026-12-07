@@ -101,6 +101,7 @@ python scripts/fetch_dgeg.py             # centrais licenciadas (DGEG)
 python scripts/fetch_arquitectura_aqui.py # equipamentos perto das barragens
 python scripts/build_sipa_scope.py       # âmbito SIPA: barragens do Notion
 python scripts/fetch_sipa.py             # património SIPA ligado às barragens
+python scripts/export_notion_kml.py      # KML só com objetos do Notion
 ```
 
 ## 7. Validar o trabalho
