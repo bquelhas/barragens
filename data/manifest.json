@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T19:24:30+00:00",
+  "generated_at": "2026-12-07T15:14:48+00:00",
   "sample": false,
   "sample_countries": [],
   "source": "OpenStreetMap (extract Geofabrik .osm.pbf)",
@@ -13,11 +13,11 @@
     "dams": 3622,
     "dam_geoms": 3532,
     "reservoirs": 3169,
-    "weirs": 6506,
+    "weirs": 6509,
     "plants": 437,
-    "substations": 273,
-    "power_lines": 8162,
-    "conduits": 9365,
+    "substations": 271,
+    "power_lines": 8132,
+    "conduits": 9275,
     "pois": 1,
     "bairros": 16,
     "submersos": 18,
@@ -79,6 +79,7 @@
       "sipa.geojson"
     ]
   },
+  "notion_updated_at": "2026-11-30T19:08:43+00:00",
   "counts_by_country": {
     "ES": {
       "dams": 2837,
@@ -94,19 +95,13 @@
       "dams": 785,
       "dam_geoms": 771,
       "reservoirs": 1282,
-      "weirs": 2372,
+      "weirs": 2375,
       "plants": 242,
-      "substations": 183,
-      "power_lines": 1915,
-      "conduits": 3036
+      "substations": 181,
+      "power_lines": 1885,
+      "conduits": 2946
     }
   },
-  "total_features": 35732,
-  "notion_count": 50,
-  "notion_updated_at": "2026-11-30T19:08:43+00:00",
-  "dgeg_updated_at": "2026-11-30T20:07:19+00:00",
-  "arquitectura_updated_at": "2026-11-30T21:02:09+00:00",
-  "arquitectura_count": 169,
-  "sipa_updated_at": "2026-11-30T21:12:48+00:00",
-  "sipa_count": 453
+  "total_features": 35613,
+  "notion_count": 50
 }
