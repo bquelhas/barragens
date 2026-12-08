@@ -27,6 +27,9 @@ const state = {
   hoverFid: null,
   fidByDam: {},
   damByFid: {},
+  // osm_id das barragens que têm geometria 3D (data/dams_3d.geojson). O 2D
+  // correspondente é filtrado fora para não ficar debaixo da extrusão.
+  dams3dIds: new Set(),
 };
 
 export const damsSourceId = "src-dams";
@@ -903,6 +906,9 @@ export function setVisibility(key, visible, force = false) {
   }
   if (!state.loaded.has(key)) return;
   const map = state.map;
+  if (key === "dams" && map.getLayer("dams-3d")) {
+    map.setLayoutProperty("dams-3d", "visibility", visible ? "visible" : "none");
+  }
   for (const id of layerIdsByKey(key)) {
     if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
   }
@@ -937,9 +943,11 @@ export function applyFilters(filters) {
   // Camadas que pertencem a uma barragem: país, uso e Notion (os atributos
   // foram copiados em `linkToDams`, antes de a fonte ser criada).
   const ctxConds = countryUsoNotionConds(filters);
-  const ctxFilter = ctxConds.length ? ["all", ...ctxConds] : null;
-  for (const [, ids] of DAM_LAYERS) {
-    for (const id of ids) if (map.getLayer(id)) map.setFilter(id, ctxFilter);
+  const hide3d = dams3dExclusionConds();
+  for (const [key, ids] of DAM_LAYERS) {
+    const conds = key === "dam_geoms" ? [...ctxConds, ...hide3d] : ctxConds;
+    const filter = conds.length ? ["all", ...conds] : null;
+    for (const id of ids) if (map.getLayer(id)) map.setFilter(id, filter);
   }
 
   const cc = countryConds(filters);
@@ -950,6 +958,23 @@ export function applyFilters(filters) {
 function countryConds(filters) {
   return (filters.country && filters.country !== "all")
     ? [["==", ["get", "country"], filters.country]] : [];
+}
+
+/**
+ * Condição que esconde `dam_geoms` das barragens com geometria 3D: `match`
+ * devolve `false` para os `osm_id` extrudidos e `true` para todos os outros,
+ * preservando o que não tem 3D. Sem ids, não acrescenta condição nenhuma.
+ */
+function dams3dExclusionConds() {
+  const ids = [...state.dams3dIds];
+  if (!ids.length) return [];
+  return [["match", ["get", "osm_id"], ids, false, true]];
+}
+
+/** Registado pelo hook do 3D (`js/dams3d.js`) depois de ler o GeoJSON. */
+export function setDams3dIds(ids) {
+  state.dams3dIds = new Set(ids || []);
+  applyFilters(state.filters);
 }
 
 function countryUsoNotionConds(filters) {

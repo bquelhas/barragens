@@ -8,6 +8,7 @@ import { fetchJson } from "./utils.js";
 // brute-base.js/maplibre-contour, que o usam para controls e para o protocolo das curvas.
 import * as maplibregl from "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
 import * as layers from "./layers.js";
+import { initDams3d } from "./dams3d.js";
 import * as panel from "./panel.js";
 import * as search from "./search.js";
 import * as discover from "./discover.js";
@@ -241,6 +242,8 @@ async function onMapReady(initial) {
   search.setData(layers.allDams(), layers.allReservoirs());
   layers.applyFilters({ country: "all", usos: [...USO_ORDER], onlyNotion: false });
   layers.demoteBelowBase3D();
+  // Geometria 3D opcional (data/dams_3d.geojson): silenciosa se não existir.
+  await initDams3d(map);
 
   discover.initDiscover({
     map, manifest,
