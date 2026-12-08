@@ -243,7 +243,8 @@ async function onMapReady(initial) {
   layers.applyFilters({ country: "all", usos: [...USO_ORDER], onlyNotion: false });
   layers.demoteBelowBase3D();
   // Geometria 3D opcional (data/dams_3d.geojson): silenciosa se não existir.
-  await initDams3d(map);
+  // Não bloqueia o arranque: a camada entra quando o ficheiro estiver lido.
+  void initDams3d(map);
 
   discover.initDiscover({
     map, manifest,
