@@ -170,6 +170,9 @@ export const HILLSHADE = {
 // funciona com ligação à rede; se a biblioteca falhar, o mapa segue sem curvas.
 // `terrarium` é o formato nativo do plugin e o das tiles que já usamos.
 export const CONTOURS = {
+  // As curvas em 2D têm duas metades: a base brute (z10+) e este bloco para os
+  // zooms afastados (z3–9), que a base não serve. O ligar/desligar é feito por
+  // `base.setContours` + `layers.setLowZoomContours` conforme o pitch.
   enabled: true,
   encoding: "terrarium",   // "terrarium" (AWS/Mapzen) | "mapbox"
   maxzoom: 13,             // zoom máximo das tiles de relevo (igual ao DEM)

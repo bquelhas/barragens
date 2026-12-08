@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <link href="https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.css" rel="stylesheet" />
   <link href="css/style.css" rel="stylesheet" />
 </head>
 <body>
@@ -148,7 +148,8 @@
 
   <div id="map" aria-label="Mapa de barragens"></div>
 
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <!-- MapLibre 6 é ESM: entra pelo import em js/main.js (não há UMD em 6.x).
+       O maplibre-contour continua a ser um script clássico (fica global `mlcontour`). -->
   <script src="https://unpkg.com/maplibre-contour@0.1.1/dist/index.min.js"></script>
   <script type="module" src="js/main.js"></script>
 </body>

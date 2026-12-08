@@ -75,10 +75,27 @@ export function init(opts) {
   Object.assign(state, opts);
   installBaseIcons();
   addHillshade();
-  addContours();
   attenuateBaseMap();
   buildReservoirHighlight();
   buildRelatedHighlight();
+}
+
+/**
+ * Reordena todas as camadas do projeto para baixo do 3D. Chamado quando o SDK
+ * termina de montar a camada `brute-3d`: as camadas que entraram enquanto os
+ * modelos descarregavam ficaram acima dela.
+ */
+export function demoteBelowBase3D() {
+  const map = state.map;
+  if (!map) return;
+  const anchor = map.getLayer("brute-3d") ? "brute-3d" : (map.getLayer("place") ? "place" : null);
+  if (!anchor) return;
+  // Ordem: curvas (base + zooms afastados), dados, destaques; depois o 3D e os rótulos.
+  const ids = ["brute-contours-labels", "brute-contours", "contours-labels", "contours-lines"];
+  for (const def of LAYERS) ids.push(...layerIdsByKey(def.key));
+  ids.push("related-halo", "related-line", "related-point",
+    "reservoirs-highlight-fill", "reservoirs-highlight");
+  for (const id of ids) if (map.getLayer(id)) map.moveLayer(id, anchor);
 }
 
 /** Registra os ícones da base brute (idempotente; um `setStyle` volta a pedir).
@@ -92,13 +109,25 @@ function installBaseIcons() {
 
 /**
  * Os dados e os rótulos do projeto entram por baixo dos rótulos de lugar da base
- * (camada `place`), como as camadas do site brute. Sem isto, as albufeiras e as
- * barragens tapavam os nomes das cidades no tema escuro.
+ * (camada `place`) e, quando existe, por baixo da camada 3D (`brute-3d`): assim
+ * as albufeiras não tapam os edifícios e os nomes das cidades ficam por cima.
  */
 function belowBaseLabels(ids) {
   const map = state.map;
-  if (!map || !map.getLayer("place")) return;
-  for (const id of ids) if (map.getLayer(id)) map.moveLayer(id, "place");
+  if (!map) return;
+  const anchor = map.getLayer("brute-3d") ? "brute-3d" : (map.getLayer("place") ? "place" : null);
+  if (!anchor) return;
+  for (const id of ids) if (map.getLayer(id)) map.moveLayer(id, anchor);
+}
+
+/** Curvas por baixo de todos os dados do projeto (e do 3D). */
+function belowProjectData(ids) {
+  const map = state.map;
+  if (!map) return;
+  const anchor = ["dams-selected", "related-halo", "reservoirs-fill", "brute-3d", "place"]
+    .find((id) => map.getLayer(id));
+  if (!anchor) return;
+  for (const id of ids) if (map.getLayer(id)) map.moveLayer(id, anchor);
 }
 
 /** Relevo subtil por baixo das camadas temáticas (Parte B10). */
@@ -159,10 +188,13 @@ function ensureDemSource() {
 
 /**
  * Curvas de nível a partir das tiles de relevo, com intervalos por zoom.
- * Substitui o `hillshade` como leitura do terreno.
+ *
+ * A base brute v1 já traz curvas (fonte `brute-contours`) mas só a partir do
+ * z10. Este bloco cobre os zooms afastados (z3–z9), onde o mapa das barragens
+ * começa, com os intervalos largos de `CONTOURS.thresholds`; a partir de z10 é
+ * a base que desenha. `maxzoom` limita as camadas para não haver duas linhas.
  */
-function addContours() {
-  if (!CONTOURS.enabled) return;
+function addContours({ maxzoom = null } = {}) {
   const map = state.map;
   const dem = ensureDemSource();
   if (!dem) return;
@@ -170,6 +202,7 @@ function addContours() {
   try {
     const t = document.documentElement.dataset.theme;
     const colors = CONTOURS.colors[t === "dark" ? "dark" : "light"];
+    const zoomLimit = maxzoom ? { maxzoom } : {};
 
     if (!map.getSource("contours")) {
       map.addSource("contours", {
@@ -179,7 +212,8 @@ function addContours() {
           thresholds: CONTOURS.thresholds,
           contourLayer: "contours",
         })],
-        maxzoom: CONTOURS.sourceMaxzoom,
+        minzoom: 0,
+        maxzoom: maxzoom ?? CONTOURS.sourceMaxzoom,
         attribution: HILLSHADE.attribution,
       });
     }
@@ -188,6 +222,7 @@ function addContours() {
       map.addLayer({
         id: "contours-lines", type: "line", source: "contours",
         "source-layer": "contours",
+        ...zoomLimit,
         // Sem as cotas negativas (batimetria): o mar fica sem linhas.
         filter: [">", ["get", "ele"], CONTOURS.minElevation],
         paint: {
@@ -204,7 +239,8 @@ function addContours() {
       map.addLayer({
         id: "contours-labels", type: "symbol", source: "contours",
         "source-layer": "contours",
-        minzoom: CONTOURS.labelMinzoom,
+        minzoom: maxzoom ? Math.min(8, maxzoom) : CONTOURS.labelMinzoom,
+        ...zoomLimit,
         filter: ["all", [">", ["get", "level"], 0],
                         [">", ["get", "ele"], CONTOURS.minElevation]],
         layout: {
@@ -221,9 +257,27 @@ function addContours() {
         },
       });
     }
-    belowBaseLabels(["contours-lines", "contours-labels"]);
+    belowProjectData(["contours-lines", "contours-labels"]);
   } catch (err) {
     console.warn("Curvas de nível:", err);
+  }
+}
+
+/** Curvas dos zooms afastados (a base só as serve a partir do z10). */
+let lowZoomContours = false;
+
+export function setLowZoomContours(on) {
+  const map = state.map;
+  if (!map) return;
+  lowZoomContours = !!on;
+  if (on) {
+    addContours({ maxzoom: 10 });
+    belowProjectData(["contours-lines", "contours-labels"]);
+  } else {
+    for (const id of ["contours-labels", "contours-lines"]) {
+      if (map.getLayer(id)) map.removeLayer(id);
+    }
+    if (map.getSource("contours")) map.removeSource("contours");
   }
 }
 
@@ -615,7 +669,7 @@ async function doEnsureLayer(key) {
     const hl = map.getSource("src-res-highlight");
     if (hl) hl.setData(fc);
     for (const id of ["reservoirs-highlight-fill", "reservoirs-highlight"]) {
-      if (map.getLayer(id)) map.moveLayer(id);
+      if (map.getLayer(id)) belowBaseLabels([id]);
     }
   }
   setVisibility(key, state.visible[key] ?? def.default, true);
@@ -1012,7 +1066,7 @@ export function rebuildAfterStyleChange() {
   state.loaded.clear();
   installBaseIcons();
   addHillshade();
-  addContours();
+  if (lowZoomContours) setLowZoomContours(true);
   attenuateBaseMap();
   buildReservoirHighlight();
   buildRelatedHighlight();

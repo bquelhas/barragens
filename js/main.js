@@ -4,11 +4,15 @@
 
 import { MAP, DATA, LAYERS, USO_ORDER, PROJECT, STORAGE } from "./config.js";
 import { fetchJson } from "./utils.js";
+// MapLibre 6 é ESM (o 6.x já não publica UMD). O global fica disponível para o
+// brute-base.js/maplibre-contour, que o usam para controls e para o protocolo das curvas.
+import * as maplibregl from "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
 import * as layers from "./layers.js";
 import * as panel from "./panel.js";
 import * as search from "./search.js";
 import * as discover from "./discover.js";
 
+window.maplibregl = maplibregl;
 let map;
 let manifest = null;
 let notion = {};
@@ -22,6 +26,87 @@ let lastArquitecturaUpdated = null;
 let lastSipaUpdated = null;
 const REFRESH_MS = 60000;
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Base brute v1 (2D + relevo + 3D). O SDK é carregado em separado: se a base
+// estiver fora, o mapa do projeto continua a funcionar sem 3D.
+let base = null;
+/**
+ * Relevo por modo: em 2D as curvas de nível são a leitura do terreno; em 3D o
+ * terreno é o próprio modelo. Os dois limiares dão histerese (sem flicker a
+ * passar o pitch de um lado para o outro).
+ */
+const RELIEF = { density: 3, pitch3D: 22, pitch2D: 18, is3D: false };
+
+async function createBase() {
+  try {
+    const { createBruteBase } = await import("https://brute.fyi/base/v1/brute-base.js");
+    base = createBruteBase(map, {
+      // Terreno/hillshade são ligados por syncReliefMode só em 3D (z≥10): em 2D
+      // as curvas são a leitura do relevo e evita-se o DEM (e os 404 do oceano).
+      terrain: false,
+      hillshade: false,
+      contours: { density: RELIEF.density },
+      controls: true,
+      threeD: { data: "https://maps.brute.fyi/3d", trees: true, models: true },
+    });
+    base.onReady(() => {
+      layers.demoteBelowBase3D?.();
+      demoteContours();
+      syncReliefMode();
+    });
+    if (new URLSearchParams(location.search).has("debug")) window.__base = base;
+  } catch (err) {
+    console.warn("Base brute/3D indisponível:", err);
+  }
+}
+
+/** Curvas e dados abaixo dos rótulos (e do 3D, quando a camada já existe). */
+function demoteContours() {
+  const anchor = ["dams-selected", "related-halo", "reservoirs-fill", "brute-3d", "place"]
+    .find((id) => map.getLayer(id));
+  if (!anchor) return;
+  for (const id of ["brute-contours-labels", "brute-contours"]) {
+    if (map.getLayer(id)) map.moveLayer(id, anchor);
+  }
+}
+
+/** 2D (pitch baixo) → curvas ligadas; 3D → curvas desligadas. */
+function syncReliefMode() {
+  if (!base) return;
+  const pitch = map.getPitch();
+  if (!RELIEF.is3D && pitch >= RELIEF.pitch3D) {
+    RELIEF.is3D = true;
+    applyReliefMode();
+  } else if (RELIEF.is3D && pitch <= RELIEF.pitch2D) {
+    RELIEF.is3D = false;
+    applyReliefMode();
+  } else {
+    applyReliefZoom();
+  }
+}
+
+/** Só é chamado quando o modo muda: ligar/desligar curvas reconstrói a fonte. */
+function applyReliefMode() {
+  const on3D = RELIEF.is3D;
+  base.setContours(!on3D, RELIEF.density);
+  layers.setLowZoomContours(!on3D);
+  if (!on3D) demoteContours();
+  applyReliefZoom(true);
+}
+
+/**
+ * Terreno/hillshade só em 3D e a partir do z10: abaixo disso o Mapterhorn não
+ * tem tiles de oceano (404 na consola) e o 3D não acrescenta nada.
+ */
+let reliefOn = null;
+function applyReliefZoom(force = false) {
+  if (!base) return;
+  const want = RELIEF.is3D && map.getZoom() >= 10;
+  if (!force && want === reliefOn) return;
+  reliefOn = want;
+  base.setTerrain(want);
+  base.setHillshade(want);
+}
 
 // ---------------------------------------------------------------------
 // Tema
@@ -115,8 +200,8 @@ async function boot() {
     minZoom: MAP.minZoom, maxZoom: MAP.maxZoom, attributionControl: false,
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
-  map.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: "metric" }), "bottom-left");
   map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: MAP.attribution }), "bottom-right");
+  // A escala vem do brute-base (`controls: true`).
   map.once("style.load", () => onMapReady(initial));
   map.on("error", (e) => console.warn("MapLibre:", e?.error?.message || e));
 }
@@ -134,7 +219,18 @@ async function onMapReady(initial) {
     onSelectDam: (damId, coords) => openDamById(damId, coords),
     onSelectReservoir: (item) => openReservoir(item),
   });
+  await createBase();
   layers.init({ map, manifest, notion, arquitectura, arquitecturaMap, sipa, sipaMap });
+  demoteContours();
+  // Estado inicial do relevo: 2D (curvas) por omissão; se o URL/gesto já vier
+  // inclinado, o syncReliefMode abaixo trata do 3D.
+  layers.setLowZoomContours(true);
+  RELIEF.is3D = map.getPitch() >= RELIEF.pitch3D;
+  if (RELIEF.is3D && base) {
+    base.setContours(false);
+    layers.setLowZoomContours(false);
+  }
+  applyReliefZoom(true);
   // Pré-carrega (só dados) as camadas curadas, para a ficha poder listá-las.
   layers.preloadLayerData("submersos");
   layers.preloadLayerData("bairros");
@@ -144,6 +240,7 @@ async function onMapReady(initial) {
 
   search.setData(layers.allDams(), layers.allReservoirs());
   layers.applyFilters({ country: "all", usos: [...USO_ORDER], onlyNotion: false });
+  layers.demoteBelowBase3D();
 
   discover.initDiscover({
     map, manifest,
@@ -154,6 +251,11 @@ async function onMapReady(initial) {
   });
 
   wireMapEvents();
+  // Relevo por modo (2D curvas / 3D sem curvas): o `pitch` dispara durante a
+  // inclinação; a histerese em syncReliefMode evita ligar/desligar a cada frame.
+  map.on("pitch", syncReliefMode);
+  map.on("moveend", syncReliefMode);
+  syncReliefMode();
   wireChrome();
   if (new URLSearchParams(location.search).has("debug")) window.__map = map;
 
