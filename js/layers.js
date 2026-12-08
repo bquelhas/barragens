@@ -7,6 +7,10 @@ import {
   CONTOURS, CONFIANCA_COLORS, CONFIANCA_ORDER, DAM_COUNTRY_OVERRIDES,
 } from "./config.js";
 import { fetchJson, distanceM, distanceToGeometryM, pointOf, normalize } from "./utils.js";
+// Ícones da base brute (canvas, nomes estáveis: bus, metro, train, tram, ferry, parking,
+// tree, poi, arrow, pin). A base é carregada por URL; os ícones continuam a ser registados
+// pelo projeto — o style não traz sprite.
+import { loadIcons } from "https://brute.fyi/base/v1/icons.js";
 
 const state = {
   map: null,
@@ -73,11 +77,33 @@ const COUNTRY_FROM_DAM = new Set(["dam_geoms", "reservoirs", "plants"]);
 
 export function init(opts) {
   Object.assign(state, opts);
+  installBaseIcons();
   addHillshade();
   addContours();
   attenuateBaseMap();
   buildReservoirHighlight();
   buildRelatedHighlight();
+}
+
+/** Registra os ícones da base brute (idempotente; um `setStyle` volta a pedir). */
+function installBaseIcons() {
+  if (!state.map) return;
+  try {
+    loadIcons(state.map, { pixelRatio: 2 });
+  } catch (err) {
+    console.warn("Ícones da base:", err);
+  }
+}
+
+/**
+ * Os dados e os rótulos do projeto entram por baixo dos rótulos de lugar da base
+ * (camada `place`), como as camadas do site brute. Sem isto, as albufeiras e as
+ * barragens tapavam os nomes das cidades no tema escuro.
+ */
+function belowBaseLabels(ids) {
+  const map = state.map;
+  if (!map || !map.getLayer("place")) return;
+  for (const id of ids) if (map.getLayer(id)) map.moveLayer(id, "place");
 }
 
 /** Relevo subtil por baixo das camadas temáticas (Parte B10). */
@@ -200,6 +226,7 @@ function addContours() {
         },
       });
     }
+    belowBaseLabels(["contours-lines", "contours-labels"]);
   } catch (err) {
     console.warn("Curvas de nível:", err);
   }
@@ -249,6 +276,7 @@ function buildReservoirHighlight() {
       },
     });
   }
+  belowBaseLabels(["reservoirs-highlight-fill", "reservoirs-highlight"]);
 }
 
 /** Destaque da rede elétrica relacionada (discreto: traço fino + halo). */
@@ -284,6 +312,7 @@ function buildRelatedHighlight() {
       },
     });
   }
+  belowBaseLabels(["related-halo", "related-line", "related-point"]);
 }
 
 function emptySource() {
@@ -635,8 +664,8 @@ function addGeneric(def, fc) {
     });
     map.addLayer({
       id: `${def.key}-label`, type: "symbol", source: srcId, minzoom: Math.max(def.minzoom, 9),
-      layout: { "text-field": ["get", "name"], "text-size": 11, "text-offset": [0, 1.1], "text-anchor": "top" },
-      paint: { "text-color": "#3a3a3a", "text-halo-color": "#ffffff", "text-halo-width": 1.4 },
+      layout: { "text-field": ["get", "name"], "text-font": ["Inter Regular"], "text-size": 11, "text-offset": [0, 1.1], "text-anchor": "top" },
+      paint: { "text-color": "#e8e4dc", "text-halo-color": "#0d0d0d", "text-halo-width": 1.4 },
     });
   } else if (def.kind === "poi") {
     // Pontos de interesse (património): polígono/linha + rótulo do nome.
@@ -644,8 +673,8 @@ function addGeneric(def, fc) {
     map.addLayer({ id: `${def.key}-line`, type: "line", source: srcId, minzoom: def.minzoom, paint: { "line-color": color, "line-width": 1.8, "line-opacity": 0.95 } });
     map.addLayer({
       id: `${def.key}-label`, type: "symbol", source: srcId, minzoom: Math.max(def.minzoom, 12),
-      layout: { "text-field": ["get", "name"], "text-size": 12, "text-offset": [0, 1.1], "text-anchor": "top" },
-      paint: { "text-color": color, "text-halo-color": "#ffffff", "text-halo-width": 1.4 },
+      layout: { "text-field": ["get", "name"], "text-font": ["Inter Regular"], "text-size": 12, "text-offset": [0, 1.1], "text-anchor": "top" },
+      paint: { "text-color": color, "text-halo-color": "#0d0d0d", "text-halo-width": 1.6 },
     });
   } else if (def.kind === "polygon") {
     const outline = def.key === "reservoirs" ? PALETTE.waterOutline : color;
@@ -660,6 +689,7 @@ function addGeneric(def, fc) {
       },
     });
   }
+  belowBaseLabels(layerIdsByKey(def.key));
 }
 
 function usoColorExpression() {
@@ -712,7 +742,7 @@ function addDams(fc) {
     map.addLayer({
       id: "dams-cluster-count", type: "symbol", source: damsSourceId, minzoom: 0,
       filter: ["has", "point_count"],
-      layout: { "text-field": ["to-string", ["get", "point_count"]], "text-size": 12 },
+      layout: { "text-field": ["to-string", ["get", "point_count"]], "text-font": ["Inter Regular"], "text-size": 12 },
       paint: { "text-color": "#ffffff" },
     });
   }
@@ -768,6 +798,7 @@ function addDams(fc) {
       "circle-stroke-color": PALETTE.notion, "circle-stroke-width": 2,
     },
   });
+  belowBaseLabels(layerIdsByKey("dams"));
 }
 
 function sel() {
@@ -984,6 +1015,7 @@ export function clearSelection() {
 export function rebuildAfterStyleChange() {
   const map = state.map;
   state.loaded.clear();
+  installBaseIcons();
   addHillshade();
   addContours();
   attenuateBaseMap();

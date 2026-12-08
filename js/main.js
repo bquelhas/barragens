@@ -28,11 +28,9 @@ const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // ---------------------------------------------------------------------
 
 function currentTheme() {
-  try {
-    const saved = localStorage.getItem(STORAGE.theme);
-    if (saved === "light" || saved === "dark") return saved;
-  } catch (_) { /* ignora */ }
-  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  // A base brute v1 é um tema escuro único: a interface acompanha-a (o mapa e a
+  // paleta são a identidade do projeto, não um modo alternativo).
+  return "dark";
 }
 
 function applyTheme(theme, { restyle = true } = {}) {
@@ -82,6 +80,9 @@ async function boot() {
   document.title = PROJECT.name;
 
   applyTheme(currentTheme(), { restyle: false });
+  // Base única escura: o botão de tema deixa de fazer sentido.
+  const themeBtn = document.getElementById("btn-dark");
+  if (themeBtn) themeBtn.hidden = true;
 
   const [manifestData, notionData, arquitecturaData, arquitecturaMapData,
     sipaData, sipaMapData] = await Promise.all([

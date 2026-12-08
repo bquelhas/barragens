@@ -18,11 +18,13 @@ export const MAP = {
   minZoom: 3,
   maxZoom: 18,
   styles: {
-    light: "https://tiles.openfreemap.org/styles/positron",
-    dark: "https://tiles.openfreemap.org/styles/dark",
+    // Base única: brute maps v1 (tema 2D escuro). O style é a fonte da verdade do 2D;
+    // os dados do projeto entram por cima (ver js/layers.js).
+    light: "https://brute.fyi/base/v1/style.json",
+    dark: "https://brute.fyi/base/v1/style.json",
   },
   attribution:
-    '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
+    '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> · <a href="https://mapterhorn.com" target="_blank" rel="noopener">Mapterhorn</a>',
 };
 
 // --- Paleta (betão, água, xisto, granito) ----------------------------
@@ -186,17 +188,18 @@ export const CONTOURS = {
   },
   // Cores por tema (o mapa base é claro ou escuro).
   colors: {
-    light: { minor: "#b6a692", major: "#8a755c", label: "#6b5c47" },
-    dark: { minor: "#5f5748", major: "#8d8067", label: "#cbbfa5" },
+    // Fundo brute (#0d0d0d): linhas de relevo discretas e rótulos legíveis.
+    light: { minor: "#4a463f", major: "#6b675f", label: "#b9b3a8" },
+    dark: { minor: "#4a463f", major: "#6b675f", label: "#b9b3a8" },
   },
   opacity: 0.45,
   // As tiles de relevo incluem batimetria (cotas negativas no oceano). Só
   // interessam as cotas acima deste valor, para o mar ficar limpo.
   minElevation: 0,
   // Rótulos das cotas: só nas linhas mestras e a partir deste zoom.
-  // "Noto Sans Regular" é a única fonte que os estilos claro e escuro servem.
+  // "Inter Regular" vem dos glyphs da base brute (os estilos do OpenFreeMap só servem Noto).
   labelMinzoom: 12,
-  labelFont: "Noto Sans Regular",
+  labelFont: "Inter Regular",
 };
 
 // --- Destaques (E16) -------------------------------------------------

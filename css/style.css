@@ -41,18 +41,18 @@
 }
 
 [data-theme="dark"] {
-  --bg: #14161a;
-  --surface: #1c2027;
-  --surface-2: #232830;
-  --surface-3: #2b313a;
-  --text: #ece9e3;
-  --text-muted: #a2a9b2;
-  --border: #333a44;
-  --accent: #5aa9c9;
-  --accent-ink: #0c1a24;
-  --accent-2: #c58a5e;
-  --shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
-  --water: #3f8fbf;
+  --bg: #0d0d0d;
+  --surface: #141414;
+  --surface-2: #1a1a1a;
+  --surface-3: #232323;
+  --text: #e8e4dc;
+  --text-muted: #b9b3a8;
+  --border: #2e2e2e;
+  --accent: #cfcac2;
+  --accent-ink: #0d0d0d;
+  --accent-2: #c8892b;
+  --shadow: 0 8px 30px rgba(0, 0, 0, 0.65);
+  --water: #2f7fb5;
   --water-selected: #79b6d4;
 }
 
