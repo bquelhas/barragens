@@ -21,6 +21,13 @@ const LAYER = "dams-3d";
 const COLOR = "#cfcac2";
 const DEFAULT_HEIGHT = 20;
 
+/**
+ * Barragens que já têm **modelo próprio** no 3D do brute (manifesto `barragens-3d.br3d`).
+ * Extrudir também a pegada destas punha dois volumes no mesmo sítio; ficam só com o modelo.
+ * O `osm_id` é o do OSM (way/159769740 = Barragem de Santa Luzia).
+ */
+const COM_MODELO_3D = new Set([159769740]);
+
 /** `osm_id` numérico a partir de `osm_id` ou `@id` (aceita "way/123"). */
 function osmIdOf(properties) {
   const raw = properties?.osm_id ?? properties?.["@id"];
@@ -60,6 +67,9 @@ export async function initDams3d(map) {
     if (!isExtrudable(feature)) continue;
     const id = osmIdOf(feature.properties);
     if (id == null) continue;
+    // já tem modelo no 3D: não se extruda por cima (a feição 2D fica, como nas restantes
+    // barragens que já têm 3D; só o volume é que não se duplica)
+    if (COM_MODELO_3D.has(id)) continue;
     ids.add(id);
     features.push({
       ...feature,
