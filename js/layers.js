@@ -7,10 +7,6 @@ import {
   CONTOURS, CONFIANCA_COLORS, CONFIANCA_ORDER, DAM_COUNTRY_OVERRIDES,
 } from "./config.js";
 import { fetchJson, distanceM, distanceToGeometryM, pointOf, normalize } from "./utils.js";
-// Ícones da base brute (canvas, nomes estáveis: bus, metro, train, tram, ferry, parking,
-// tree, poi, arrow, pin). A base é carregada por URL; os ícones continuam a ser registados
-// pelo projeto — o style não traz sprite.
-import { loadIcons } from "https://brute.fyi/base/v1/icons.js";
 
 const state = {
   map: null,
@@ -85,14 +81,13 @@ export function init(opts) {
   buildRelatedHighlight();
 }
 
-/** Registra os ícones da base brute (idempotente; um `setStyle` volta a pedir). */
+/** Registra os ícones da base brute (idempotente; um `setStyle` volta a pedir).
+ *  Import dinâmico: se a base estiver fora, o mapa do projeto continua a funcionar. */
 function installBaseIcons() {
   if (!state.map) return;
-  try {
-    loadIcons(state.map, { pixelRatio: 2 });
-  } catch (err) {
-    console.warn("Ícones da base:", err);
-  }
+  import("https://brute.fyi/base/v1/icons.js")
+    .then(({ loadIcons }) => loadIcons(state.map, { pixelRatio: 2 }))
+    .catch((err) => console.warn("Ícones da base:", err));
 }
 
 /**
