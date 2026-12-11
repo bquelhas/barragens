@@ -13,6 +13,7 @@ js/main.js        Arranque, tema, mapa, estado no URL, orquestração
 js/config.js      Configuração central
 js/layers.js      Camadas, filtros, seleção/destaques, modo só-ortofoto
 js/ortho.js       Ortofoto DGT/PNOA: data, opacidade, cinza, comparação
+js/draw.js        Desenho de polígonos e exportação .osm/.geojson
 js/panel.js       Gaveta, filtros, legenda, fichas
 sw.js             Service worker da ortofoto (fila, retry, cache)
 js/search.js      Pesquisa (ignora acentos)
@@ -178,8 +179,9 @@ barragens mudam.
 
 ## 4. Painel (`panel.js`)
 
-- **Gaveta** com abas **"Camadas"**, **"No mapa"** e **"Ortofoto"**, filtrável
-  por país, uso e Notion; lista de camadas com *swatch* e `minzoom`.
+- **Gaveta** com abas **"Camadas"**, **"No mapa"**, **"Ortofoto"** e
+  **"Desenho"**, filtrável por país, uso e Notion; lista de camadas com
+  *swatch* e `minzoom`.
 - **Legenda** compacta e sempre visível (só categorias ativas).
 - **Fichas** (bottom sheet em telemóvel, 3 posições: `collapsed`/`half`/`full`):
   - `showDetail` — ficha de barragem: capa (foto Notion ou *fallback* na cor do
@@ -202,6 +204,21 @@ barragens mudam.
   (`#ortho-credit`) acompanha a série e o cinza.
 - `sw.js` limita a 3 pedidos em voo, repete com backoff e guarda 14 dias em
   Cache Storage. Detalhe em [`12-ortofoto-datas.md`](12-ortofoto-datas.md).
+
+### 4.2 Desenho (`draw.js`)
+
+- Aba **"Desenho"** (ou botão de lápis no topo, escondido no telemóvel):
+  polígonos estilo iD/JOSM com vértices, fecho por duplo clique/Enter,
+  arrasto de vértices e do polígono.
+- Tipos com presets OSM (`natural=water` + `water=reservoir`, floresta,
+  sítio histórico, etc.) e campos para `name`, `start_date`, `end_date`,
+  `source` e `note`.
+- Guarda em `localStorage` (`ar-draw`); exporta `.osm` (IDs negativos para o
+  JOSM) e `.geojson`; importa GeoJSON.
+- As camadas de desenho entram acima da ortofoto e dos vetores e não são
+  escondidas pelo modo **só ortofoto**.
+- Começar a desenhar desliga a comparação A/B. Fluxo completo em
+  [`13-desenho-osm-ohm.md`](13-desenho-osm-ohm.md).
 
 ## 5. Pesquisa (`search.js`)
 

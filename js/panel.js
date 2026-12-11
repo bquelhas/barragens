@@ -64,14 +64,18 @@ export function toggleDrawer() {
 }
 export function openListTab() { openDrawer(); selectTab("lista"); }
 export function openOrthoTab() { openDrawer(); selectTab("orto"); }
+export function openDrawTab() { openDrawer(); selectTab("desenho"); }
 
 function selectTab(name) {
+  let active = null;
   document.querySelectorAll(".drawer-tabs .tab").forEach((t) => {
     const on = t.dataset.tab === name;
     t.classList.toggle("active", on);
     t.setAttribute("aria-selected", String(on));
+    if (on) active = t;
   });
-  for (const n of ["camadas", "lista", "orto"]) {
+  active?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  for (const n of ["camadas", "lista", "orto", "desenho"]) {
     const el = document.getElementById(`tab-${n}`);
     if (el) el.hidden = n !== name;
   }

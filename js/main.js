@@ -10,6 +10,7 @@ import * as maplibregl from "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-
 import * as layers from "./layers.js";
 import { initDams3d } from "./dams3d.js";
 import * as ortho from "./ortho.js";
+import * as draw from "./draw.js";
 import * as panel from "./panel.js";
 import * as search from "./search.js";
 import * as discover from "./discover.js";
@@ -264,6 +265,8 @@ async function onMapReady(initial) {
   // A ortofoto entra depois das camadas vetoriais para não ser apagada por
   // reconstruções do relevo/3D; `beforeId` coloca-a por baixo dos dados.
   ortho.initOrtho(map, { onOnlyChange: layers.setOrthoOnly });
+  // Por último, para os polígonos ficarem acima da ortofoto e dos vetores.
+  draw.initDraw(map);
 
   discover.initDiscover({
     map, manifest,
@@ -337,6 +340,7 @@ function wireMapEvents() {
 
   if (map.getLayer("dams-clusters")) {
     map.on("click", "dams-clusters", (e) => {
+      if (draw.isDrawingMode()) return;
       const f = e.features[0];
       map.getSource(layers.damsSourceId).getClusterExpansionZoom(f.properties.cluster_id)
         .then((zoom) => map.easeTo({ center: f.geometry.coordinates, zoom })).catch(() => {});
@@ -366,6 +370,7 @@ function wireMapEvents() {
   // Um único handler de clique. Prioridade: cluster > barragem > albufeira >
   // barragem mais próxima (garante que continua clicável com ícones sobrepostos).
   map.on("click", (e) => {
+    if (draw.consumesMapClick()) return;
     const damLayers = ["dams-points", "dams-clusters"].filter((id) => map.getLayer(id));
     const damHits = damLayers.length ? map.queryRenderedFeatures(e.point, { layers: damLayers }) : [];
     if (damHits.length) {
@@ -459,6 +464,7 @@ function wireChrome() {
   });
 
   document.getElementById("btn-ortho")?.addEventListener("click", () => panel.openOrthoTab());
+  document.getElementById("btn-draw")?.addEventListener("click", () => panel.openDrawTab());
 
   document.getElementById("detail-close").addEventListener("click", closeDetail);
   wireSheetDrag();

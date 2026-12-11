@@ -133,10 +133,14 @@ button, input, select { font: inherit; color: inherit; }
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
 }
 .drawer-head { display: flex; align-items: center; gap: 6px; padding: 8px; border-bottom: 1px solid var(--border); }
-.drawer-tabs { display: flex; gap: 4px; flex: 1; }
+.drawer-tabs {
+  display: flex; gap: 4px; flex: 1; min-width: 0;
+  overflow-x: auto; scrollbar-width: none;
+}
+.drawer-tabs::-webkit-scrollbar { display: none; }
 .drawer-tabs .tab {
-  border: none; background: transparent; padding: 7px 12px; border-radius: 999px;
-  cursor: pointer; font-weight: 600; font-size: var(--fs-sm); color: var(--text-muted);
+  border: none; background: transparent; padding: 7px 4px; border-radius: 999px;
+  cursor: pointer; font-weight: 600; font-size: .8rem; color: var(--text-muted);
   white-space: nowrap;
 }
 .drawer-tabs .tab.active { background: var(--accent); color: var(--accent-ink); }
@@ -225,6 +229,7 @@ fieldset.field { border: none; padding: 0; }
   background: var(--surface-2); cursor: pointer; font-weight: 600; text-decoration: none; min-height: 44px;
 }
 .btn:hover { background: var(--surface-3); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .btn.primary:hover { filter: brightness(1.07); }
 .btn.notion { background: #14161a; color: #fff; border-color: #14161a; }
@@ -316,6 +321,14 @@ details.tech pre { white-space: pre-wrap; word-break: break-word; font-size: var
   #legend::-webkit-scrollbar { display: none; }
   #legend .lg { flex: none; white-space: nowrap; }
 
+  /* O desenho é desktop-first; no telemóvel usa-se a aba «Desenho». */
+  #btn-draw { display: none; }
+  .drawer-tabs { flex-wrap: wrap; overflow: visible; }
+  #draw-hint {
+    top: calc(var(--topbar-h) + var(--banner-h) + 40px);
+    max-width: 94vw; font-size: .68rem;
+  }
+
   /* Ficha em bottom sheet com 3 posições */
   #detail {
     position: fixed; left: 0; right: 0; bottom: 0; top: auto; width: auto;
@@ -378,6 +391,39 @@ details.tech pre { white-space: pre-wrap; word-break: break-word; font-size: var
 #ortho-opacity-value { float: right; color: var(--text-muted); font-size: var(--fs-xs); }
 #ortho-opacity { width: 100%; accent-color: var(--accent); }
 #ortho-date, #ortho-date-a, #ortho-date-b, #list-sort { min-height: 36px; }
+
+/* ---------------------------------------------------------- desenho */
+
+#draw-hint {
+  position: absolute; top: calc(var(--topbar-h) + var(--banner-h) + 10px);
+  left: 50%; transform: translateX(-50%); z-index: 21;
+  padding: 6px 12px; border-radius: 999px; max-width: min(92vw, 700px);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+  color: var(--text); font-size: var(--fs-xs); text-align: center; pointer-events: none;
+}
+.field input[type="text"] {
+  width: 100%; padding: 8px; border: 1px solid var(--border);
+  border-radius: var(--radius-sm); background: var(--surface-2);
+}
+.draw-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+.draw-row .btn { width: 100%; }
+.draw-actions { display: grid; gap: 6px; margin: 10px 6px; }
+.draw-heading {
+  margin: 14px 6px 4px; font-size: var(--fs-xs); text-transform: uppercase;
+  letter-spacing: .06em; color: var(--text-muted);
+}
+.draw-list { list-style: none; margin: 0 0 8px; padding: 0; }
+.draw-item {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface-2); cursor: pointer; text-align: left; margin-bottom: 4px;
+}
+.draw-item:hover { background: var(--surface-3); }
+.draw-item.selected { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.draw-item-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.draw-item-meta { flex: none; font-size: var(--fs-xs); opacity: .8; }
+.draw-export { display: grid; gap: 6px; margin-top: 10px; }
 #ortho-season { margin: -2px 6px 8px; }
 #ortho-status { margin: 8px 6px 4px; }
 #ortho-attr { margin: 4px 6px 8px; }

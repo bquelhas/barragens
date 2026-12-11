@@ -601,3 +601,8 @@ function registerServiceWorker() {
 }
 
 export function orthoYear() { return state.year; }
+
+/** Desligar a comparação antes de desenhar (o desenho só existe no mapa A). */
+export function stopCompare() {
+  if (state.compare) setCompare(false);
+}

@@ -32,6 +32,7 @@
 
     <div class="topbar-actions">
       <button id="btn-ortho" class="icon-btn" aria-label="Ortofoto" title="Ortofoto por data">🛰</button>
+      <button id="btn-draw" class="icon-btn" aria-label="Desenhar polígonos" title="Desenhar polígonos para OSM/OHM">✏️</button>
       <button id="btn-search" class="icon-btn" aria-label="Procurar" title="Procurar">🔎</button>
       <button id="btn-dark" class="icon-btn" aria-label="Alternar modo escuro" title="Modo escuro">🌙</button>
       <button id="btn-help" class="icon-btn" aria-label="Ajuda" title="Ajuda">?</button>
@@ -48,6 +49,7 @@
         <button class="tab active" data-tab="camadas" role="tab" aria-selected="true">Camadas</button>
         <button class="tab" data-tab="lista" role="tab" aria-selected="false">No mapa</button>
         <button class="tab" data-tab="orto" role="tab" aria-selected="false">Ortofoto</button>
+        <button class="tab" data-tab="desenho" role="tab" aria-selected="false">Desenho</button>
       </div>
       <button id="drawer-close" class="icon-btn" aria-label="Fechar">✕</button>
     </div>
@@ -132,12 +134,76 @@
         <button id="ortho-off" class="btn block" type="button">Desligar ortofoto</button>
         <p class="small muted">Imagem DGT/PNOA em direto. Atribuição obrigatória; o cinza é conversão local, não uma série da DGT.</p>
       </section>
+
+      <section id="tab-desenho" class="panel-section" hidden>
+        <h2>Desenho</h2>
+        <p class="small muted">Desenha polígonos sobre a ortofoto e exporta para OSM ou OpenHistoricalMap.</p>
+        <label class="field">
+          <span>Destino</span>
+          <select id="draw-dest">
+            <option value="osm">OpenStreetMap</option>
+            <option value="ohm">OpenHistoricalMap</option>
+          </select>
+        </label>
+        <p class="small muted">No OHM, preenche Início/Fim; no OSM, deixa as datas vazias.</p>
+        <div class="draw-actions">
+          <button id="draw-new" class="btn primary block" type="button">Novo polígono</button>
+          <button id="draw-finish" class="btn block" type="button" disabled>Fechar polígono</button>
+          <button id="draw-cancel" class="btn block" type="button" hidden>Cancelar</button>
+        </div>
+        <p id="draw-status" class="small muted"></p>
+
+        <div id="draw-form" hidden>
+          <label class="field">
+            <span>Nome</span>
+            <input id="draw-name" type="text" placeholder="Ex.: Albufeira de Alqueva (1995)" />
+          </label>
+          <label class="field">
+            <span>Tipo</span>
+            <select id="draw-kind"></select>
+          </label>
+          <div class="draw-row">
+            <label class="field">
+              <span>Início (OHM)</span>
+              <input id="draw-start" type="text" placeholder="1995" />
+            </label>
+            <label class="field">
+              <span>Fim (OHM)</span>
+              <input id="draw-end" type="text" placeholder="2025" />
+            </label>
+          </div>
+          <label class="field">
+            <span>Fonte</span>
+            <input id="draw-source" type="text" />
+          </label>
+          <label class="field">
+            <span>Nota</span>
+            <input id="draw-note" type="text" placeholder="Opcional" />
+          </label>
+          <div class="draw-row">
+            <button id="draw-zoom" class="btn" type="button">Ver</button>
+            <button id="draw-delete" class="btn" type="button">Apagar</button>
+          </div>
+        </div>
+
+        <h3 class="draw-heading">Desenhos <span id="draw-count"></span></h3>
+        <ul id="draw-list" class="draw-list"></ul>
+
+        <div class="draw-export">
+          <button id="draw-export-osm" class="btn primary block" type="button">Exportar .osm</button>
+          <button id="draw-export-geojson" class="btn block" type="button">Exportar .geojson</button>
+          <label class="btn block" for="draw-import">Importar .geojson</label>
+          <input id="draw-import" type="file" accept=".geojson,.json,application/geo+json" hidden />
+        </div>
+        <p class="small muted">Abre o .osm no JOSM para validar e carregar na tua conta OSM/OHM. Confirma a licença da imagem e as regras de importação antes de publicar.</p>
+      </section>
     </div>
   </aside>
 
   <!-- Legenda compacta (categoria ativas) -->
   <div id="legend" aria-label="Legenda"></div>
   <div id="ortho-credit" hidden></div>
+  <div id="draw-hint" hidden>Clica para marcar vértices · duplo clique ou Enter fecha · Esc cancela</div>
 
   <!-- Ficha da barragem -->
   <section id="detail" hidden aria-label="Ficha da barragem" aria-live="polite">

@@ -340,4 +340,5 @@ export const STORAGE = {
   ortho: "ar-ortho",
   orthoOpacity: "ar-ortho-opacity",
   orthoGray: "ar-ortho-gray",
+  draw: "ar-draw",
 };
