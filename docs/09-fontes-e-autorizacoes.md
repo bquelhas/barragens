@@ -99,3 +99,66 @@ Rever os 453 registos por barragem e marcar os que são realmente ligados à
 construção/exploração da barragem (bairros, casas de guarda, escolas, postos,
 pousadas). Se houver acesso a um **export/backoffice do SIPA**, importar
 CSV/JSON diretamente é mais fiável do que o espelho.
+
+---
+
+## 4. Imagem aérea (ortofoto) — DGT
+
+Investigado a **11 dez 2026**. Serve para ver a albufeira e a obra **em datas diferentes** — e é
+o que permite mostrar o vale antes da barragem, o enchimento, e a bacia a mudar ao longo de
+décadas.
+
+**Todas as séries do continente são CC-BY** («uso livre e gratuito, apenas com menção»), em
+**Web Mercator (EPSG:3857)**, com **CORS aberto** e **sem chave**. Crédito obrigatório:
+`© DGT / Ortofotos <ano>`.
+
+| série | data do voo | WMS (base) | camada | formato |
+|---|---|---|---|---|
+| **1995** | 1995 | `cartografia.dgterritorio.gov.pt/wms/ortos1995` | `Ortoimagens1995` | JPEG/PNG |
+| **2007** | 2007 | `…/wms/ortos2007` | `Ortos2007-RGB` | JPEG/PNG |
+| **2010** | 2010 | `…/wms/ortos2010` | `Ortos2010-RGB` | JPEG/PNG |
+| **2015** | 2015 | `…/wms/ortos2015` | `Ortos2015-RGB` | JPEG/PNG |
+| **2018** | 2018 | `…/wms/ortos2018` | `Ortos2018-RGB` | PNG 8-bit paleta |
+| **2021** | 2021 | `…/wms/ortos2021/service` | `Ortos2021-RGB` | **só PNG** (JPEG dá erro) |
+| **2023** (OrtoSat) | abr–out 2023 | `ortos.dgterritorio.gov.pt/wms/ortosat2023` | `…-CorVerdadeira` | JPEG |
+| **2025** | **mar–jul 2025, 4 lotes N→S** | `geo.dgterritorio.gov.pt/wms/ortos2025/service` | `Ortos2025-RGB` | JPEG/PNG |
+
+Pedido tipo (tile de 256 px, pronto para MapLibre):
+
+```
+…?service=WMS&version=1.3.0&request=GetMap&layers=Ortos2025-RGB
+ &crs=EPSG:3857&bbox={bbox-epsg-3857}&width=256&height=256
+ &format=image/jpeg&styles=
+```
+
+### O que está medido
+
+- **256 px em JPEG: 26–29 KB** (2025); **512 px: 76–114 KB** — usar 256.
+- Resposta em **0,17–0,24 s** por tile.
+- **Rajadas dão HTTP 500**: limitar a **2–3 pedidos em voo** e repetir com recuo (1 s, 2 s, 4 s).
+- **1995, 2007, 2010, 2015, 2018 e 2025** respondem em Alqueva e Castelo de Bode (200, imagem
+  real, milhares de cores). Amostras em `docs/img/dgt/`.
+- Alqueva em 1995 é o **vale antes do enchimento** (a barragem ficou pronta em 2002) — a
+  comparação 1995 ↔ 2025 é o caso de uso mais forte destas séries.
+
+### Limites
+
+- **2021 é só do Norte** — Lisboa e Faro devolvem tile branco. Para 25 cm no país todo: 2018 ou 2025.
+- **Nenhuma série da DGT cobre as ilhas.**
+- **2025 tem quatro épocas** (março no Minho, julho no Algarve): em cor disfarça, em cinza vê-se a
+  emenda entre lotes. A **OrtoSat 2023** é um mosaico único (30 cm, JPEG, ~16 KB/tile) e não tem
+  esse problema.
+- Resolução nativa: 25 cm ≈ **z19** (a 2025 serve até z21, mas acima de z19 é ampliação).
+- A licença CC-BY permite **uso comercial** e obras derivadas; o que está restrito é o *download
+  dos COG* (só entidades públicas), **não** o WMS.
+
+### Ilhas e Espanha
+
+- **Açores**: 40 cm de 2004–2008, CC-BY, WMS `wssig4.azores.gov.pt/geoserver/ortofoto_2004_smg/wms`
+  (por ilha). **Faial 2024**, 10 cm, só EPSG:4326/5013/5015 (sem 3857).
+- **Madeira**: 10 cm de jun–nov 2023 — a melhor resolução do país, mas licença **não comercial**
+  (uso comercial exige consentimento escrito do Governo Regional).
+- **Espanha (fronteira)**: **PNOA**, CC-BY 4.0, WMTS `ign.es/wmts/pnoa-ma` camada
+  `OI.OrthoimageCoverage`, 25–50 cm, voos anuais, `Cache-Control: 1 ano`, CORS `*`. **O PNOA não
+  cobre Portugal** (o tile do Porto é um *placeholder* do IGN) — é só para o lado espanhol.
+
