@@ -667,7 +667,11 @@ def rebuild_manifest(manifest: dict):
     countries: set[str] = set()
 
     for name in LAYER_KEYS:
-        files = sorted(p.name for p in config.DATA_DIR.glob(f"{name}_*.geojson"))
+        # `dams_3d*.geojson` é a camada 3D (carregada à parte), não pontos
+        # de barragens: fica fora, tal como os ficheiros de exemplo.
+        files = sorted(p.name for p in config.DATA_DIR.glob(f"{name}_*.geojson")
+                       if not p.name.startswith(f"{name}_3d")
+                       and ".example." not in p.name)
         single = config.DATA_DIR / f"{name}.geojson"
         if single.exists():
             files = [single.name] + files
@@ -829,6 +833,7 @@ def run(countries: list[str], offline: bool, force: bool, skip_infra: bool = Fal
     associate(all_dams, all_reservoirs, all_plants, all_rivers)
     owner = apply_name_links(all_dams, all_reservoirs)
     all_dams = filter_dams(all_dams)
+    log(f"[cnpgb] {enrich_cnpgb(all_dams)} barragens com ficha CNPGB")
     all_reservoirs = link_and_filter_reservoirs(all_reservoirs, all_dams, owner)
 
     # -- Filtragem fina das infraestruturas ------------------------------
@@ -918,6 +923,54 @@ def common_attrs(tags: dict) -> dict:
     }
 
 
+# ---------------------------------------------------------------------------
+# CNPGB: registo oficial das grandes barragens (data/barragens_cnpgb.geojson,
+# gerado por scripts/fetch_cnpbg.py). Onde há par OSM (`osm_dam_id`), o uso
+# oficial manda e preenchem-se altura/ano/nome em falta no OSM.
+
+def _cnpgb_categories(uso: str | None) -> set[str]:
+    u = (uso or "").lower()
+    cats = set()
+    if "energia" in u or "hidroel" in u:
+        cats.add("hidroelétrica")
+    if "rega" in u:
+        cats.add("regadio")
+    if "abastecimento" in u:
+        cats.add("abastecimento")
+    return cats
+
+
+def enrich_cnpgb(dams: list[dict]) -> int:
+    """Aplica as fichas do CNPGB às barragens com par OSM. Devolve quantas."""
+    path = config.DATA_DIR / "barragens_cnpgb.geojson"
+    if not path.exists():
+        return 0
+    with path.open(encoding="utf-8") as fh:
+        fichas = {f["properties"]["osm_dam_id"]: f["properties"]
+                  for f in json.load(fh)["features"]
+                  if f["properties"].get("osm_dam_id")}
+    n = 0
+    for dam in dams:
+        c = fichas.get(dam["dam_id"])
+        if not c:
+            continue
+        n += 1
+        dam["cnpgb_id"] = c.get("id")
+        cats = _cnpgb_categories(c.get("uso"))
+        if cats:
+            dam["uso"] = "misto" if len(cats) > 1 else next(iter(cats))
+            dam["uso_fonte"] = f'CNPGB ({c.get("uso")})'
+        if not dam.get("river") and c.get("rio"):
+            dam["river"] = c["rio"]
+        dam["cnpgb"] = {
+            "name": c.get("nome"),
+            "height": c.get("altura_acima_fundacao_m"),
+            "start_date": str(c["ano_conclusao"]) if c.get("ano_conclusao") else None,
+            "capacidade_total_hm3": c.get("capacidade_total_hm3"),
+        }
+    return n
+
+
 def write_dams(dams: list[dict]):
     features = []
     for d in dams:
@@ -932,7 +985,16 @@ def write_dams(dams: list[dict]):
             # "Presa", "Azud", "Compuerta no3"… não identificam a barragem:
             # ficam sem nome apresentável (o original fica em `osm_name`).
             props["osm_name"] = first_tag(tags, "name", "name:pt", "name:es")
+        cn = d.get("cnpgb") or {}
+        for key in ("height", "start_date"):
+            if props.get(key) in (None, "") and cn.get(key) is not None:
+                props[key] = cn[key]
+        if not useful_name and cn.get("name"):
+            useful_name = props["name"] = cn["name"]
+            props.pop("osm_name", None)
         props.update({
+            "cnpgb_id": d.get("cnpgb_id"),
+            "capacidade_hm3": cn.get("capacidade_total_hm3"),
             "dam_id": d["dam_id"],
             "osm_type": d["osm_type"],
             "osm_id": d["osm_id"],

@@ -7,7 +7,7 @@
 // --- Identidade do projeto -------------------------------------------
 export const PROJECT = {
   name: "Águas Represadas",
-  subtitle: "Barragens, albufeiras e o seu património — Portugal e Espanha",
+  subtitle: "Barragens, albufeiras e o seu património em Portugal",
   // Nomes alternativos (para referência): "Pedra e Água", "Barragens Ibéricas"
 };
 
@@ -212,11 +212,11 @@ export const FEATURED = [
   // O `id` é a forma segura: evita que " Miranda " case com "Presa Arroyo de
   // la Miranda". O `name` fica como fallback se o id deixar de existir.
   { name: "Alqueva", id: "relation/19463731" },
-  { name: "Aldeadávila", id: "way/215669321" },
+  { name: "Alto Lindoso", id: "relation/16487197" },
   { name: "Miranda", id: "way/71588050" },
   { name: "Castelo do Bode", id: "way/98711367" },
-  { name: "Alcántara" },
-  { name: "Mequinenza" },
+  { name: "Cabril", id: "relation/10704550" },
+  { name: "Alto Rabagão", id: "relation/2449098" },
   { name: "Ribeiradio", id: "way/689172314" },
 ];
 

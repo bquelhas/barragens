@@ -21,3 +21,4 @@ notion/
 
 # Listas/exportações derivadas (regeneráveis)
 exports/
+.claude/

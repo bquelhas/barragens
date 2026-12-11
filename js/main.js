@@ -167,7 +167,7 @@ function writeHash() {
 async function boot() {
   // Nome/subtítulo a partir da configuração.
   document.getElementById("brand-name").textContent = PROJECT.name;
-  document.getElementById("brand-sub").textContent = "Portugal e Espanha";
+  document.getElementById("brand-sub").textContent = "Portugal";
   document.title = PROJECT.name;
 
   applyTheme(currentTheme(), { restyle: false });

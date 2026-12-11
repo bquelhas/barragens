@@ -6,18 +6,17 @@
   "attribution": "© OpenStreetMap contributors",
   "license": "ODbL",
   "countries": [
-    "ES",
     "PT"
   ],
   "counts": {
-    "dams": 3622,
-    "dam_geoms": 3532,
-    "reservoirs": 3169,
-    "weirs": 6509,
-    "plants": 437,
-    "substations": 271,
-    "power_lines": 8132,
-    "conduits": 9275,
+    "dams": 785,
+    "dam_geoms": 771,
+    "reservoirs": 1282,
+    "weirs": 2375,
+    "plants": 242,
+    "substations": 181,
+    "power_lines": 1885,
+    "conduits": 2946,
     "pois": 1,
     "bairros": 16,
     "submersos": 18,
@@ -27,35 +26,27 @@
   },
   "layers": {
     "dams": [
-      "dams_es.geojson",
       "dams_pt.geojson"
     ],
     "dam_geoms": [
-      "dam_geoms_es.geojson",
       "dam_geoms_pt.geojson"
     ],
     "reservoirs": [
-      "reservoirs_es.geojson",
       "reservoirs_pt.geojson"
     ],
     "weirs": [
-      "weirs_es.geojson",
       "weirs_pt.geojson"
     ],
     "plants": [
-      "plants_es.geojson",
       "plants_pt.geojson"
     ],
     "substations": [
-      "substations_es.geojson",
       "substations_pt.geojson"
     ],
     "power_lines": [
-      "power_lines_es.geojson",
       "power_lines_pt.geojson"
     ],
     "conduits": [
-      "conduits_es.geojson",
       "conduits_pt.geojson"
     ],
     "pois": [
@@ -81,16 +72,6 @@
   },
   "notion_updated_at": "2026-11-30T19:08:43+00:00",
   "counts_by_country": {
-    "ES": {
-      "dams": 2837,
-      "dam_geoms": 2761,
-      "reservoirs": 1887,
-      "weirs": 4134,
-      "plants": 195,
-      "substations": 90,
-      "power_lines": 6247,
-      "conduits": 6329
-    },
     "PT": {
       "dams": 785,
       "dam_geoms": 771,
@@ -102,6 +83,6 @@
       "conduits": 2946
     }
   },
-  "total_features": 35613,
+  "total_features": 11133,
   "notion_count": 50
 }

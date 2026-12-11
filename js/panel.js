@@ -142,7 +142,7 @@ function wireFilters() {
 
 function readFilters() {
   const usos = USO_ORDER.filter((u) => document.getElementById(`uso-${USO_ORDER.indexOf(u)}`)?.checked);
-  currentFilters = { country: dom.filterCountry.value, usos, onlyNotion: dom.filterNotion.checked };
+  currentFilters = { country: dom.filterCountry?.value || "all", usos, onlyNotion: dom.filterNotion.checked };
   renderLegend(usos);
   hooks.onFiltersChange(currentFilters);
 }

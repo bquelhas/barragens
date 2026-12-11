@@ -60,7 +60,7 @@ function fillWelcome() {
     [sum("dams"), "barragens"],
     [sum("reservoirs"), "albufeiras"],
     [sum("plants"), "centrais hidroelétricas"],
-    [countries.join(" + ") || "—", "países"],
+    [sum("weirs"), "açudes"],
   ];
   document.getElementById("welcome-stats").innerHTML = stats
     .map(([n, l]) => `<div class="stat"><div class="n">${typeof n === "number" ? fmtNumber(n) : escapeHtml(String(n))}</div><div class="l">${escapeHtml(l)}</div></div>`)
