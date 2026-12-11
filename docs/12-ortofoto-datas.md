@@ -160,6 +160,22 @@ As capturas foram feitas em `#map=15.5/38.20/-7.47`.
 
 *Comparação 1995 (A) com 2025 (B), divisor arrastável.*
 
+### Telemóvel
+
+Testado com emulação de toque a **390×844** e **320×568**:
+
+| Mapa | Painel |
+| --- | --- |
+| ![Ortofoto no telemóvel](img/orto/mobile-mapa.jpg) | ![Painel Ortofoto no telemóvel](img/orto/mobile-painel.jpg) |
+
+- A gaveta ocupa o ecrã e a aba **Ortofoto** faz scroll vertical; as três abas
+  continuam numa só linha a 320 px.
+- O crédito sobe para o topo do mapa. A legenda passa a uma linha com scroll
+  horizontal e fica **acima da atribuição e dos controlos** de zoom.
+- O divisor A/B responde a arrasto de dedo (`pointer events` +
+  `touch-action: none`).
+- Sem overflow horizontal a 320 px; a barra superior mantém os botões todos.
+
 ## 7. Limitações e pontos por confirmar
 
 - **Época exata** de 1995, 2007, 2010, 2015 e 2018: o selector mostra só o

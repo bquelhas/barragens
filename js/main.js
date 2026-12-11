@@ -206,6 +206,18 @@ async function boot() {
   });
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
   map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: MAP.attribution }), "bottom-right");
+  // A legenda móvel fica acima da atribuição e dos controlos do canto inferior
+  // direito; a altura destes muda quando a atribuição abre/fecha.
+  const attrib = map.getContainer().querySelector(".maplibregl-ctrl-attrib");
+  const syncAttrib = () => {
+    if (!attrib) return;
+    const top = attrib.getBoundingClientRect().top;
+    const bottom = Math.max(0, Math.ceil(window.innerHeight - top + 8));
+    document.documentElement.style.setProperty("--legend-bottom", `${bottom}px`);
+  };
+  syncAttrib();
+  window.addEventListener("resize", syncAttrib);
+  if (attrib && "ResizeObserver" in window) new ResizeObserver(syncAttrib).observe(attrib);
   // A escala vem do brute-base (`controls: true`).
   map.once("style.load", () => onMapReady(initial));
   map.on("error", (e) => console.warn("MapLibre:", e?.error?.message || e));
