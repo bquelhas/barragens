@@ -15,6 +15,8 @@
 | SIPA / DGPC | Integrado (via espelho XYZ BIM) | Ficha + camada “Património (SIPA)” |
 | ICNF / DGT / Copernicus | Não implementado | — |
 
+- **CNPGB/APA — fichas técnicas (recolha 2026-12-11):** `data/barragens_cnpgb.geojson` (173 fichas, 162 com par OSM) e `data/barragens_cnpbg.csv`; script `scripts/fetch_cnpbg.py`.
+
 ## 2. Uso pessoal e autorizações
 
 **Este projeto é, para já, de uso pessoal.** Os dados de várias fontes são
