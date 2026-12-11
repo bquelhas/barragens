@@ -328,6 +328,57 @@ details.tech pre { white-space: pre-wrap; word-break: break-word; font-size: var
   .spinner { animation-duration: 2s; }
 }
 
+/* ------------------------------------------------------- ortofoto */
+
+#ortho-credit {
+  position: absolute; left: 50%; transform: translateX(-50%);
+  bottom: 78px; z-index: 19; max-width: min(92vw, 720px);
+  padding: 3px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  border: 1px solid var(--border); box-shadow: var(--shadow);
+  color: var(--text-muted); font-size: var(--fs-xs); text-align: center;
+  pointer-events: none;
+}
+
+#ortho-compare-wrap {
+  position: absolute; top: 0; right: 0; bottom: 0; z-index: 5;
+  overflow: hidden; pointer-events: none;
+}
+#ortho-compare-wrap * { pointer-events: none !important; }
+#ortho-compare-map { position: absolute; top: 0; right: 0; }
+#ortho-divider {
+  position: absolute; top: 0; bottom: 0; width: 12px; margin-left: -6px;
+  z-index: 6; cursor: ew-resize; touch-action: none;
+  background: linear-gradient(90deg, transparent 3px, rgba(255,255,255,.9) 3px, rgba(255,255,255,.9) 9px, transparent 9px);
+  filter: drop-shadow(0 0 2px rgba(0,0,0,.6));
+}
+#ortho-divider::after {
+  content: "↔"; position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface); color: var(--text); border: 1px solid var(--border);
+  font-size: 12px;
+}
+#ortho-compare-badge {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  z-index: 7; padding: 4px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border: 1px solid var(--border); font-size: var(--fs-xs); font-weight: 600;
+  pointer-events: none;
+}
+
+#ortho-opacity-value { float: right; color: var(--text-muted); font-size: var(--fs-xs); }
+#ortho-opacity { width: 100%; accent-color: var(--accent); }
+#ortho-date, #ortho-date-a, #ortho-date-b, #list-sort { min-height: 36px; }
+#ortho-season { margin: -2px 6px 8px; }
+#ortho-status { margin: 8px 6px 4px; }
+#ortho-attr { margin: 4px 6px 8px; }
+#ortho-compare-controls { border-top: 1px solid var(--border); margin-top: 8px; padding-top: 6px; }
+
+@media (max-width: 780px) {
+  #ortho-credit { bottom: 46px; font-size: .68rem; }
+  #ortho-compare-badge { top: 6px; }
+}
+
 .maplibregl-ctrl-attrib { font-size: 11px; }
 [data-theme="dark"] .maplibregl-ctrl-attrib { background: rgba(20,22,26,.72); color: var(--text-muted); }
 .maplibregl-ctrl-scale { background: rgba(255,255,255,.6); }

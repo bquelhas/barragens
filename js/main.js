@@ -9,6 +9,7 @@ import { fetchJson } from "./utils.js";
 import * as maplibregl from "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
 import * as layers from "./layers.js";
 import { initDams3d } from "./dams3d.js";
+import * as ortho from "./ortho.js";
 import * as panel from "./panel.js";
 import * as search from "./search.js";
 import * as discover from "./discover.js";
@@ -128,7 +129,10 @@ function applyTheme(theme, { restyle = true } = {}) {
   }
   if (restyle && map) {
     map.setStyle(MAP.styles[theme], { diff: false });
-    map.once("style.load", () => layers.rebuildAfterStyleChange());
+    map.once("style.load", () => {
+      layers.rebuildAfterStyleChange();
+      ortho.rebuildOrtho();
+    });
   }
 }
 
@@ -245,6 +249,9 @@ async function onMapReady(initial) {
   // Geometria 3D opcional (data/dams_3d.geojson): silenciosa se não existir.
   // Não bloqueia o arranque: a camada entra quando o ficheiro estiver lido.
   void initDams3d(map);
+  // A ortofoto entra depois das camadas vetoriais para não ser apagada por
+  // reconstruções do relevo/3D; `beforeId` coloca-a por baixo dos dados.
+  ortho.initOrtho(map, { onOnlyChange: layers.setOrthoOnly });
 
   discover.initDiscover({
     map, manifest,
@@ -438,6 +445,8 @@ function wireChrome() {
     document.getElementById("search-wrap").classList.toggle("open");
     document.getElementById("search-input").focus();
   });
+
+  document.getElementById("btn-ortho")?.addEventListener("click", () => panel.openOrthoTab());
 
   document.getElementById("detail-close").addEventListener("click", closeDetail);
   wireSheetDrag();

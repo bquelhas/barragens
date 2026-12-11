@@ -31,6 +31,7 @@
     </div>
 
     <div class="topbar-actions">
+      <button id="btn-ortho" class="icon-btn" aria-label="Ortofoto" title="Ortofoto por data">🛰</button>
       <button id="btn-search" class="icon-btn" aria-label="Procurar" title="Procurar">🔎</button>
       <button id="btn-dark" class="icon-btn" aria-label="Alternar modo escuro" title="Modo escuro">🌙</button>
       <button id="btn-help" class="icon-btn" aria-label="Ajuda" title="Ajuda">?</button>
@@ -46,6 +47,7 @@
       <div class="drawer-tabs" role="tablist">
         <button class="tab active" data-tab="camadas" role="tab" aria-selected="true">Camadas</button>
         <button class="tab" data-tab="lista" role="tab" aria-selected="false">No mapa</button>
+        <button class="tab" data-tab="orto" role="tab" aria-selected="false">Ortofoto</button>
       </div>
       <button id="drawer-close" class="icon-btn" aria-label="Fechar">✕</button>
     </div>
@@ -90,11 +92,52 @@
         <ul id="map-list" class="map-list"></ul>
         <p id="list-note" class="muted small"></p>
       </section>
+
+      <section id="tab-orto" class="panel-section" hidden>
+        <h2>Ortofoto</h2>
+        <label class="field">
+          <span>Data</span>
+          <select id="ortho-date"></select>
+        </label>
+        <p id="ortho-season" class="small muted"></p>
+        <label class="field">
+          <span>Opacidade <output id="ortho-opacity-value">100%</output></span>
+          <input id="ortho-opacity" type="range" min="0.3" max="1" step="0.05" value="1" />
+        </label>
+        <label class="field inline">
+          <input id="ortho-gray" type="checkbox" />
+          <span>Cinza</span>
+        </label>
+        <label class="field inline">
+          <input id="ortho-only" type="checkbox" />
+          <span>Só ortofoto (esconder vetorial)</span>
+        </label>
+        <label class="field inline">
+          <input id="ortho-compare" type="checkbox" />
+          <span>Comparar duas datas</span>
+        </label>
+        <div id="ortho-compare-controls" hidden>
+          <label class="field">
+            <span>Data A</span>
+            <select id="ortho-date-a"></select>
+          </label>
+          <label class="field">
+            <span>Data B</span>
+            <select id="ortho-date-b"></select>
+          </label>
+          <p class="small muted">A diferença pode ser estação do ano (2025 tem 4 lotes) e não nível da água.</p>
+        </div>
+        <p id="ortho-status" class="small muted"></p>
+        <p id="ortho-attr" class="small muted"></p>
+        <button id="ortho-off" class="btn block" type="button">Desligar ortofoto</button>
+        <p class="small muted">Imagem DGT/PNOA em direto. Atribuição obrigatória; o cinza é conversão local, não uma série da DGT.</p>
+      </section>
     </div>
   </aside>
 
   <!-- Legenda compacta (categoria ativas) -->
   <div id="legend" aria-label="Legenda"></div>
+  <div id="ortho-credit" hidden></div>
 
   <!-- Ficha da barragem -->
   <section id="detail" hidden aria-label="Ficha da barragem" aria-live="polite">

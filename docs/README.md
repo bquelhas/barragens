@@ -23,6 +23,8 @@ de dados, frontend, automação e configuração).
 | [07 — Desenvolvimento](07-desenvolvimento.md) | Correr localmente, testar, convenções, resolução de problemas |
 | [08 — Referência de configuração](08-referencia-config.md) | Todos os parâmetros de `scripts/config.py` e `js/config.js` |
 | [09 — Fontes externas e autorizações](09-fontes-e-autorizacoes.md) | Estado das fontes, plano SIPA e autorizações antes de publicar |
+| [10 — Imagem aérea de Portugal](10-imagem-aerea-dgt.md) | Levantamento de ortofoto/satélite: testes HTTP, licenças, medições e limites de zoom |
+| [12 — Ortofoto por data (1995–2025)](12-ortofoto-datas.md) | Séries integradas no site, selector de data, cinza, só-ortofoto, comparação e fila/cache do service worker |
 
 ## Resumo em 30 segundos
 

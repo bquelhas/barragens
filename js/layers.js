@@ -32,6 +32,8 @@ const state = {
   dams3dIds: new Set(),
 };
 
+let orthoOnly = false;
+
 export const damsSourceId = "src-dams";
 
 // Camadas cujas feições pertencem a uma barragem (chave dos dados → ids no mapa).
@@ -906,18 +908,48 @@ export function setVisibility(key, visible, force = false) {
   }
   if (!state.loaded.has(key)) return;
   const map = state.map;
+  const effective = visible && !orthoOnly;
   if (key === "dams" && map.getLayer("dams-3d")) {
-    map.setLayoutProperty("dams-3d", "visibility", visible ? "visible" : "none");
+    map.setLayoutProperty("dams-3d", "visibility", effective ? "visible" : "none");
   }
   for (const id of layerIdsByKey(key)) {
-    if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
+    if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", effective ? "visible" : "none");
   }
   if (key === "reservoirs") {
     for (const id of ["reservoirs-highlight-fill", "reservoirs-highlight"]) {
-      if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
+      if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", effective ? "visible" : "none");
     }
   }
 }
+
+/**
+ * Modo «só ortofoto»: esconde os dados vetoriais do projeto sem alterar as
+ * escolhas de camadas. A ortofoto não é tocada.
+ */
+export function setOrthoOnly(on) {
+  orthoOnly = !!on;
+  const map = state.map;
+  if (!map) return;
+  for (const def of LAYERS) {
+    const effective = !orthoOnly && (state.visible[def.key] ?? def.default);
+    for (const id of layerIdsByKey(def.key)) {
+      if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", effective ? "visible" : "none");
+    }
+  }
+  if (map.getLayer("dams-3d")) {
+    const damsVisible = state.visible.dams ?? true;
+    map.setLayoutProperty("dams-3d", "visibility", !orthoOnly && damsVisible ? "visible" : "none");
+  }
+  for (const id of ["related-halo", "related-line", "related-point"]) {
+    if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", orthoOnly ? "none" : "visible");
+  }
+  const resVisible = !orthoOnly && (state.visible.reservoirs ?? true);
+  for (const id of ["reservoirs-highlight-fill", "reservoirs-highlight"]) {
+    if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", resVisible ? "visible" : "none");
+  }
+}
+
+export function isOrthoOnly() { return orthoOnly; }
 
 // ---------------------------------------------------------------------
 // Filtros

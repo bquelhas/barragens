@@ -63,6 +63,7 @@ export function toggleDrawer() {
   if (dom.drawer.hidden) openDrawer(); else closeDrawer();
 }
 export function openListTab() { openDrawer(); selectTab("lista"); }
+export function openOrthoTab() { openDrawer(); selectTab("orto"); }
 
 function selectTab(name) {
   document.querySelectorAll(".drawer-tabs .tab").forEach((t) => {
@@ -70,7 +71,7 @@ function selectTab(name) {
     t.classList.toggle("active", on);
     t.setAttribute("aria-selected", String(on));
   });
-  for (const n of ["camadas", "lista"]) {
+  for (const n of ["camadas", "lista", "orto"]) {
     const el = document.getElementById(`tab-${n}`);
     if (el) el.hidden = n !== name;
   }

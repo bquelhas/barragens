@@ -11,8 +11,10 @@ index.html        Markup: barra, gaveta, legenda, ficha, modais, mapa
 css/style.css     Estilos (tokens em :root, modo escuro, responsivo)
 js/main.js        Arranque, tema, mapa, estado no URL, orquestração
 js/config.js      Configuração central
-js/layers.js      Camadas, filtros, seleção/destaques
+js/layers.js      Camadas, filtros, seleção/destaques, modo só-ortofoto
+js/ortho.js       Ortofoto DGT/PNOA: data, opacidade, cinza, comparação
 js/panel.js       Gaveta, filtros, legenda, fichas
+sw.js             Service worker da ortofoto (fila, retry, cache)
 js/search.js      Pesquisa (ignora acentos)
 js/discover.js    Boas-vindas + lista "No mapa"
 js/utils.js       Utilitários
@@ -176,8 +178,8 @@ barragens mudam.
 
 ## 4. Painel (`panel.js`)
 
-- **Gaveta** com abas **"Camadas"** e **"No mapa"**, filtrável por país, uso e
-  Notion; lista de camadas com *swatch* e `minzoom`.
+- **Gaveta** com abas **"Camadas"**, **"No mapa"** e **"Ortofoto"**, filtrável
+  por país, uso e Notion; lista de camadas com *swatch* e `minzoom`.
 - **Legenda** compacta e sempre visível (só categorias ativas).
 - **Fichas** (bottom sheet em telemóvel, 3 posições: `collapsed`/`half`/`full`):
   - `showDetail` — ficha de barragem: capa (foto Notion ou *fallback* na cor do
@@ -188,6 +190,18 @@ barragens mudam.
   - `showReservoir`, `showPoi`, `showCurated` — cartões de albufeira, POI e
     povoado/bairro (com `confianca` e `ressalva`).
 - `copyId` usa `navigator.clipboard` com *fallback* para `<textarea>`.
+
+### 4.1 Ortofoto (`ortho.js`)
+
+- Aba **"Ortofoto"** (ou botão no topo): `<select>` de datas 1995–2025,
+  opacidade 0,3–1, cinza, **só ortofoto** e comparação A/B com divisor.
+- Estado em `?orto=YYYY` (+ `ortoB`/`cmp` na comparação) e em `localStorage`.
+- DGT em Portugal continental, PNOA em Espanha, nada em ilhas/mar; 2021 só a
+  norte de 39,6; ortofoto a partir do zoom 14.
+- A raster fica acima do mapa base e abaixo dos vetores; o crédito
+  (`#ortho-credit`) acompanha a série e o cinza.
+- `sw.js` limita a 3 pedidos em voo, repete com backoff e guarda 14 dias em
+  Cache Storage. Detalhe em [`12-ortofoto-datas.md`](12-ortofoto-datas.md).
 
 ## 5. Pesquisa (`search.js`)
 

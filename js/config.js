@@ -16,7 +16,7 @@ export const MAP = {
   center: [-4.2, 40.0],   // Península Ibérica
   zoom: 5.2,
   minZoom: 3,
-  maxZoom: 18,
+  maxZoom: 19,
   styles: {
     // Base única: brute maps v1 (tema 2D escuro). O style é a fonte da verdade do 2D;
     // os dados do projeto entram por cima (ver js/layers.js).
@@ -230,6 +230,102 @@ export const DATA = {
   sipaMap: "data/sipa_map.json",
 };
 
+// --- Ortofoto DGT / PNOA ---------------------------------------------
+// WMS 1.3.0 em EPSG:3857, 256 px, sem chave. O prompt e as medições estão
+// em docs/10-imagem-aerea-dgt.md; a tabela operacional em docs/12.
+// `northOnly` é a série de 2021, que só cobre a zona Norte.
+export const ORTHO = {
+  minZoomOpacity: 0.3,
+  defaultOpacity: 1,
+  minzoom: 14,
+  maxzoom: 19,
+  tileSize: 256,
+  northMinLat: 39.6,
+  // Fronteira aproximada de Portugal continental (Natural Earth 10m,
+  // simplificada; inclui o bojo de Barrancos). Só serve para escolher a fonte.
+  ptMainland: [
+    [-7.1049, 38.8272], [-7.2704, 38.7375], [-7.3592, 38.4464], [-7.1035, 38.1736],
+    [-6.9475, 38.1966], [-7.024, 38.0226], [-7.2727, 37.977], [-7.5297, 37.5672],
+    [-7.4076, 37.1649], [-7.8196, 36.9987], [-8.5801, 37.124], [-8.9979, 37.0215],
+    [-8.7522, 37.7308], [-8.8087, 37.7229], [-8.8048, 37.9019], [-8.8948, 37.9525],
+    [-8.7744, 38.1869], [-8.7951, 38.3592], [-8.9426, 38.4814], [-8.6068, 38.4187],
+    [-8.7362, 38.4519], [-8.7733, 38.5653], [-8.7884, 38.4814], [-9.2306, 38.4187],
+    [-9.1838, 38.5515], [-9.2527, 38.6655], [-9.1077, 38.6589], [-8.9426, 38.7756],
+    [-9.0115, 38.9134], [-8.7651, 39.0977], [-8.9359, 39.0407], [-9.1125, 38.7142],
+    [-9.4717, 38.7025], [-9.4975, 38.8098], [-9.3509, 39.1973], [-9.4093, 39.3752],
+    [-9.2176, 39.4062], [-9.0904, 39.5793], [-8.8682, 40.1248], [-8.785, 40.1187],
+    [-8.9084, 40.2007], [-8.753, 40.6408], [-8.5727, 40.7556], [-8.6684, 40.7475],
+    [-8.6553, 40.8449], [-8.7508, 40.6531], [-8.6483, 41.1528], [-8.7372, 41.2497],
+    [-8.8305, 41.6716], [-8.6962, 41.722], [-8.8803, 41.7369], [-8.8675, 41.8591],
+    [-8.6269, 42.051], [-8.2224, 42.1536], [-8.204, 42.0696], [-8.0951, 42.0409],
+    [-8.2317, 41.886], [-8.0935, 41.8067], [-7.9061, 41.9139], [-7.8966, 41.8579],
+    [-7.722, 41.8993], [-7.4427, 41.806], [-7.2187, 41.879], [-7.1597, 41.9857],
+    [-6.6095, 41.9623], [-6.5242, 41.8674], [-6.5415, 41.6589], [-6.2059, 41.5703],
+    [-6.3211, 41.411], [-6.6466, 41.2676], [-6.8044, 41.0644], [-6.9425, 41.016],
+    [-6.8162, 40.8568], [-6.8571, 40.4421], [-6.7944, 40.3564], [-7.0431, 40.1814],
+    [-6.8797, 40.0092], [-7.0211, 39.694], [-7.5573, 39.6798], [-7.3135, 39.4574],
+    [-7.2441, 39.1956], [-6.9857, 39.0668],
+  ],
+  spainBbox: [-9.6, 35.8, 3.4, 43.9],
+  pnoa: {
+    service: "https://www.ign.es/wmts/pnoa-ma",
+    layer: "OI.OrthoimageCoverage",
+    format: "image/jpeg",
+    maxzoom: 19,
+    attribution: "© IGN España / PNOA (CC-BY 4.0)",
+  },
+  series: [
+    {
+      year: 1995, label: "1995", season: "1995",
+      service: "https://cartografia.dgterritorio.gov.pt/wms/ortos1995",
+      layer: "Ortoimagens1995", format: "image/jpeg",
+      attribution: "© DGT / Ortofotos 1995",
+    },
+    {
+      year: 2007, label: "2007", season: "2007",
+      service: "https://cartografia.dgterritorio.gov.pt/wms/ortos2007",
+      layer: "Ortos2007-RGB", format: "image/jpeg",
+      attribution: "© DGT / Ortofotos 2007",
+    },
+    {
+      year: 2010, label: "2010", season: "2010",
+      service: "https://cartografia.dgterritorio.gov.pt/wms/ortos2010",
+      layer: "Ortos2010-RGB", format: "image/jpeg",
+      attribution: "© DGT / Ortofotos 2010",
+    },
+    {
+      year: 2015, label: "2015", season: "2015",
+      service: "https://cartografia.dgterritorio.gov.pt/wms/ortos2015",
+      layer: "Ortos2015-RGB", format: "image/jpeg",
+      attribution: "© DGT / Ortofotos 2015",
+    },
+    {
+      year: 2018, label: "2018", season: "2018",
+      service: "https://cartografia.dgterritorio.gov.pt/wms/ortos2018",
+      layer: "Ortos2018-RGB", format: "image/png",
+      attribution: "© DGT / Ortofotos 2018 (PNG, 256 cores)",
+    },
+    {
+      year: 2021, label: "2021", season: "2021 · só Norte",
+      service: "https://cartografia.dgterritorio.gov.pt/wms/ortos2021/service",
+      layer: "Ortos2021-RGB", format: "image/png",
+      attribution: "© DGT / Ortofotos 2021", northOnly: true,
+    },
+    {
+      year: 2023, label: "2023", season: "abr–out 2023",
+      service: "https://ortos.dgterritorio.gov.pt/wms/ortosat2023",
+      layer: "ortoSat2023-CorVerdadeira", format: "image/jpeg",
+      attribution: "© DGT / OrtoSat 2023 (© Airbus / Inforgeo)",
+    },
+    {
+      year: 2025, label: "2025", season: "mar–jul 2025",
+      service: "https://geo.dgterritorio.gov.pt/wms/ortos2025/service",
+      layer: "Ortos2025-RGB", format: "image/jpeg",
+      attribution: "© DGT / Ortofotos 2025",
+    },
+  ],
+};
+
 // --- Clustering (despoluição em zoom baixo) --------------------------
 // Nota: o clustering do MapLibre revelou-se pouco fiável neste ambiente
 // (o worker não produzia tiles). Fica configurável e DESLIGADO por defeito;
@@ -238,4 +334,10 @@ export const DATA = {
 export const CLUSTER = { enabled: false, radius: 46, maxZoom: 12 };
 
 // --- Chaves de armazenamento local -----------------------------------
-export const STORAGE = { theme: "ar-theme", welcome: "ar-welcome-seen" };
+export const STORAGE = {
+  theme: "ar-theme",
+  welcome: "ar-welcome-seen",
+  ortho: "ar-ortho",
+  orthoOpacity: "ar-ortho-opacity",
+  orthoGray: "ar-ortho-gray",
+};

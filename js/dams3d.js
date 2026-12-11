@@ -13,7 +13,7 @@
  * As feições 2D de `dam_geoms` com o mesmo `osm_id` são filtradas fora para não
  * ficarem planas debaixo da extrusão (ver `setDams3dIds` em layers.js).
  */
-import { setDams3dIds } from "./layers.js";
+import { setDams3dIds, isOrthoOnly } from "./layers.js";
 
 const URL = "data/dams_3d.geojson";
 const SOURCE = "dams-3d";
@@ -99,6 +99,7 @@ export async function initDams3d(map) {
   });
   // Por cima da base, abaixo dos rótulos (como as restantes camadas do projeto).
   if (map.getLayer("place")) map.moveLayer(LAYER, "place");
+  if (isOrthoOnly()) map.setLayoutProperty(LAYER, "visibility", "none");
 
   // Esconde o polígono/linha 2D equivalente (o ponto/ícone da barragem fica).
   setDams3dIds([...ids]);
