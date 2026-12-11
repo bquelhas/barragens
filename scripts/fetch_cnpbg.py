@@ -67,12 +67,14 @@ def get(url: str, dest: str, tries: int = 4) -> str:
 
 
 def recolher_lista() -> dict:
-    """Devolve {path: meta} com as 9 páginas da lista (0..8)."""
+    """Devolve {path: meta} com todas as páginas da lista (0..N)."""
     reg: dict[str, dict] = {}
     paginas = os.path.join(CACHE, "pages")
-    for p in range(9):
+    h0 = get(LISTA, os.path.join(paginas, "list_0.html"))
+    npag = max([int(x) for x in re.findall(r"page=(\d+)", h0)] + [0]) + 1
+    for p in range(npag):
         fn = os.path.join(paginas, f"list_{p}.html")
-        h = get(LISTA + (f"?page={p}" if p else ""), fn)
+        h = h0 if p == 0 else get(LISTA + f"?page={p}", fn)
         for b in re.split(r'<div class="panel panel-white col-xs-12', h):
             tm = re.search(r'<h4 class="field-content"><a href="(/content/[^"]+)">([^<]+)</a>', b)
             if not tm:
@@ -370,6 +372,8 @@ def ficha_normalizada(meta: dict, ficha_bruta: dict) -> dict:
     local = meta.get("Local") or g("LOCALIZAÇÃO|Local", "Local")
     bacia = meta.get("Bacia Hidrográfica") or g("LOCALIZAÇÃO|Bacia Hidrográfica", "Bacia Hidrográfica")
     rio = g("LOCALIZAÇÃO|Linha de Água", "Linha de Água") or meta.get("Linha de Água")
+    if rio:
+        rio = re.split(r"\s+Promotor\s*-\s*", rio)[0].strip() or None
 
     tipo = ficha.get("_tipo_barragem")
     if not tipo:
