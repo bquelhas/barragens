@@ -3,7 +3,7 @@
 // =====================================================================
 
 import { PROJECT, FEATURED, USO_COLORS, STORAGE } from "./config.js";
-import { normalize, escapeHtml, fmtNumber, debounce } from "./utils.js";
+import { normalize, escapeHtml, fmtNumber, debounce, damTitle } from "./utils.js";
 
 let map = null;
 let manifest = null;
@@ -73,7 +73,7 @@ function fillWelcome() {
     const dam = findDams(dams, wanted);
     if (!dam) continue;
     const btn = document.createElement("button");
-    btn.textContent = dam.properties.name || dam.properties.dam_id;
+    btn.textContent = damTitle(dam.properties);
     btn.addEventListener("click", () => {
       hideWelcome();
       ctx.onSelectDam?.(dam.properties.dam_id, dam.geometry.coordinates);
@@ -157,7 +157,7 @@ export function refreshList() {
     const meta = p.height != null ? `${fmtNumber(p.height)} m` : (p.plant_power_mw != null ? `${fmtNumber(p.plant_power_mw)} MW` : "");
     return `<li data-id="${escapeHtml(p.dam_id)}" class="${p.dam_id === listDamId ? "selected" : ""}">
       <span class="ml-dot" style="background:${color}"></span>
-      <span class="ml-name">${escapeHtml(p.name || p.name_pt || p.name_es || "Barragem sem nome")}</span>
+      <span class="ml-name">${escapeHtml(damTitle(p))}</span>
       <span class="ml-meta">${escapeHtml(meta)}</span>
     </li>`;
   }).join("");
