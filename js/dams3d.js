@@ -22,15 +22,18 @@ const COLOR = "#cfcac2";
 const DEFAULT_HEIGHT = 20;
 
 /**
- * Teto da extrusão, em metros.
+ * Altura do desenho, em metros, a partir do **chão sob o polígono**.
  *
- * Este mapa não tem terreno (`terrain: false` em `main.js`): a extrusão mede-se a partir do
- * plano, não do chão. Com a altura real o Alto Rabagão desenhava uma parede de **94 m** por
- * cima da água — um edifício, não uma barragem. O dado guarda a altura verdadeira (`height`,
- * `topo`, `base`); aqui só se limita o **desenho**.
+ * Com o 3D ligado e a partir do z10 o mapa **tem terreno** (`applyReliefZoom` em `main.js`):
+ * a extrusão do MapLibre mede-se a partir da cota do terreno naquele ponto, não do plano.
+ * O polígono da barragem está no **coroamento** — o chão ali já é quase o nível da água.
  *
- * 10 m é o que se lê como «parede acima da albufeira» a esta escala. Com terreno ligado, este
- * limite pode subir (aí a extrusão já é relativa ao chão).
+ * Por isso a altura certa para desenhar é a **faixa acima da água** (~10 m), e não a altura da
+ * obra (`height` = topo − base, que para o Alto Rabagão são 94 m a contar do fundo do vale).
+ * Com 94 m o mapa desenhava uma torre de 94 m por cima do coroamento.
+ *
+ * O dado não é tocado: `height`, `topo` e `base` continuam no GeoJSON, e o índice 3D da app
+ * usa a geometria real.
  */
 const MAX_HEIGHT = 10;
 
@@ -106,8 +109,8 @@ export async function initDams3d(map) {
       "fill-extrusion-color": COLOR,
       "fill-extrusion-opacity": 0.9,
       // `to-number` aceita "96" ou 96; `coalesce` cobre o atributo em falta.
-      // `min` porque o dado traz a altura real da obra e o desenho não a deve seguir (ver MAX_HEIGHT)
-      "fill-extrusion-height": ["min", ["coalesce", ["to-number", ["get", "height"]], DEFAULT_HEIGHT], MAX_HEIGHT],
+      // a altura real da obra não serve para o desenho: vê o comentário de MAX_HEIGHT
+      "fill-extrusion-height": MAX_HEIGHT,
       "fill-extrusion-base": ["coalesce", ["to-number", ["get", "min_height"]], 0],
     },
   });
