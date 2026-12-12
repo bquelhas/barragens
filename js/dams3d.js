@@ -38,11 +38,15 @@ const DEFAULT_HEIGHT = 20;
 const MAX_HEIGHT = 10;
 
 /**
- * Barragens que já têm **modelo próprio** no 3D do brute (manifesto `barragens-3d.br3d`).
- * Extrudir também a pegada destas punha dois volumes no mesmo sítio; ficam só com o modelo.
- * O `osm_id` é o do OSM (way/159769740 = Barragem de Santa Luzia).
+ * Barragens que o **site** deve saltar por já terem modelo próprio na app.
+ *
+ * **Vazio de propósito desde 12 dez 2026:** o site não desenha malhas BR3D — só extrusões. Saltar
+ * a pegada de uma barragem que tem modelo na app deixava-a **sem nada** aqui (foi o caso da Santa
+ * Luzia). Como a app e o site têm de mostrar a mesma barragem no mesmo sítio, o site extruda
+ * todas; a app desenha o modelo e o gerador deixa de emitir volume para essas (ver
+ * `gerar_barragens.py`, «barragens já modeladas não levam volume»).
  */
-const COM_MODELO_3D = new Set([159769740]);
+const COM_MODELO_3D = new Set([]);
 
 /** `osm_id` numérico a partir de `osm_id` ou `@id` (aceita "way/123"). */
 function osmIdOf(properties) {
