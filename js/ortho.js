@@ -571,7 +571,6 @@ function setYear(sel) {
   } else {
     state.year = value;
   }
-  safeSet(STORAGE.ortho, value || "");
   setUrl();
   updateControls();
   apply({ force: true });
@@ -622,7 +621,6 @@ function bind() {
   a?.addEventListener("change", () => {
     state.year = a.value || state.year;
     state.yearB = state.yearB || String(SERIES[SERIES.length - 1].year);
-    safeSet(STORAGE.ortho, String(state.year || ""));
     setUrl();
     updateControls();
     apply({ force: true });
@@ -650,9 +648,11 @@ export function initOrtho(map, hooks = {}) {
   fillSelect(document.getElementById("ortho-date-a"), false);
   fillSelect(document.getElementById("ortho-date-b"), false);
   const q = new URLSearchParams(location.search);
+  // A ortofoto arranca sempre desligada: só `?orto=…` a liga. O estado
+  // anterior em localStorage já não a reabre (pedido de 12 dez 2026).
+  try { localStorage.removeItem(STORAGE.ortho); } catch (_) { /* ignora */ }
   const urlSel = normalizeSel(q.get("orto"));
-  const stored = normalizeSel(safeGet(STORAGE.ortho));
-  state.year = urlSel || stored || null;
+  state.year = urlSel || null;
   state.yearB = normalizeSel(q.get("ortoB")) || String(SERIES[SERIES.length - 1].year);
   state.compare = q.get("cmp") === "1" && !!state.year;
   state.opacity = clamp(Number(safeGet(STORAGE.orthoOpacity)) || ORTHO.defaultOpacity, 0.3, 1);

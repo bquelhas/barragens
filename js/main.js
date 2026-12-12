@@ -267,7 +267,7 @@ async function onMapReady(initial) {
   for (const key of defaults) await layers.ensureLayer(key);
 
   search.setData(layers.allDams(), layers.allReservoirs());
-  layers.applyFilters({ country: "all", usos: [...USO_ORDER], onlyNotion: false });
+  layers.applyFilters({ country: "all", usos: [...USO_ORDER], onlyNotion: true });
   layers.demoteBelowBase3D();
   // Geometria 3D opcional (data/dams_3d.geojson): silenciosa se não existir.
   // Não bloqueia o arranque: a camada entra quando o ficheiro estiver lido.

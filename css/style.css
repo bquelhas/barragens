@@ -394,6 +394,7 @@ details.tech pre { white-space: pre-wrap; word-break: break-word; font-size: var
 
 /* ------------------------------------------------- imagem histórica */
 
+.detail-images-jump { margin: 10px 0 2px; }
 #detail-history, #detail-commons { display: grid; gap: 10px; margin-top: 12px; }
 .hist-box {
   border: 1px solid var(--border); border-left: 4px solid var(--accent-2);

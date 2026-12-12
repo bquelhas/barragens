@@ -375,6 +375,36 @@ function wireGeoref(container, entries) {
   apply();
 }
 
+function setupImagesJump(photos, commons, geoRows) {
+  const btn = document.getElementById("detail-images-jump");
+  if (!btn) return;
+  const total = photos.length + commons.length + geoRows.length;
+  if (!total) {
+    btn.hidden = true;
+    return;
+  }
+  const bits = [];
+  if (photos.length) bits.push(`${photos.length} aéreas`);
+  if (commons.length) bits.push(`${commons.length} fotos`);
+  if (geoRows.length) bits.push(`${geoRows.length} histórica(s)`);
+  btn.hidden = false;
+  btn.textContent = `Ver imagens (${bits.join(" · ")})`;
+  btn.onclick = () => {
+    const detail = document.getElementById("detail");
+    if (!detail) return;
+    if (matchMedia("(max-width: 780px)").matches) detail.dataset.sheet = "full";
+    const target = document.getElementById("detail-history").hidden
+      ? document.getElementById("detail-commons")
+      : document.getElementById("detail-history");
+    if (!target) return;
+    setTimeout(() => {
+      const d = detail.getBoundingClientRect();
+      const t = target.getBoundingClientRect();
+      detail.scrollTo({ top: detail.scrollTop + (t.top - d.top) - 8, behavior: "smooth" });
+    }, 260);
+  };
+}
+
 function setHeroFromCommons(rows) {
   if (!rows.length) return;
   const hero = document.querySelector("#detail .ficha-hero");
@@ -422,6 +452,7 @@ async function renderDam(props) {
   com.innerHTML = comHtml;
   com.hidden = !comHtml;
   if (commons.length) setHeroFromCommons(commons);
+  setupImagesJump(photos, commons, geoRows);
 }
 
 // ---------------------------------------------------------------------

@@ -20,7 +20,7 @@ const state = {
   loading: {},
   data: {},
   visible: {},
-  filters: { country: "all", usos: [...USO_ORDER], onlyNotion: false },
+  filters: { country: "all", usos: [...USO_ORDER], onlyNotion: true },
   selectedDam: null,
   selectedReservoir: null,
   selectedFid: null,

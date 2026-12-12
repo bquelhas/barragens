@@ -8,7 +8,7 @@ import { escapeHtml, fmtNumber } from "./utils.js";
 
 let dom = {};
 let hooks = {};
-let currentFilters = { country: "all", usos: [...USO_ORDER], onlyNotion: false };
+let currentFilters = { country: "all", usos: [...USO_ORDER], onlyNotion: true };
 const layerVisible = {};   // key -> bool (para a legenda contextual)
 
 export function initPanel({ map, manifest, onFiltersChange, onLayerToggle, onListSort, onListShow, onOpenDamById }) {
@@ -244,6 +244,7 @@ export function showDetail(dam) {
       ${facts.length ? `<div class="facts">${facts.join("")}</div>` : ""}
       ${p.reservoir_name ? `<p class="small muted">Albufeira: ${escapeHtml(p.reservoir_name)}</p>` : ""}
       ${notionBtn}
+      <button id="detail-images-jump" class="btn block detail-images-jump" type="button" hidden></button>
       <div id="detail-history" hidden></div>
       <div id="detail-commons" hidden></div>
       ${aaBox}

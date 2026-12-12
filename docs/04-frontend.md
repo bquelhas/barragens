@@ -182,7 +182,8 @@ barragens mudam.
 
 - **Gaveta** com abas **"Camadas"**, **"No mapa"**, **"Ortofoto"** e
   **"Desenho"**, filtrável por país, uso e Notion; lista de camadas com
-  *swatch* e `minzoom`.
+  *swatch* e `minzoom`. O filtro **Só com página Notion** vem ativo e o mapa
+  abre centrado em Portugal continental.
 - **Legenda** compacta e sempre visível (só categorias ativas).
 - **Fichas** (bottom sheet em telemóvel, 3 posições: `collapsed`/`half`/`full`):
   - `showDetail` — ficha de barragem: capa (foto Notion ou *fallback* na cor do
@@ -198,7 +199,9 @@ barragens mudam.
 
 - Aba **"Ortofoto"** (ou botão no topo): `<select>` de datas 1995–2025,
   opacidade 0,3–1, cinza, **só ortofoto** e comparação A/B com divisor.
-- Estado em `?orto=YYYY` (+ `ortoB`/`cmp` na comparação) e em `localStorage`.
+- Estado em `?orto=YYYY` (+ `ortoB`/`cmp` na comparação); a ortofoto
+  **arranca desligada** e só o URL a liga. Opacidade/cinza ficam em
+  `localStorage`.
 - DGT em Portugal continental, PNOA em Espanha, nada em ilhas/mar; 2021 só a
   norte de 39,6; ortofoto a partir do zoom 14.
 - A raster fica acima do mapa base e abaixo dos vetores; o crédito
