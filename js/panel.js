@@ -4,7 +4,7 @@
 
 import { LAYERS, USO_COLORS, USO_LABELS, USO_ORDER, USO_INK, PALETTE,
          CONFIANCA_COLORS, CONFIANCA_LABELS, CONFIANCA_ORDER, GSW } from "./config.js";
-import { escapeHtml, fmtNumber } from "./utils.js";
+import { escapeHtml, fmtNumber, damTitle, bruteMapsUrl } from "./utils.js";
 
 let dom = {};
 let hooks = {};
@@ -177,7 +177,7 @@ export function setLayerVisible(key, visible) {
 
 export function showDetail(dam) {
   const p = dam.properties || {};
-  const title = p.name || p.name_pt || p.name_es || "Barragem sem nome";
+  const title = damTitle(p);
   const uso = p.uso || "desconhecido";
   const usoColor = USO_COLORS[uso] || USO_COLORS["desconhecido"];
   const usoInk = USO_INK[uso] || "#ffffff";
@@ -201,6 +201,9 @@ export function showDetail(dam) {
   addFact("Albufeira", p.reservoir_area_ha != null ? `${fmtNumber(p.reservoir_area_ha)} ha` : null);
   addFact("Potência", p.plant_power_mw != null ? `${fmtNumber(p.plant_power_mw)} MW` : null);
 
+  const [lng, lat] = (dam.geometry && dam.geometry.coordinates) || [];
+  const bruteBtn = Number.isFinite(lat) && Number.isFinite(lng)
+    ? `<a class="btn block" href="${escapeHtml(bruteMapsUrl(p, lng, lat))}" target="_blank" rel="noopener">Abrir no brute maps</a>` : "";
   const notionBtn = p.notion_url
     ? `<a class="btn notion block" href="${escapeHtml(p.notion_url)}" target="_blank" rel="noopener">Ver no Notion</a>` : "";
   const aa = p.arquitectura || [];
@@ -244,6 +247,7 @@ export function showDetail(dam) {
       ${facts.length ? `<div class="facts">${facts.join("")}</div>` : ""}
       ${p.reservoir_name ? `<p class="small muted">Albufeira: ${escapeHtml(p.reservoir_name)}</p>` : ""}
       ${notionBtn}
+      ${bruteBtn}
       <button id="detail-images-jump" class="btn block detail-images-jump" type="button" hidden></button>
       <div id="detail-history" hidden></div>
       <div id="detail-commons" hidden></div>

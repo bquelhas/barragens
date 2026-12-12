@@ -120,3 +120,23 @@ export function pointOf(geometry) {
   const s = pts.reduce((a, c) => [a[0] + c[0], a[1] + c[1]], [0, 0]);
   return [s[0] / pts.length, s[1] / pts.length];
 }
+
+/**
+ * Título de uma barragem. As que não têm nome no OSM nem ficha no CNPGB são, na prática, açudes
+ * (456 em 785, nenhuma com 15 m ou mais — o limiar de "grande barragem" do ICOLD): chamar-lhes
+ * "Açude sem nome" diz o que são em vez de prometer uma barragem por identificar.
+ */
+export function damTitle(p) {
+  const nome = p.name || p.name_pt || p.name_es;
+  if (nome) return nome;
+  const pequena = !p.cnpgb_id && !(Number(p.height) >= 15);
+  return pequena ? "Açude sem nome" : "Barragem sem nome";
+}
+
+/** A mesma barragem no brute maps (mapa base, terreno e modelos 3D do mesmo motor). */
+export function bruteMapsUrl(p, lng, lat) {
+  const u = new URL("https://brute.fyi/maps/");
+  u.searchParams.set("p", `${lat.toFixed(6)},${lng.toFixed(6)}`);
+  u.searchParams.set("n", damTitle(p));
+  return u.toString();
+}
