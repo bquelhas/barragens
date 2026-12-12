@@ -22,6 +22,19 @@ const COLOR = "#cfcac2";
 const DEFAULT_HEIGHT = 20;
 
 /**
+ * Teto da extrusão, em metros.
+ *
+ * Este mapa não tem terreno (`terrain: false` em `main.js`): a extrusão mede-se a partir do
+ * plano, não do chão. Com a altura real o Alto Rabagão desenhava uma parede de **94 m** por
+ * cima da água — um edifício, não uma barragem. O dado guarda a altura verdadeira (`height`,
+ * `topo`, `base`); aqui só se limita o **desenho**.
+ *
+ * 10 m é o que se lê como «parede acima da albufeira» a esta escala. Com terreno ligado, este
+ * limite pode subir (aí a extrusão já é relativa ao chão).
+ */
+const MAX_HEIGHT = 10;
+
+/**
  * Barragens que já têm **modelo próprio** no 3D do brute (manifesto `barragens-3d.br3d`).
  * Extrudir também a pegada destas punha dois volumes no mesmo sítio; ficam só com o modelo.
  * O `osm_id` é o do OSM (way/159769740 = Barragem de Santa Luzia).
@@ -93,7 +106,8 @@ export async function initDams3d(map) {
       "fill-extrusion-color": COLOR,
       "fill-extrusion-opacity": 0.9,
       // `to-number` aceita "96" ou 96; `coalesce` cobre o atributo em falta.
-      "fill-extrusion-height": ["coalesce", ["to-number", ["get", "height"]], DEFAULT_HEIGHT],
+      // `min` porque o dado traz a altura real da obra e o desenho não a deve seguir (ver MAX_HEIGHT)
+      "fill-extrusion-height": ["min", ["coalesce", ["to-number", ["get", "height"]], DEFAULT_HEIGHT], MAX_HEIGHT],
       "fill-extrusion-base": ["coalesce", ["to-number", ["get", "min_height"]], 0],
     },
   });
