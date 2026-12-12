@@ -14,7 +14,7 @@ export const PROJECT = {
 // --- Mapa ------------------------------------------------------------
 export const MAP = {
   center: [-7.9, 39.55],  // Portugal continental
-  zoom: 6.8,
+  zoom: 5.8,
   minZoom: 3,
   maxZoom: 19,
   styles: {

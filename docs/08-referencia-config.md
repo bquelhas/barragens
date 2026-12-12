@@ -114,7 +114,7 @@ A configuração está centralizada em dois ficheiros que se **espelham**:
 | Nome | Predefinição | Descrição |
 | --- | --- | --- |
 | `MAP.center` | `[-7.9, 39.55]` | Centro (Portugal continental) |
-| `MAP.zoom` | `6.8` | Zoom inicial (Portugal) |
+| `MAP.zoom` | `5.8` | Zoom inicial (Portugal inteiro; MapLibre v6 usa tiles de 512 px) |
 | `MAP.minZoom` / `maxZoom` | `3` / `18` | Limites |
 | `MAP.styles.light` / `dark` | OpenFreeMap | Estilos do mapa base |
 | `MAP.attribution` | OSM | Atribuição obrigatória |
