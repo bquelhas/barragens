@@ -1,0 +1,22 @@
+{
+ "generated_at": "2026-12-11T23:57:15+00:00",
+ "source": "https://geo2.dgterritorio.gov.pt/geoserver/webfototeca/wfs",
+ "bbox_km": 1.5,
+ "reservoir_bbox": false,
+ "dams_total": 785,
+ "dams_with_photos": 634,
+ "photos_total": 38495,
+ "decades": {
+  "1940s": 1334,
+  "1950s": 1697,
+  "1960s": 2182,
+  "1970s": 10984,
+  "1980s": 11414,
+  "1990s": 10724,
+  "2000s": 87
+ },
+ "index_bytes": 8498621,
+ "index_mode": "buckets",
+ "elapsed_s": 393.0,
+ "index_file": "fototeca/index.json"
+}

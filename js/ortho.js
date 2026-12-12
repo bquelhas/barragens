@@ -1,7 +1,7 @@
 // Ortofoto DGT/PNOA com escolha de data, opacidade, cinza e comparação.
 // Uma raster (ou duas em comparação) por cima do mapa base e por baixo dos dados.
 
-import { ORTHO, MAP, STORAGE } from "./config.js";
+import { ORTHO, MAP, STORAGE, HISTORY } from "./config.js";
 
 const state = {
   map: null,
@@ -24,6 +24,8 @@ const state = {
 
 const SERIES = ORTHO.series;
 const YEARS = new Set(SERIES.map((s) => s.year));
+const WAYBACK = { all: [], years: [], byRelease: new Map() };
+const HIST = { entries: [], byId: new Map() };
 
 function safeGet(key) {
   try { return localStorage.getItem(key); } catch (_) { return null; }
@@ -31,12 +33,42 @@ function safeGet(key) {
 function safeSet(key, value) {
   try { localStorage.setItem(key, value); } catch (_) { /* ignora */ }
 }
-function yearOf(value) {
-  const n = Number(value);
-  return YEARS.has(n) ? n : null;
+function isDgtSel(value) {
+  return /^\d+$/.test(String(value || "")) && YEARS.has(Number(value));
 }
-function seriesOf(year) {
-  return SERIES.find((s) => s.year === year) || null;
+function isWbSel(value) {
+  return String(value || "").startsWith("wb:");
+}
+function isHistSel(value) {
+  return String(value || "").startsWith("hist:");
+}
+/** Aceita uma seleção mesmo antes de o índice dinâmico ter chegado. */
+function normalizeSel(value) {
+  const v = String(value || "").trim();
+  if (!v) return null;
+  if (isDgtSel(v) || isWbSel(v) || isHistSel(v)) return v;
+  return null;
+}
+function seriesOf(sel) {
+  return isDgtSel(sel) ? SERIES.find((s) => String(s.year) === String(sel)) || null : null;
+}
+function waybackOf(sel) {
+  return isWbSel(sel) ? WAYBACK.byRelease.get(String(sel).slice(3)) || null : null;
+}
+function histOf(sel) {
+  return isHistSel(sel) ? HIST.byId.get(String(sel).slice(5)) || null : null;
+}
+function infoFor(sel) {
+  const s = seriesOf(sel);
+  if (s) return { kind: "dgt", year: s.year, label: s.label, season: s.season, layer: s.layer, attribution: s.attribution, northOnly: !!s.northOnly, series: s };
+  const wb = waybackOf(sel);
+  if (wb) return { kind: "wayback", year: wb.year, label: String(wb.year), season: `Wayback ${wb.date}`, layer: `Esri release ${wb.release}`, attribution: `Esri, Maxar, Earthstar Geographics, and the GIS User Community — World Imagery Wayback ${wb.date}`, wayback: wb };
+  const h = histOf(sel);
+  if (h) {
+    const year = Number(String(h.data || "").slice(0, 4)) || null;
+    return { kind: "hist", year, label: h.titulo || h.id, season: h.data || "", layer: h.fonte || "imagem georreferenciada", attribution: h.credito || h.fonte || "Imagem histórica", hist: h };
+  }
+  return null;
 }
 function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
 
@@ -87,11 +119,33 @@ function regionOf(map) {
   return (c.lng >= w && c.lng <= e && c.lat >= s && c.lat <= n) ? "es" : "outside";
 }
 
-function specFor(year, map) {
-  if (!year) return null;
-  const s = seriesOf(year);
-  if (!s) return null;
+function specFor(sel, map) {
+  const info = infoFor(sel);
+  if (!info) return null;
   if (map.getZoom() < ORTHO.minzoom) return null;
+
+  if (info.kind === "wayback") {
+    const wb = info.wayback;
+    return {
+      key: `wb-${wb.release}`,
+      url: String(wb.url).replace("{TileMatrixSet}", "GoogleMapsCompatible"),
+      maxzoom: ORTHO.maxzoom,
+      attribution: info.attribution,
+      info,
+    };
+  }
+  if (info.kind === "hist") {
+    const h = info.hist;
+    return {
+      key: `hist-${h.id}`,
+      image: { url: h.imagem, coordinates: h.cantos },
+      maxzoom: 22,
+      attribution: info.attribution,
+      info,
+    };
+  }
+
+  const s = info.series;
   const region = regionOf(map);
   const c = map.getCenter();
   if (region === "es") {
@@ -102,11 +156,12 @@ function specFor(year, map) {
       attribution: ORTHO.pnoa.attribution,
       region,
       note: "Espanha: PNOA (imagem atual); a data DGT não se aplica.",
+      info,
     };
   }
   if (region === "outside") return null;
   if (s.northOnly && c.lat < ORTHO.northMinLat) return null;
-  return { key: `dgt-${year}`, url: wmsUrl(s), maxzoom: ORTHO.maxzoom, attribution: s.attribution, region, series: s };
+  return { key: `dgt-${sel}`, url: wmsUrl(s), maxzoom: ORTHO.maxzoom, attribution: s.attribution, region, series: s, info };
 }
 
 function layerExists(map, id) {
@@ -138,22 +193,33 @@ function paint(map, layerId) {
 }
 
 function removeLayer(map, layerId, sourceId) {
-  try { map.removeLayer(layerId); } catch (_) { /* não existia */ }
-  try { map.removeSource(sourceId); } catch (_) { /* não existia */ }
+  if (layerExists(map, layerId)) {
+    try { map.removeLayer(layerId); } catch (_) { /* em transição */ }
+  }
+  if (map.getSource(sourceId)) {
+    try { map.removeSource(sourceId); } catch (_) { /* em transição */ }
+  }
 }
 
 function addLayer(map, layerId, sourceId, spec) {
   removeLayer(map, layerId, sourceId);
   if (!spec || !map.isStyleLoaded()) return false;
   try {
-    map.addSource(sourceId, {
-      type: "raster",
-      tiles: [spec.url],
-      tileSize: ORTHO.tileSize,
-      minzoom: ORTHO.minzoom,
-      maxzoom: spec.maxzoom || ORTHO.maxzoom,
-      attribution: spec.attribution,
-    });
+    if (spec.image) {
+      map.addSource(sourceId, {
+        type: "image",
+        url: spec.image.url,
+        coordinates: spec.image.coordinates,
+      });
+    } else {
+      map.addSource(sourceId, {
+        type: "raster",
+        tiles: [spec.url],
+        tileSize: ORTHO.tileSize,
+        minzoom: ORTHO.minzoom,
+        maxzoom: spec.maxzoom || ORTHO.maxzoom,
+      });
+    }
     map.addLayer({
       id: layerId, type: "raster", source: sourceId,
       paint: {
@@ -184,21 +250,23 @@ function updateCredit() {
   if (!a) {
     el.hidden = true;
     el.textContent = "";
+    updateCompareLayout();
     return;
   }
   const credits = [a.attribution, b?.attribution].filter(Boolean);
   el.textContent = [...new Set(credits)].join(" · ")
     + (state.gray ? " · conversão para cinza" : "");
   el.hidden = false;
+  updateCompareLayout();
 }
 
 function updateStatus() {
   const status = document.getElementById("ortho-status");
   const attr = document.getElementById("ortho-attr");
   const season = document.getElementById("ortho-season");
-  const s = state.year ? seriesOf(state.year) : null;
+  const info = state.year ? infoFor(state.year) : null;
   const [a, b] = specs();
-  if (season) season.textContent = s ? `${s.season} · ${s.layer}` : "Sem ortofoto.";
+  if (season) season.textContent = info ? `${info.season} · ${info.layer}` : "Sem ortofoto.";
   if (attr) {
     const credits = [a?.attribution, b?.attribution].filter(Boolean);
     attr.textContent = credits.length
@@ -208,19 +276,27 @@ function updateStatus() {
   let text = "";
   if (!state.year) text = "Desligada.";
   else if (!a) {
-    const region = regionOf(state.map);
     if (state.map.getZoom() < ORTHO.minzoom) {
       text = `A ortofoto está disponível a partir do zoom ${ORTHO.minzoom}. Aproxima o mapa.`;
-    } else if (region === "outside") {
-      text = "Sem ortofoto DGT/PNOA nesta vista (ilhas/mar). O mapa vetorial continua.";
-    } else if (s?.northOnly) {
-      text = "Esta série cobre só o Norte de Portugal continental; a vista atual está fora.";
+    } else if (info?.kind === "dgt") {
+      const region = regionOf(state.map);
+      if (region === "outside") {
+        text = "Sem ortofoto DGT/PNOA nesta vista (ilhas/mar). O mapa vetorial continua.";
+      } else if (info.northOnly) {
+        text = "Esta série cobre só o Norte de Portugal continental; a vista atual está fora.";
+      } else {
+        text = "Sem cobertura nesta vista.";
+      }
     } else {
-      text = "Sem cobertura nesta vista.";
+      text = "Fonte ainda não disponível (índice a carregar).";
     }
+  } else if (info?.kind === "wayback") {
+    text = "Esri Wayback: termos de uso por confirmar antes de divulgar o site.";
+  } else if (info?.kind === "hist") {
+    text = "Imagem histórica georreferenciada: confirma a licença antes de republicar.";
   } else {
     const bounds = state.map.getBounds();
-    if (s?.northOnly && bounds.getSouth() < ORTHO.northMinLat) {
+    if (info?.northOnly && bounds.getSouth() < ORTHO.northMinLat) {
       text = "2021 cobre só o Norte; a parte sul da vista pode ficar sem imagem.";
     } else if (a.region === "es") {
       text = "Espanha: PNOA (imagem atual); a data DGT não se aplica.";
@@ -278,7 +354,7 @@ function setCompare(on) {
   if (state.compare && !state.map2) createCompareMap();
   if (!state.compare) destroyCompareMap();
   if (state.compare) {
-    state.yearB = state.yearB || SERIES[SERIES.length - 1].year;
+    state.yearB = state.yearB || String(SERIES[SERIES.length - 1].year);
     syncCompare();
     apply({ force: true });
   } else {
@@ -368,8 +444,15 @@ function updateCompareLayout() {
   if (badge) {
     badge.hidden = !state.compare;
     badge.textContent = state.compare
-      ? `A ${state.year || "—"} | B ${state.yearB || "—"}`
+      ? `A ${infoFor(state.year)?.label || "—"} | B ${infoFor(state.yearB)?.label || "—"}`
       : "";
+    const credit = document.getElementById("ortho-credit");
+    if (state.compare && matchMedia("(max-width: 780px)").matches && credit && !credit.hidden) {
+      const mapTop = map.getContainer().getBoundingClientRect().top;
+      badge.style.top = `${Math.round(credit.getBoundingClientRect().bottom + 8 - mapTop)}px`;
+    } else {
+      badge.style.top = "";
+    }
   }
   if (state.map2) state.map2.resize();
 }
@@ -415,8 +498,8 @@ function updateControls() {
   const controls = document.getElementById("ortho-compare-controls");
   if (controls) controls.hidden = !state.compare;
   const season = document.getElementById("ortho-season");
-  const s = state.year ? seriesOf(state.year) : null;
-  if (season) season.textContent = s ? `${s.season} · ${s.layer}` : "Sem ortofoto.";
+  const info = state.year ? infoFor(state.year) : null;
+  if (season) season.textContent = info ? `${info.season} · ${info.layer}` : "Sem ortofoto.";
   updateCompareLayout();
 }
 
@@ -428,26 +511,67 @@ function fillSelect(select, includeOff) {
     o.value = ""; o.textContent = "Desligada";
     select.appendChild(o);
   }
+  const dgt = document.createElement("optgroup");
+  dgt.label = "DGT (ortofoto)";
   for (const s of SERIES) {
     const o = document.createElement("option");
     o.value = String(s.year);
     o.textContent = s.label;
     o.title = s.season;
-    select.appendChild(o);
+    dgt.appendChild(o);
+  }
+  select.appendChild(dgt);
+
+  if (WAYBACK.years.length) {
+    const wb = document.createElement("optgroup");
+    wb.label = "Esri Wayback (satélite/aéreo)";
+    for (const rel of WAYBACK.years) {
+      const o = document.createElement("option");
+      o.value = `wb:${rel.release}`;
+      o.textContent = String(rel.year);
+      o.title = `World Imagery Wayback ${rel.date}`;
+      wb.appendChild(o);
+    }
+    select.appendChild(wb);
+
+    const all = document.createElement("optgroup");
+    all.label = "Wayback — todas as releases";
+    for (const rel of WAYBACK.all) {
+      const o = document.createElement("option");
+      o.value = `wb:${rel.release}`;
+      o.textContent = rel.date;
+      o.title = `World Imagery Wayback ${rel.date}`;
+      all.appendChild(o);
+    }
+    select.appendChild(all);
+  }
+
+  if (HIST.entries.length) {
+    const hist = document.createElement("optgroup");
+    hist.label = "Histórico (georreferenciado)";
+    for (const h of HIST.entries) {
+      const o = document.createElement("option");
+      o.value = `hist:${h.id}`;
+      o.textContent = `${h.titulo || h.id}${h.data ? ` (${h.data})` : ""}`;
+      o.title = h.fonte || h.licenca || "";
+      hist.appendChild(o);
+    }
+    select.appendChild(hist);
   }
 }
 
-function setYear(year, { fromCompare = false } = {}) {
-  if (!year) {
+function setYear(sel) {
+  const value = sel ? String(sel) : null;
+  if (!value) {
     state.year = null;
     state.compare = false;
     state.only = false;
     state.hooks.onOnlyChange?.(false);
     if (state.map2) destroyCompareMap();
   } else {
-    state.year = year;
+    state.year = value;
   }
-  safeSet(STORAGE.ortho, year ? String(year) : "");
+  safeSet(STORAGE.ortho, value || "");
   setUrl();
   updateControls();
   apply({ force: true });
@@ -490,21 +614,21 @@ function bind() {
   const gray = document.getElementById("ortho-gray");
   const only = document.getElementById("ortho-only");
   const compare = document.getElementById("ortho-compare");
-  date?.addEventListener("change", () => setYear(date.value ? Number(date.value) : null));
+  date?.addEventListener("change", () => setYear(date.value || null));
   opacity?.addEventListener("input", () => setOpacity(opacity.value));
   gray?.addEventListener("change", () => setGray(gray.checked));
   only?.addEventListener("change", () => setOnly(only.checked));
   compare?.addEventListener("change", () => setCompare(compare.checked));
   a?.addEventListener("change", () => {
-    state.year = Number(a.value) || state.year;
-    state.yearB = state.yearB || SERIES[SERIES.length - 1].year;
-    safeSet(STORAGE.ortho, String(state.year));
+    state.year = a.value || state.year;
+    state.yearB = state.yearB || String(SERIES[SERIES.length - 1].year);
+    safeSet(STORAGE.ortho, String(state.year || ""));
     setUrl();
     updateControls();
     apply({ force: true });
   });
   b?.addEventListener("change", () => {
-    state.yearB = Number(b.value) || state.yearB;
+    state.yearB = b.value || state.yearB;
     setUrl();
     updateControls();
     apply({ force: true });
@@ -526,10 +650,10 @@ export function initOrtho(map, hooks = {}) {
   fillSelect(document.getElementById("ortho-date-a"), false);
   fillSelect(document.getElementById("ortho-date-b"), false);
   const q = new URLSearchParams(location.search);
-  const urlYear = yearOf(q.get("orto"));
-  const stored = yearOf(safeGet(STORAGE.ortho));
-  state.year = urlYear || stored || null;
-  state.yearB = yearOf(q.get("ortoB")) || SERIES[SERIES.length - 1].year;
+  const urlSel = normalizeSel(q.get("orto"));
+  const stored = normalizeSel(safeGet(STORAGE.ortho));
+  state.year = urlSel || stored || null;
+  state.yearB = normalizeSel(q.get("ortoB")) || String(SERIES[SERIES.length - 1].year);
   state.compare = q.get("cmp") === "1" && !!state.year;
   state.opacity = clamp(Number(safeGet(STORAGE.orthoOpacity)) || ORTHO.defaultOpacity, 0.3, 1);
   state.gray = safeGet(STORAGE.orthoGray) === "1";
@@ -580,8 +704,45 @@ export function initOrtho(map, hooks = {}) {
   } else {
     updateStatus();
   }
+  void loadDynamic();
   registerServiceWorker();
   return state;
+}
+
+/** Wayback e imagens georreferenciadas chegam depois; só então entram no select. */
+async function loadDynamic() {
+  const get = async (url, fallback) => {
+    try {
+      const r = await fetch(url, { cache: "no-cache" });
+      if (!r.ok) throw new Error(`${r.status}`);
+      return await r.json();
+    } catch (err) {
+      console.warn(`Ortofoto: ${url}:`, err.message);
+      return fallback;
+    }
+  };
+  const [wb, hist] = await Promise.all([
+    get(HISTORY.wayback, null),
+    get(HISTORY.georef, null),
+  ]);
+  if (wb?.all) {
+    WAYBACK.all = wb.all;
+    WAYBACK.years = wb.years || [];
+    WAYBACK.byRelease = new Map(wb.all.map((r) => [String(r.release), r]));
+  }
+  if (hist?.entries) {
+    HIST.entries = hist.entries;
+    HIST.byId = new Map(hist.entries.map((h) => [String(h.id), h]));
+  }
+  fillSelect(document.getElementById("ortho-date"), true);
+  fillSelect(document.getElementById("ortho-date-a"), false);
+  fillSelect(document.getElementById("ortho-date-b"), false);
+  updateControls();
+  if (state.year && (isWbSel(state.year) || isHistSel(state.year))) {
+    state.sourceKey = null;
+    state.mounted = false;
+    apply({ force: true });
+  }
 }
 
 export function rebuildOrtho() {
@@ -600,7 +761,19 @@ function registerServiceWorker() {
   });
 }
 
-export function orthoYear() { return state.year; }
+export function orthoYear() {
+  const info = infoFor(state.year);
+  return info?.year || null;
+}
+
+/** Etiqueta da fonte ativa, usada como `source` nos desenhos OSM/OHM. */
+export function orthoSourceLabel() {
+  const info = infoFor(state.year);
+  if (!info) return "Águas Represadas";
+  if (info.kind === "dgt") return `Águas Represadas; ortofoto DGT ${info.year}`;
+  if (info.kind === "wayback") return `Águas Represadas; World Imagery Wayback ${info.wayback.date}`;
+  return `Águas Represadas; imagem histórica ${info.hist?.titulo || info.year || ""}`.trim();
+}
 
 /** Desligar a comparação antes de desenhar (o desenho só existe no mapa A). */
 export function stopCompare() {

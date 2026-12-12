@@ -369,13 +369,16 @@ referência de configuração.
 ## Fontes externas e uso pessoal
 
 Além do OpenStreetMap e do Notion, o site inclui dados da **DGEG**, do
-**Arquitectura Aqui** e do **SIPA/DGPC**. Para já, isto é **uso pessoal**.
+**Arquitectura Aqui** e do **SIPA/DGPC**, e liga a imagens da **Webfototeca
+DGT** e do **Wikimedia Commons**. Para já, isto é **uso pessoal**.
 
 **Se o site for tornado público**, é preciso **pedir autorização** aos
 responsáveis das fontes cujos termos não permitam reutilização — em especial
-DGEG, Arquitectura Aqui e SIPA/DGPC — e confirmar os
-direitos das imagens. Em caso de dúvida, **linkar em vez de copiar**. Ver
-[`docs/09-fontes-e-autorizacoes.md`](docs/09-fontes-e-autorizacoes.md).
+DGEG, Arquitectura Aqui, SIPA/DGPC e Webfototeca DGT — e confirmar os
+direitos das imagens. Em caso de dúvida, **linkar em vez de copiar**. A camada
+**Esri Wayback** também tem os termos de uso por confirmar. Ver
+[`docs/09-fontes-e-autorizacoes.md`](docs/09-fontes-e-autorizacoes.md) e
+[`docs/14-imagem-historica.md`](docs/14-imagem-historica.md).
 
 ## Licenças e atribuição
 

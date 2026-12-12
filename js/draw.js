@@ -3,7 +3,7 @@
 // Não faz upload: o .osm abre-se no JOSM e carrega-se com a conta do utilizador.
 
 import { STORAGE } from "./config.js";
-import { orthoYear, stopCompare } from "./ortho.js";
+import { orthoYear, orthoSourceLabel, stopCompare } from "./ortho.js";
 
 const SRC = "src-draw";
 const SRC_SEL = "src-draw-selected";
@@ -508,8 +508,7 @@ function bindMap() {
 // ---------------------------------------------------------------------
 
 function defaultSource() {
-  const year = orthoYear();
-  return year ? `Águas Represadas; ortofoto DGT ${year}` : "Águas Represadas";
+  return orthoSourceLabel() || "Águas Represadas";
 }
 
 export function startDraw() {

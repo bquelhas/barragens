@@ -26,6 +26,7 @@ de dados, frontend, automação e configuração).
 | [10 — Imagem aérea de Portugal](10-imagem-aerea-dgt.md) | Levantamento de ortofoto/satélite: testes HTTP, licenças, medições e limites de zoom |
 | [12 — Ortofoto por data (1995–2025)](12-ortofoto-datas.md) | Séries integradas no site, selector de data, cinza, só-ortofoto, comparação e fila/cache do service worker |
 | [13 — Desenho para OSM/OHM](13-desenho-osm-ohm.md) | Desenhar polígonos sobre a ortofoto, exportar `.osm`/`.geojson` e carregar no JOSM (OSM ou OpenHistoricalMap) |
+| [14 — Imagem histórica e fotografias](14-imagem-historica.md) | Webfototeca DGT, Commons, Esri Wayback, JRC e georreferenciação manual por barragem |
 
 ## Resumo em 30 segundos
 

@@ -14,6 +14,7 @@ js/config.js      Configuração central
 js/layers.js      Camadas, filtros, seleção/destaques, modo só-ortofoto
 js/ortho.js       Ortofoto DGT/PNOA: data, opacidade, cinza, comparação
 js/draw.js        Desenho de polígonos e exportação .osm/.geojson
+js/history.js     Imagem histórica: Webfototeca, Commons e georreferenciação
 js/panel.js       Gaveta, filtros, legenda, fichas
 sw.js             Service worker da ortofoto (fila, retry, cache)
 js/search.js      Pesquisa (ignora acentos)
@@ -219,6 +220,21 @@ barragens mudam.
   escondidas pelo modo **só ortofoto**.
 - Começar a desenhar desliga a comparação A/B. Fluxo completo em
   [`13-desenho-osm-ohm.md`](13-desenho-osm-ohm.md).
+
+### 4.3 Imagem histórica (`history.js`)
+
+- A ficha pede os índices só ao abrir: `data/fototeca/` (16 buckets),
+  `data/commons*` e `data/historico/index.json`.
+- Webfototeca: linha do tempo, miniaturas lazy, selo “antes da barragem”,
+  lightbox e `footprint` no mapa. As imagens são carregadas da DGT, não
+  copiadas.
+- Commons: galeria com autor, licença e link; a primeira foto serve de capa se
+  não houver imagem Notion.
+- Georreferenciação: WebP local + cantos no `index.json`; selector/opacidade e
+  overlay `image` no mapa. Detalhe em
+  [`14-imagem-historica.md`](14-imagem-historica.md).
+- A ortofoto ganhou os grupos **Esri Wayback** no selector (e na comparação
+  A/B); a camada **JRC GSW** é uma raster opcional por baixo das albufeiras.
 
 ## 5. Pesquisa (`search.js`)
 

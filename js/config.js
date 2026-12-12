@@ -94,6 +94,7 @@ export const LAYERS = [
   { key: "dams", label: "Barragens", kind: "dams", minzoom: 0, default: true, legendSwatch: "circle", primary: true },
   { key: "dam_geoms", label: "Contorno das barragens", kind: "outline", minzoom: 12, default: true, internal: true, color: "#16324a", legendSwatch: "line" },
   { key: "reservoirs", label: "Albufeiras", kind: "polygon", minzoom: 4, default: true, color: PALETTE.water, legendSwatch: "polygon" },
+  { key: "gsw", label: "Ocorrência de água 1984–2021", kind: "raster", minzoom: 0, default: false, color: "#3b8fd6", legendSwatch: "polygon" },
   { key: "plants", label: "Centrais hidroelétricas", kind: "point", minzoom: 6, default: true, color: "#c97a2b", legendSwatch: "circle" },
   { key: "dgeg_plants", label: "Centrais licenciadas (DGEG)", kind: "outline", minzoom: 10, default: false, color: "#7a5c3e", legendSwatch: "polygon" },
   { key: "arquitectura", label: "Arquitectura Aqui", kind: "curated", minzoom: 9, default: true, color: "#8a5a44", legendSwatch: "circle" },
@@ -230,6 +231,21 @@ export const DATA = {
   sipaMap: "data/sipa_map.json",
 };
 
+// --- Índices de imagem histórica (lazy, pedidos só quando a ficha abre) ---
+export const HISTORY = {
+  fototeca: "data/fototeca_index.json",
+  fototecaDir: "data/fototeca/",
+  fototecaBuckets: 16,
+  commons: "data/commons_index.json",
+  commonsDir: "data/commons/",
+  commonsBuckets: 16,
+  wayback: "data/wayback_releases.json",
+  georef: "data/historico/index.json",
+  georefDir: "data/historico/",
+  // Wayback: a Esri permite visualizar, mas os termos de uso para um site
+  // público têm de ser confirmados antes de divulgar esta opção.
+};
+
 // --- Ortofoto DGT / PNOA ---------------------------------------------
 // WMS 1.3.0 em EPSG:3857, 256 px, sem chave. O prompt e as medições estão
 // em docs/10-imagem-aerea-dgt.md; a tabela operacional em docs/12.
@@ -324,6 +340,22 @@ export const ORTHO = {
       attribution: "© DGT / Ortofotos 2025",
     },
   ],
+};
+
+// --- JRC Global Surface Water (1984–2021) ----------------------------
+// Tiles públicos do JRC/Google; CORS `*`, PNG, até z13 (acima amplia).
+// Atribuição obrigatória: © EC JRC / Google — Global Surface Water.
+export const GSW = {
+  key: "gsw",
+  label: "Ocorrência de água 1984–2021",
+  tiles: [
+    "https://storage.googleapis.com/global-surface-water/tiles2021/occurrence/{z}/{x}/{y}.png",
+  ],
+  tileSize: 256,
+  minzoom: 0,
+  maxzoom: 13,
+  attribution: "© EC JRC / Google — Global Surface Water (1984–2021)",
+  legend: "% do tempo com água (1984–2021)",
 };
 
 // --- Clustering (despoluição em zoom baixo) --------------------------

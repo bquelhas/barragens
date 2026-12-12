@@ -136,7 +136,7 @@ A configuração está centralizada em dois ficheiros que se **espelham**:
 | --- | --- |
 | `key` | Identificador (igual ao do manifest) |
 | `label` | Rótulo na UI |
-| `kind` | `dams` \| `point` \| `line` \| `polygon` \| `outline` \| `poi` \| `curated` |
+| `kind` | `dams` \| `point` \| `line` \| `polygon` \| `outline` \| `poi` \| `curated` \| `raster` |
 | `minzoom` | Zoom mínimo de visibilidade |
 | `default` | Visível ao arrancar? |
 | `color` | Cor base |
@@ -157,8 +157,11 @@ A configuração está centralizada em dois ficheiros que se **espelham**:
 | `CONTOURS` | `enabled`, `encoding`, `maxzoom`, `sourceMaxzoom`, `worker`, `cacheSize`, `timeoutMs`, `thresholds` (intervalos por zoom, em metros), `colors` (claro/escuro), `opacity`, `minElevation`, `labelMinzoom`, `labelFont` |
 | `FEATURED` | Destaques do ecrã de boas-vindas (por `name` ou `id`) |
 | `DATA` | `manifest`, `notion` (caminhos) |
+| `HISTORY` | Índices lazy da imagem histórica: `fototeca`, `fototecaDir`, `fototecaBuckets`, `commons`, `commonsDir`, `commonsBuckets`, `wayback`, `georef` |
+| `GSW` | Camada JRC: `tiles`, `maxzoom` (13), `attribution`, `legend` |
+| `ORTHO` | Séries DGT, PNOA, `ptMainland`, zoom mínimo/máximo e opacidade |
 | `CLUSTER` | `enabled` (`false`), `radius`, `maxZoom` |
-| `STORAGE` | Chaves de `localStorage` (`theme`, `welcome`) |
+| `STORAGE` | Chaves de `localStorage` (`theme`, `welcome`, `ortho*`, `draw`) |
 
 ## 3. O que se espelha entre os dois
 

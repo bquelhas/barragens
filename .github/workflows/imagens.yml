@@ -1,0 +1,81 @@
+name: Imagens históricas (mensal)
+
+# Índices da Webfototeca (DGT), Wikimedia Commons e Esri Wayback.
+# As imagens NÃO são descarregadas: só metadados. Ver docs/14-imagem-historica.md.
+#
+# Separado do workflow semanal dos dados OSM para não atrasar a extração.
+# Corre no dia 1 de cada mês às 03:23 UTC; também pode ser lançado à mão.
+
+on:
+  schedule:
+    - cron: "23 3 1 * *"
+  workflow_dispatch:
+
+concurrency:
+  group: imagens-historicas
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependências
+        run: pip install -r requirements.txt
+
+      - name: Cache dos pedidos
+        uses: actions/cache@v4
+        with:
+          path: |
+            /tmp/fototeca_cache
+            /tmp/commons_cache
+          key: imagens-${{ github.run_id }}
+          restore-keys: |
+            imagens-
+
+      - name: Índice da Webfototeca (DGT)
+        env:
+          FOTOTECA_CACHE: /tmp/fototeca_cache
+        run: python scripts/fetch_fototeca.py || echo "Fototeca falhou; mantenho o índice anterior."
+
+      - name: Índice do Wikimedia Commons
+        env:
+          COMMONS_CACHE: /tmp/commons_cache
+        run: python scripts/fetch_commons.py || echo "Commons falhou; mantenho o índice anterior."
+
+      - name: Releases do Esri Wayback
+        run: python scripts/fetch_wayback.py
+
+      - name: Commit dos índices
+        shell: bash
+        run: |
+          set -e
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "Sem alterações nos índices."
+          else
+            git commit -m "imagens: índices históricos $(date -u +%Y-%m-%dT%H:%MZ)"
+            git pull --rebase --autostash origin main
+            git push
+          fi
+
+      - name: Publicar no GitHub Pages
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run pages.yml --ref main

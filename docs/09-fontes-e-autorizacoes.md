@@ -8,14 +8,26 @@
 | Notion | Integrado | Ficha e filtro “Só com página Notion” |
 | SNIRH/APA | Removido a pedido | — |
 | NASA POWER (MERRA-2) | Removido a pedido | — |
-| CNPGB/APA | Removido a pedido | — |
+| CNPGB/APA | Integrado (fichas técnicas locais, 173 registos) | Ano/altura nas fichas |
 | DGEG | Integrado | Camada “Centrais licenciadas (DGEG)” |
 | Arquitectura Aqui | Integrado | Ficha + camada “Arquitectura Aqui” |
-| JRC Global Surface Water | Não usado | — |
+| JRC Global Surface Water | Integrado (camada opcional) | Camada “Ocorrência de água 1984–2021” |
 | SIPA / DGPC | Integrado (via espelho XYZ BIM) | Ficha + camada “Património (SIPA)” |
-| ICNF / DGT / Copernicus | Não implementado | — |
+| Webfototeca DGT | Integrado só com links/miniaturas | Ficha → Imagem do passado |
+| Wikimedia Commons | Integrado | Ficha → Fotografias |
+| Esri World Imagery Wayback | Integrado no selector A/B (termos por confirmar) | Ortofoto |
+| ICNF / Copernicus | Não implementado | — |
 
 - **CNPGB/APA — fichas técnicas (recolha 2026-12-11):** `data/barragens_cnpgb.geojson` (173 fichas, 162 com par OSM) e `data/barragens_cnpbg.csv`; script `scripts/fetch_cnpbg.py`.
+- **Webfototeca DGT:** só metadados; as imagens são carregadas do serviço da DGT
+  com crédito. A licença de reutilização **não está confirmada**.
+- **Wikimedia Commons:** por imagem; a licença é mostrada na galeria.
+- **Esri Wayback:** os termos de uso para um site público **têm de ser
+  confirmados** antes de divulgar a opção.
+- **JRC Global Surface Water:** Copernicus, uso livre com atribuição
+  “© EC JRC/Google”.
+- Detalhe e passo a passo de georreferenciação em
+  [`14-imagem-historica.md`](14-imagem-historica.md).
 
 ## 2. Uso pessoal e autorizações
 

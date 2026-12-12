@@ -11,6 +11,7 @@ import * as layers from "./layers.js";
 import { initDams3d } from "./dams3d.js";
 import * as ortho from "./ortho.js";
 import * as draw from "./draw.js";
+import * as historyView from "./history.js";
 import * as panel from "./panel.js";
 import * as search from "./search.js";
 import * as discover from "./discover.js";
@@ -210,6 +211,15 @@ async function boot() {
   // A legenda móvel fica acima da atribuição e dos controlos do canto inferior
   // direito; a altura destes muda quando a atribuição abre/fecha.
   const attrib = map.getContainer().querySelector(".maplibregl-ctrl-attrib");
+  // A atribuição compacta começa aberta e ocupa toda a largura; fecha-se e
+  // fica no botão «i», como é habitual. O utilizador pode reabrir.
+  const collapseAttrib = () => {
+    if (attrib?.classList.contains("maplibregl-compact-show")) {
+      attrib.querySelector("summary")?.click();
+    }
+  };
+  setTimeout(collapseAttrib, 0);
+  map.once("idle", collapseAttrib);
   const syncAttrib = () => {
     if (!attrib) return;
     const top = attrib.getBoundingClientRect().top;
@@ -265,6 +275,7 @@ async function onMapReady(initial) {
   // A ortofoto entra depois das camadas vetoriais para não ser apagada por
   // reconstruções do relevo/3D; `beforeId` coloca-a por baixo dos dados.
   ortho.initOrtho(map, { onOnlyChange: layers.setOrthoOnly });
+  historyView.initHistory(map);
   // Por último, para os polígonos ficarem acima da ortofoto e dos vetores.
   draw.initDraw(map);
 

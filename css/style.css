@@ -354,7 +354,7 @@ details.tech pre { white-space: pre-wrap; word-break: break-word; font-size: var
 
 #ortho-credit {
   position: absolute; left: 50%; transform: translateX(-50%);
-  bottom: 78px; z-index: 19; max-width: min(92vw, 720px);
+  bottom: 112px; z-index: 19; max-width: min(92vw, 720px);
   padding: 3px 10px; border-radius: 999px;
   background: color-mix(in srgb, var(--surface) 90%, transparent);
   border: 1px solid var(--border); box-shadow: var(--shadow);
@@ -391,6 +391,65 @@ details.tech pre { white-space: pre-wrap; word-break: break-word; font-size: var
 #ortho-opacity-value { float: right; color: var(--text-muted); font-size: var(--fs-xs); }
 #ortho-opacity { width: 100%; accent-color: var(--accent); }
 #ortho-date, #ortho-date-a, #ortho-date-b, #list-sort { min-height: 36px; }
+
+/* ------------------------------------------------- imagem histórica */
+
+#detail-history, #detail-commons { display: grid; gap: 10px; margin-top: 12px; }
+.hist-box {
+  border: 1px solid var(--border); border-left: 4px solid var(--accent-2);
+  border-radius: var(--radius-sm); background: var(--surface-2); padding: 10px;
+}
+.hist-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.hist-title { font-weight: 700; font-size: var(--fs-sm); }
+.hist-sub { font-size: var(--fs-xs); color: var(--text-muted); }
+.hist-years { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.hist-years::-webkit-scrollbar { display: none; }
+.hist-year {
+  flex: none; border: 1px solid var(--border); background: var(--surface);
+  border-radius: 999px; padding: 4px 9px; cursor: pointer; font-size: var(--fs-xs);
+}
+.hist-year span { color: var(--text-muted); margin-left: 4px; }
+.hist-year.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.hist-year.active span { color: inherit; opacity: .75; }
+.hist-thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 8px; }
+.hist-thumb {
+  position: relative; padding: 0; border: 1px solid var(--border); border-radius: 6px;
+  overflow: hidden; background: var(--surface-3); cursor: zoom-in; aspect-ratio: 4 / 3;
+}
+.hist-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hist-thumb-year {
+  position: absolute; left: 3px; bottom: 3px; padding: 1px 4px; border-radius: 3px;
+  background: rgba(0, 0, 0, .68); color: #fff; font-size: .62rem; line-height: 1.4;
+}
+.hist-thumb.before .hist-thumb-year { background: #8a5a44; }
+.hist-more { margin-top: 8px; }
+.hist-gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.hist-photo { background: var(--surface); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.hist-photo img { width: 100%; height: 100px; object-fit: cover; display: block; }
+.hist-photo-meta { padding: 5px 6px; display: grid; gap: 2px; }
+.hist-photo-meta strong { font-size: var(--fs-xs); line-height: 1.25; }
+.hist-photo-meta span { font-size: .66rem; color: var(--text-muted); line-height: 1.3; }
+.hist-georef-actions { display: flex; gap: 6px; margin: 6px 0; }
+.hist-georef-actions .btn { flex: 1; }
+
+.hist-lightbox {
+  position: fixed; inset: 0; z-index: 80; display: grid; place-items: center;
+  background: rgba(8, 10, 12, .88); padding: 16px;
+}
+.hist-lightbox figure { margin: 0; max-width: min(94vw, 1100px); max-height: 92vh; display: grid; gap: 8px; }
+.hist-lightbox img { max-width: 100%; max-height: 78vh; object-fit: contain; border-radius: 8px; background: #000; }
+.hist-lightbox figcaption { color: #f3f0e9; display: grid; gap: 3px; font-size: var(--fs-sm); }
+.hist-lightbox figcaption a { color: #9fd0ff; }
+.hist-lightbox-close {
+  position: absolute; top: 12px; right: 12px; width: 44px; height: 44px;
+  border-radius: 50%; border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.45);
+  color: #fff; cursor: pointer; font-size: 18px;
+}
+@media (max-width: 780px) {
+  .hist-thumbs { grid-template-columns: repeat(3, 1fr); }
+  .hist-gallery { grid-template-columns: 1fr 1fr; }
+  .hist-lightbox img { max-height: 70vh; }
+}
 
 /* ---------------------------------------------------------- desenho */
 

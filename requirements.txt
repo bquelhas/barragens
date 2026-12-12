@@ -7,3 +7,9 @@ pyproj>=3.4
 
 # Necessária só para a alternativa baseada em extracts do Geofabrik (.pbf)
 osmium>=3.6
+
+# Georreferenciação manual (scripts/georef_from_qgis.py)
+Pillow>=10
+numpy>=1.26
+# GeoTIFF (opcional; o fluxo .points não precisa)
+rasterio>=1.3

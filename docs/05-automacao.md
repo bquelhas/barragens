@@ -1,6 +1,6 @@
 # 05 — Automação (GitHub Actions)
 
-Há quatro workflows em `.github/workflows/`. Todos precisam de
+Há cinco workflows em `.github/workflows/`. Todos precisam de
 *Settings → Actions* ativo e, para o Pages, da fonte definida como
 **GitHub Actions** (*Settings → Pages*).
 
@@ -10,6 +10,7 @@ Há quatro workflows em `.github/workflows/`. Todos precisam de
 | **Dados Notion (manual)** | `notion.yml` | **só manual** | Atualiza `notion.json` e as camadas `submersos`/`bairros` |
 | **Publicar no GitHub Pages** | `pages.yml` | `push` em `main` + manual | Publica o site estático |
 | **Pré-preencher OSM (manual)** | `notion_osm.yml` | **só manual** | Preenche a coluna `OSM` das páginas de barragem (ensaio por omissão) |
+| **Imagens históricas (mensal)** | `imagens.yml` | dia 1, 03:23 UTC + manual | Índices da Webfototeca, Commons e Wayback |
 
 ## 1. `data.yml` — Dados OSM (semanal)
 
@@ -68,6 +69,14 @@ Detalhes:
 - `deploy`: `actions/deploy-pages` no ambiente `github-pages`.
 - **Concorrência**: `group: pages`, `cancel-in-progress: true`.
 - **Permissões**: `contents: read`, `pages: write`, `id-token: write`.
+
+## 3.1 `imagens.yml` — Imagens históricas (mensal)
+
+- Corre `scripts/fetch_fototeca.py`, `scripts/fetch_commons.py` e
+  `scripts/fetch_wayback.py`, com cache em `/tmp`.
+- Só grava metadados; as imagens continuam nos serviços originais.
+- Faz commit dos índices e dispara o Pages.
+- Separado do `data.yml` para não atrasar a extração semanal do OSM.
 
 ## 4. Variáveis de ambiente e segredos
 

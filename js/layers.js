@@ -4,7 +4,7 @@
 
 import {
   LAYERS, USO_COLORS, USO_ORDER, PALETTE, CLUSTER, DAM_ICON, RELATED, HILLSHADE,
-  CONTOURS, CONFIANCA_COLORS, CONFIANCA_ORDER, DAM_COUNTRY_OVERRIDES,
+  CONTOURS, CONFIANCA_COLORS, CONFIANCA_ORDER, DAM_COUNTRY_OVERRIDES, GSW,
 } from "./config.js";
 import { fetchJson, distanceM, distanceToGeometryM, pointOf, normalize } from "./utils.js";
 
@@ -647,6 +647,26 @@ async function doEnsureLayer(key) {
   const def = LAYERS.find((l) => l.key === key);
   if (!def) return;
 
+  if (key === "gsw") {
+    if (!map.getSource("src-gsw")) {
+      map.addSource("src-gsw", {
+        type: "raster", tiles: GSW.tiles, tileSize: GSW.tileSize,
+        minzoom: GSW.minzoom, maxzoom: GSW.maxzoom, attribution: GSW.attribution,
+      });
+    }
+    if (!map.getLayer("gsw")) {
+      const before = ["reservoirs-fill", "reservoirs-outline", "dams-notion", "dams-points"]
+        .find((id) => map.getLayer(id));
+      map.addLayer({
+        id: "gsw", type: "raster", source: "src-gsw",
+        paint: { "raster-opacity": 0.55 },
+      }, before);
+    }
+    state.loaded.add(key);
+    setVisibility(key, state.visible[key] ?? def.default, true);
+    return;
+  }
+
   // As barragens definem `uso`/`notion_url` das restantes camadas (ver
   // `linkToDams`): se ainda não estiverem carregadas, carregar primeiro.
   if (DAM_LAYER_KEYS.has(key) && !state.loaded.has("dams")) await ensureLayer("dams");
@@ -888,6 +908,7 @@ const layerIdsByKey = (key) => {
   if (def.kind === "outline") return [`${key}-fill`, `${key}-line`];
   if (def.kind === "poi") return [`${key}-fill`, `${key}-line`, `${key}-label`];
   if (def.kind === "curated") return [`${key}-point`, `${key}-label`];
+  if (def.kind === "raster") return [key];
   return [`${key}-point`];
 };
 

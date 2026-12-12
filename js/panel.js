@@ -3,7 +3,7 @@
 // =====================================================================
 
 import { LAYERS, USO_COLORS, USO_LABELS, USO_ORDER, USO_INK, PALETTE,
-         CONFIANCA_COLORS, CONFIANCA_LABELS, CONFIANCA_ORDER } from "./config.js";
+         CONFIANCA_COLORS, CONFIANCA_LABELS, CONFIANCA_ORDER, GSW } from "./config.js";
 import { escapeHtml, fmtNumber } from "./utils.js";
 
 let dom = {};
@@ -91,7 +91,8 @@ function buildLayerList(manifest) {
   dom.layerList.innerHTML = "";
   for (const def of LAYERS) {
     if (def.internal) continue;
-    const hasData = Array.isArray(available[def.key]) && available[def.key].length > 0;
+    const hasData = def.key === "gsw"
+      || (Array.isArray(available[def.key]) && available[def.key].length > 0);
     if (!hasData) continue;
 
     const li = document.createElement("li");
@@ -152,6 +153,9 @@ export function renderLegend(activeUsos = [...USO_ORDER]) {
   const items = USO_ORDER.filter((u) => activeUsos.includes(u))
     .map((u) => `<span class="lg"><span class="swatch" style="background:${USO_COLORS[u]}"></span>${escapeHtml(USO_LABELS[u])}</span>`);
   items.push(`<span class="lg"><span class="swatch line" style="background:${PALETTE.related}"></span>Rede relacionada</span>`);
+  if (layerVisible["gsw"]) {
+    items.push(`<span class="lg lg-sep"><span class="swatch" style="background:#3b8fd6"></span>${escapeHtml(GSW.legend)}</span>`);
+  }
   if (layerVisible["submersos"]) {
     items.push(`<span class="lg lg-sep">Povoados submersos:</span>`);
     for (const c of CONFIANCA_ORDER) {
@@ -240,6 +244,8 @@ export function showDetail(dam) {
       ${facts.length ? `<div class="facts">${facts.join("")}</div>` : ""}
       ${p.reservoir_name ? `<p class="small muted">Albufeira: ${escapeHtml(p.reservoir_name)}</p>` : ""}
       ${notionBtn}
+      <div id="detail-history" hidden></div>
+      <div id="detail-commons" hidden></div>
       ${aaBox}
       ${sipaBox}
       <div id="detail-related" class="related-box"><span class="muted small">A procurar rede elétrica relacionada…</span></div>
@@ -262,6 +268,7 @@ export function showDetail(dam) {
   `;
 
   dom.detail.hidden = false;
+  document.dispatchEvent(new CustomEvent("damdetail", { detail: { props: p } }));
   // No telemóvel, abre a meio (bottom sheet).
   if (matchMedia("(max-width: 780px)").matches) setSheet("half");
   document.getElementById("copy-id")?.addEventListener("click", (e) => copyId(p.dam_id, e.currentTarget));
@@ -349,6 +356,7 @@ function fallbackCopy(text, done) {
 export function hideDetail() {
   dom.detail.hidden = true;
   dom.detail.removeAttribute("data-sheet");
+  document.dispatchEvent(new CustomEvent("damdetailhide"));
 }
 
 /** Define a posição da ficha no telemóvel (collapsed/half/full). */
