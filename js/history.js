@@ -287,6 +287,18 @@ function georefHtml(entries) {
     </div>`);
 }
 
+function markFototecaDown(root) {
+  if (!root || root.querySelector(".hist-warning")) return;
+  const warning = document.createElement("p");
+  warning.className = "hist-warning small";
+  warning.innerHTML = "A Webfototeca da DGT está a devolver imagens vazias neste momento "
+    + "(serviço externo indisponível). As datas e os enquadramentos continuam listados. "
+    + '<button type="button" class="btn small">Recarregar</button> '
+    + '<a class="small" href="https://geo5.dgterritorio.gov.pt/fototeca/" target="_blank" rel="noopener">Abrir Webfototeca</a>';
+  warning.querySelector("button")?.addEventListener("click", () => location.reload());
+  root.querySelector(".hist-head")?.after(warning);
+}
+
 function paintThumbs(container, photos, year, startYear, limit) {
   const thumbs = container.querySelector(".hist-thumbs");
   if (!thumbs) return;
@@ -295,7 +307,8 @@ function paintThumbs(container, photos, year, startYear, limit) {
   thumbs.innerHTML = shown.map((p, i) => {
     const before = isBeforeDam(p, startYear);
     return `<button type="button" class="hist-thumb${before ? " before" : ""}" data-idx="${i}" title="${escapeHtml(`${fmtDate(p.data)} · rolo ${p.rolo}/${p.foto}`)}">
-      <img src="${escapeHtml(photoUrl(p.rolo, p.foto))}" alt="Fotografia de ${escapeHtml(p.data || year)}" loading="lazy" />
+      <img src="${escapeHtml(photoUrl(p.rolo, p.foto))}" alt="Fotografia de ${escapeHtml(p.data || year)}" loading="lazy"
+        onerror="this.parentElement.classList.add('hist-thumb-failed');this.remove()" />
       <span class="hist-thumb-year">${escapeHtml(p.ano || "")}${before ? " · antes" : ""}</span>
     </button>`;
   }).join("");
@@ -311,6 +324,9 @@ function wireFototeca(container, photos, startYear) {
   let year = Number(root.querySelector(".hist-thumbs")?.dataset.year) || chooseYear(photos, startYear);
   paintThumbs(root, photos, year, startYear, limit);
 
+  root.querySelector(".hist-thumbs")?.addEventListener("error", (e) => {
+    if (e.target?.tagName === "IMG") markFototecaDown(root);
+  }, true);
   root.querySelectorAll(".hist-year").forEach((btn) => {
     btn.addEventListener("click", () => {
       year = Number(btn.dataset.year);
