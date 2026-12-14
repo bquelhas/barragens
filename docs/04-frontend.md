@@ -12,7 +12,7 @@ css/style.css     Estilos (tokens em :root, modo escuro, responsivo)
 js/main.js        Arranque, tema, mapa, estado no URL, orquestração
 js/config.js      Configuração central
 js/layers.js      Camadas, filtros, seleção/destaques, modo só-ortofoto
-js/ortho.js       Ortofoto DGT/PNOA: data, opacidade, cinza, comparação
+js/ortho.js       Ortofoto DGT: data, opacidade, cinza, comparação
 js/draw.js        Desenho de polígonos e exportação .osm/.geojson
 js/history.js     Imagem histórica: Webfototeca, Commons e georreferenciação
 js/panel.js       Gaveta, filtros, legenda, fichas
@@ -202,7 +202,8 @@ barragens mudam.
 - Estado em `?orto=YYYY` (+ `ortoB`/`cmp` na comparação); a ortofoto
   **arranca desligada** e só o URL a liga. Opacidade/cinza ficam em
   `localStorage`.
-- DGT em Portugal continental, PNOA em Espanha, nada em ilhas/mar; 2021 só a
+- DGT em Portugal continental (com margem de ~0,12° na fronteira), nada em
+  Espanha/ilhas/mar; 2021 só a
   norte de 39,6; ortofoto a partir do zoom 14.
 - A raster fica acima do mapa base e abaixo dos vetores; o crédito
   (`#ortho-credit`) acompanha a série e o cinza.

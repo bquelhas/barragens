@@ -36,7 +36,8 @@ Atribuição mostrada no canto do mapa, sempre que a raster está ativa:
   2023 `(© Airbus / Inforgeo)`.
 - Com cinza ativo, o painel e o crédito passam a indicar **“conversão para
   cinza”**, como exige a licença CC-BY (obra derivada).
-- Espanha: `© IGN España / PNOA (CC-BY 4.0)`.
+- Fora de Portugal continental não é pedida ortofoto; o antigo PNOA ficou no
+  código apenas como configuração legada e já não é usado.
 
 ---
 
@@ -64,11 +65,13 @@ quando a ortofoto está desligada ou fora de cobertura.
 ## 3. Regras de cobertura e de pedidos
 
 - **Portugal continental**: pedidos ao WMS da DGT.
-- **Espanha**: PNOA (WMTS KVP, `GoogleMapsCompatible`) — **nunca** DGT. O PNOA
-  devolve um *placeholder* sem dados sobre Portugal, por isso o pedido nem
-  chega a ser feito do lado português.
-- **Ilhas e mar**: não se pede DGT; o mapa vetorial continua e o painel diz
-  “Sem ortofoto DGT/PNOA nesta vista”.
+- **Espanha / fora de Portugal**: não se pede ortofoto; o mapa vetorial
+  continua e o painel diz “Sem ortofoto DGT nesta vista”.
+- **Fronteira**: o centro é aceite como Portugal até **0,12°** (~10 km) para
+  além do polígono simplificado. Sem isto, Picote (centro no Douro, junto à
+  fronteira) caía em Espanha e o selector de 1995 mostrava a imagem atual do
+  PNOA em vez da ortofoto DGT de 1995.
+- **Ilhas e mar**: não se pede DGT; o mapa vetorial continua.
 - **2021**: só a norte de `northMinLat = 39.6`. Abaixo disso aparece o aviso
   “Esta série cobre só o Norte de Portugal continental”.
 - **Zoom mínimo 14**: abaixo disso os WMS devolvem tiles vazios ou quase
@@ -101,7 +104,8 @@ custa da ordem de **300–450 KB** em 2025 (na medição, 30 tiles = 447,9 KB).
   saturado nunca passa de **256**. É uma exceção técnica à regra “mais de
   1 000 cores”, não um defeito da imagem.
 - **2021**: `image/jpeg` devolve um erro XML (388 B), não imagem. Só PNG.
-- **PNOA Madrid** (z15): HTTP **200**, JPEG, ~21,9 KB; CORS aberto.
+- **PNOA Madrid** (z15, medição histórica): HTTP **200**, JPEG, ~21,9 KB; já não
+  é pedido pelo site.
 - **DGT**: CORS `*`; JPEG/PNG conforme a série; sem chave.
 - **Zoom baixo**: 1995/2007/2010 devolvem tiles vazios ou de 1 cor em z12–z13
   (ex.: 667 B, 1 cor). Daí o mínimo de zoom 14.
@@ -115,6 +119,7 @@ custa da ordem de **300–450 KB** em 2025 (na medição, 30 tiles = 447,9 KB).
 | Mudar 2018 → 2025 → 1995 | A fonte é substituída (URL `ortos2025` → `ortos1995`), continua **uma** camada `ortho`, crédito muda; desligar remove a camada |
 | Madrid com `?orto=2025` | Apenas pedidos a `www.ign.es`; **zero** pedidos a `dgterritorio.gov.pt` |
 | Comparação A/B | Divisor e selo `A 1995 | B 2025` visíveis; ambas as metades com imagem |
+| Picote com `?orto=1995` | Usa `dgt-1995` (crédito “© DGT / Ortofotos 1995”), não o PNOA atual |
 | Testes automáticos | `node --test tests/ortho.test.mjs` → **6/6** |
 
 As capturas usam `#map=15.5/38.20/-7.47` (Alqueva, com “só ortofoto” ativo
@@ -128,7 +133,8 @@ para não sobrepor os vetores atuais) e a vista de Madrid
 O WMS da DGT devolve **HTTP 500 em rajadas** quando recebe muitos tiles ao
 mesmo tempo. O service worker:
 
-- trata apenas os anfitriões de ortofoto (DGT e PNOA);
+- trata apenas os anfitriões de ortofoto (DGT; o PNOA ficou na lista por
+  compatibilidade);
 - mantém no máximo **3 pedidos em voo** (2–3 é o que o serviço aguenta sem
   entrar em erro);
 - repete com backoff exponencial (1 s, 2 s, 4 s; até 4 tentativas) em
@@ -190,9 +196,9 @@ Testado com emulação de toque a **390×844** e **320×568**:
   (visíveis sobretudo junto ao rio). Não são um erro da camada nem do
   MapLibre; a imagem é servida como está.
 - O `ptMainland` é uma **fronteira aproximada** (Natural Earth 10m
-  simplificado); serve para escolher DGT vs. PNOA pelo centro da vista, não
-  para decidir o país de um pixel. Perto da fronteira pode haver tiles do
-  serviço “errado” na borda do ecrã.
+  simplificado); serve para decidir se há ortofoto DGT, não para decidir o país
+  de um pixel. A margem de 0,12° cobre barragens de fronteira como Picote; do
+  lado espanhol o tile DGT pode ficar vazio.
 - **2021 é só Norte**; a sul o produto não tem imagem, e a interface avisa.
 - **Madeira/Açores** não entram nesta versão: a licença da Madeira é não
   comercial e os Açores não têm EPSG:3857 em todas as séries.
@@ -206,10 +212,10 @@ Testado com emulação de toque a **390×844** e **320×568**:
 ## 8. Ficheiros tocados
 
 - `js/ortho.js` — selector, opacidade, cinza, só-ortofoto, crédito, comparação.
-- `js/config.js` — `ORTHO` (séries, PNOA, `ptMainland`, zoom 14–19),
+- `js/config.js` — `ORTHO` (séries DGT, PNOA legado, `ptMainland`, zoom 14–19),
   `STORAGE` e `MAP.maxZoom`.
 - `sw.js` — fila, retry, cache e tiles transparentes.
 - `index.html` / `css/style.css` — painel, botão, crédito, divisor e selo.
 - `js/main.js` / `js/layers.js` / `js/panel.js` / `js/dams3d.js` — integração,
   ordem das camadas e modo só-ortofoto.
-- `tests/ortho.test.mjs` — catálogo de séries e regras (2021, 2018, PNOA).
+- `tests/ortho.test.mjs` — catálogo de séries e regras (2021, 2018, PNOA legado).

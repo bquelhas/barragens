@@ -1,4 +1,4 @@
-// Ortofoto DGT/PNOA com escolha de data, opacidade, cinza e comparação.
+// Ortofoto DGT com escolha de data, opacidade, cinza e comparação.
 // Uma raster (ou duas em comparação) por cima do mapa base e por baixo dos dados.
 
 import { ORTHO, MAP, STORAGE, HISTORY } from "./config.js";
@@ -91,14 +91,6 @@ function wmsUrl(s) {
     + `&format=${encodeURIComponent(s.format)}&styles=`;
 }
 
-function pnoaUrl() {
-  const p = ORTHO.pnoa;
-  return `${p.service}?service=WMTS&request=GetTile&version=1.0.0`
-    + `&layer=${encodeURIComponent(p.layer)}&style=default`
-    + "&tilematrixset=GoogleMapsCompatible"
-    + "&tilematrix={z}&tilerow={y}&tilecol={x}"
-    + `&format=${encodeURIComponent(p.format)}`;
-}
 
 function pointInPolygon(lon, lat, polygon) {
   let inside = false;
@@ -112,11 +104,30 @@ function pointInPolygon(lon, lat, polygon) {
   return inside;
 }
 
+/** Portugal continental com uma pequena margem de fronteira (ex.: Picote). */
+function pointNearPolygon(lon, lat, polygon, tol = 0.12) {
+  if (pointInPolygon(lon, lat, polygon)) return true;
+  const cos = Math.cos(lat * Math.PI / 180);
+  let best = Infinity;
+  for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+    const [x1, y1] = polygon[j];
+    const [x2, y2] = polygon[i];
+    const px = (lon - x1) * cos;
+    const py = lat - y1;
+    const vx = (x2 - x1) * cos;
+    const vy = y2 - y1;
+    const len = vx * vx + vy * vy;
+    let t = len ? (px * vx + py * vy) / len : 0;
+    t = Math.max(0, Math.min(1, t));
+    const d = Math.hypot(px - t * vx, py - t * vy);
+    if (d < best) best = d;
+  }
+  return best <= tol;
+}
+
 function regionOf(map) {
   const c = map.getCenter();
-  if (pointInPolygon(c.lng, c.lat, ORTHO.ptMainland)) return "pt";
-  const [w, s, e, n] = ORTHO.spainBbox;
-  return (c.lng >= w && c.lng <= e && c.lat >= s && c.lat <= n) ? "es" : "outside";
+  return pointNearPolygon(c.lng, c.lat, ORTHO.ptMainland) ? "pt" : "outside";
 }
 
 function specFor(sel, map) {
@@ -148,17 +159,6 @@ function specFor(sel, map) {
   const s = info.series;
   const region = regionOf(map);
   const c = map.getCenter();
-  if (region === "es") {
-    return {
-      key: "pnoa",
-      url: pnoaUrl(),
-      maxzoom: ORTHO.pnoa.maxzoom,
-      attribution: ORTHO.pnoa.attribution,
-      region,
-      note: "Espanha: PNOA (imagem atual); a data DGT não se aplica.",
-      info,
-    };
-  }
   if (region === "outside") return null;
   if (s.northOnly && c.lat < ORTHO.northMinLat) return null;
   return { key: `dgt-${sel}`, url: wmsUrl(s), maxzoom: ORTHO.maxzoom, attribution: s.attribution, region, series: s, info };
@@ -281,7 +281,7 @@ function updateStatus() {
     } else if (info?.kind === "dgt") {
       const region = regionOf(state.map);
       if (region === "outside") {
-        text = "Sem ortofoto DGT/PNOA nesta vista (ilhas/mar). O mapa vetorial continua.";
+        text = "Sem ortofoto DGT nesta vista (fora de Portugal continental). O mapa vetorial continua.";
       } else if (info.northOnly) {
         text = "Esta série cobre só o Norte de Portugal continental; a vista atual está fora.";
       } else {
@@ -298,8 +298,6 @@ function updateStatus() {
     const bounds = state.map.getBounds();
     if (info?.northOnly && bounds.getSouth() < ORTHO.northMinLat) {
       text = "2021 cobre só o Norte; a parte sul da vista pode ficar sem imagem.";
-    } else if (a.region === "es") {
-      text = "Espanha: PNOA (imagem atual); a data DGT não se aplica.";
     } else if (state.compare) {
       text = "Comparação: arrasta o divisor. A estação do ano também muda a imagem.";
     }
