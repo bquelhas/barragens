@@ -199,9 +199,10 @@ barragens mudam.
 
 - Aba **"Ortofoto"** (ou botão no topo): `<select>` de datas 1995–2025,
   opacidade 0,3–1, cinza, **só ortofoto** e comparação A/B com divisor.
-- Estado em `?orto=YYYY` (+ `ortoB`/`cmp` na comparação); a ortofoto
-  **arranca desligada** e só o URL a liga. Opacidade/cinza ficam em
-  `localStorage`.
+- Estado em `?orto=YYYY` (+ `ortoB`/`cmp`/`cmpPct`/`ortoOp`/`ortoGray`/
+  `ortoOnly`); a ortofoto **arranca desligada** e só o URL a liga. O botão 🔗
+  (ou “Partilhar esta vista”) copia o link completo; o hash da vista preserva
+  a query.
 - DGT em Portugal continental (com margem de ~0,12° na fronteira), nada em
   Espanha/ilhas/mar; 2021 só a
   norte de 39,6; ortofoto a partir do zoom 14.

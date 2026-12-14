@@ -80,6 +80,14 @@ function setUrl() {
   else u.searchParams.delete("ortoB");
   if (state.compare) u.searchParams.set("cmp", "1");
   else u.searchParams.delete("cmp");
+  if (state.opacity !== ORTHO.defaultOpacity) u.searchParams.set("ortoOp", String(state.opacity));
+  else u.searchParams.delete("ortoOp");
+  if (state.gray) u.searchParams.set("ortoGray", "1");
+  else u.searchParams.delete("ortoGray");
+  if (state.only) u.searchParams.set("ortoOnly", "1");
+  else u.searchParams.delete("ortoOnly");
+  if (state.compare) u.searchParams.set("cmpPct", String(Math.round(state.dividerPct)));
+  else u.searchParams.delete("cmpPct");
   history.replaceState(null, "", `${u.pathname}${u.search}${u.hash}`);
 }
 
@@ -474,7 +482,7 @@ function wireDivider() {
     e.preventDefault();
   });
   divider.addEventListener("pointermove", move);
-  divider.addEventListener("pointerup", () => { dragging = false; });
+  divider.addEventListener("pointerup", () => { dragging = false; setUrl(); });
   divider.addEventListener("pointercancel", () => { dragging = false; });
 }
 
@@ -581,6 +589,7 @@ function setOpacity(value) {
   safeSet(STORAGE.orthoOpacity, String(state.opacity));
   paint(state.map, "ortho");
   if (state.map2) paint(state.map2, "ortho-b");
+  setUrl();
   updateStatus();
   updateControls();
 }
@@ -590,6 +599,7 @@ function setGray(on) {
   safeSet(STORAGE.orthoGray, state.gray ? "1" : "0");
   paint(state.map, "ortho");
   if (state.map2) paint(state.map2, "ortho-b");
+  setUrl();
   updateStatus();
   updateControls();
 }
@@ -602,6 +612,7 @@ function setOnly(on) {
   }
   state.only = !!on;
   state.hooks.onOnlyChange?.(state.only);
+  setUrl();
   updateControls();
 }
 
@@ -655,9 +666,19 @@ export function initOrtho(map, hooks = {}) {
   state.year = urlSel || null;
   state.yearB = normalizeSel(q.get("ortoB")) || String(SERIES[SERIES.length - 1].year);
   state.compare = q.get("cmp") === "1" && !!state.year;
-  state.opacity = clamp(Number(safeGet(STORAGE.orthoOpacity)) || ORTHO.defaultOpacity, 0.3, 1);
-  state.gray = safeGet(STORAGE.orthoGray) === "1";
-  state.only = false;
+  const opParam = Number(q.get("ortoOp"));
+  state.opacity = q.has("ortoOp") && Number.isFinite(opParam)
+    ? clamp(opParam, 0.3, 1)
+    : clamp(Number(safeGet(STORAGE.orthoOpacity)) || ORTHO.defaultOpacity, 0.3, 1);
+  const grayParam = q.get("ortoGray");
+  state.gray = grayParam === "1"
+    ? true
+    : (grayParam === "0" ? false : safeGet(STORAGE.orthoGray) === "1");
+  state.only = q.get("ortoOnly") === "1" && !!state.year;
+  if (q.has("cmpPct")) {
+    const pctParam = Number(q.get("cmpPct"));
+    if (Number.isFinite(pctParam)) state.dividerPct = clamp(pctParam, 15, 85);
+  }
 
   // Comparação DOM (uma vez).
   const mapEl = map.getContainer();
@@ -696,6 +717,7 @@ export function initOrtho(map, hooks = {}) {
     setTimeout(() => { if (state.year) apply({ force: true }); }, 250);
   });
   map.on("resize", updateCompareLayout);
+  if (state.only) state.hooks.onOnlyChange?.(true);
   updateControls();
   if (state.year) {
     setUrl();

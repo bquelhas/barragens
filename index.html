@@ -33,6 +33,7 @@
     <div class="topbar-actions">
       <button id="btn-ortho" class="icon-btn" aria-label="Ortofoto" title="Ortofoto por data">🛰</button>
       <button id="btn-draw" class="icon-btn" aria-label="Desenhar polígonos" title="Desenhar polígonos para OSM/OHM">✏️</button>
+      <button id="btn-share" class="icon-btn" aria-label="Partilhar vista" title="Partilhar vista">🔗</button>
       <button id="btn-search" class="icon-btn" aria-label="Procurar" title="Procurar">🔎</button>
       <button id="btn-dark" class="icon-btn" aria-label="Alternar modo escuro" title="Modo escuro">🌙</button>
       <button id="btn-help" class="icon-btn" aria-label="Ajuda" title="Ajuda">?</button>
@@ -124,6 +125,7 @@
         <p id="ortho-status" class="small muted"></p>
         <p id="ortho-attr" class="small muted"></p>
         <p class="small muted">O pontilhado no mapa indica áreas sem cobertura da série escolhida.</p>
+        <button id="ortho-share" class="btn block" type="button">Partilhar esta vista</button>
         <button id="ortho-off" class="btn block" type="button">Desligar ortofoto</button>
         <p class="small muted">Imagem DGT/PNOA em direto. Atribuição obrigatória; o cinza é conversão local, não uma série da DGT.</p>
       </section>
@@ -196,6 +198,7 @@
   <!-- Legenda compacta (categoria ativas) -->
   <div id="legend" aria-label="Legenda"></div>
   <div id="ortho-credit" hidden></div>
+  <div id="share-toast" role="status" hidden></div>
   <div id="draw-hint" hidden>Clica para marcar vértices · duplo clique ou Enter fecha · Esc cancela</div>
 
   <!-- Ficha da barragem -->

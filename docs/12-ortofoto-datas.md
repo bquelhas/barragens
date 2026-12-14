@@ -46,8 +46,14 @@ Atribuição mostrada no canto do mapa, sempre que a raster está ativa:
 - **Data**: `<select>` na aba **Ortofoto** da gaveta (ou no botão do topo). O
   ano escolhido fica visível na própria opção; a época vai no `title` da opção.
 - **URL**: `?orto=YYYY` (ex.: `?orto=2018`). Em comparação,
-  `?orto=1995&ortoB=2025&cmp=1`. A ortofoto **arranca desligada**; só o URL a
-  liga. A opacidade e o cinza ficam em `localStorage`; a data não é restaurada.
+  `?orto=1995&ortoB=2025&cmp=1&cmpPct=38`; opacidade, cinza e só-ortofoto vão
+  em `ortoOp`, `ortoGray` e `ortoOnly`. O estado da vista fica em
+  `#map=zoom/lat/lon` (e `dam=…` se houver ficha aberta). A ortofoto **arranca
+  desligada**; só o URL a liga. A data não é restaurada do `localStorage`.
+- **Partilhar**: botão 🔗 no topo ou **“Partilhar esta vista”** na aba
+  Ortofoto. Copia o URL completo (query + vista + comparação); no telemóvel usa
+  a partilha nativa. `writeHash()` preserva a query para o link não perder as
+  datas ao arrastar o mapa.
 - **Opacidade**: 0,3 a 1,0 (valor por omissão 1).
 - **Cinza**: `raster-saturation: -1` + `raster-contrast: 0.08`.
 - **Só ortofoto**: esconde as camadas vetoriais do projeto (barragens,

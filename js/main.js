@@ -158,7 +158,36 @@ function writeHash() {
   const c = map.getCenter();
   const parts = [`map=${map.getZoom().toFixed(2)}/${c.lat.toFixed(4)}/${c.lng.toFixed(4)}`];
   if (layers.selectedDamId()) parts.push(`dam=${encodeURIComponent(layers.selectedDamId())}`);
-  history.replaceState(null, "", `#${parts.join("&")}`);
+  // Preserva a query (?orto=…&cmp=1&…): o link partilhado leva vista + ortofoto.
+  history.replaceState(null, "", `${location.pathname}${location.search}#${parts.join("&")}`);
+}
+
+function showShareToast(text) {
+  const el = document.getElementById("share-toast");
+  if (!el) return;
+  el.textContent = text;
+  el.hidden = false;
+  clearTimeout(showShareToast.timer);
+  showShareToast.timer = setTimeout(() => { el.hidden = true; }, 2200);
+}
+
+async function shareView() {
+  writeHash();
+  const url = location.href;
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try {
+      await navigator.share({ title: document.title, url });
+      return;
+    } catch (err) {
+      if (err?.name === "AbortError") return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    showShareToast("Link copiado");
+  } catch (_) {
+    window.prompt("Copia este link:", url);
+  }
 }
 
 // ---------------------------------------------------------------------
@@ -476,6 +505,8 @@ function wireChrome() {
 
   document.getElementById("btn-ortho")?.addEventListener("click", () => panel.openOrthoTab());
   document.getElementById("btn-draw")?.addEventListener("click", () => panel.openDrawTab());
+  document.getElementById("btn-share")?.addEventListener("click", () => { void shareView(); });
+  document.getElementById("ortho-share")?.addEventListener("click", () => { void shareView(); });
 
   document.getElementById("detail-close").addEventListener("click", closeDetail);
   wireSheetDrag();
