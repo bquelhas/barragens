@@ -140,8 +140,11 @@ mesmo tempo. O service worker:
 - repete com backoff exponencial (1 s, 2 s, 4 s; até 4 tentativas) em
   429/500/502/503/504;
 - guarda respostas em **Cache Storage por 14 dias**;
-- deteta tiles de uma só cor (branco/vazio) e devolve um **PNG transparente**,
-  para nunca mostrar um quadrado branco nem um erro ao utilizador.
+- deteta tiles de uma só cor (branco/vazio) e devolve um **PNG pontilhado**
+  (“sem cobertura”), em vez de um quadrado branco ou de um erro. O padrão fica
+  documentado no painel e no crédito do mapa. Onde a série de 1995 não tem
+  cobertura (por exemplo, a faixa do Douro junto a Barrocal do Douro), aparece
+  o pontilhado, não a imagem de outro ano.
 
 Nenhum erro de tile chega à interface: no pior caso o tile fica simplesmente
 transparente e o mapa base aparece por baixo.

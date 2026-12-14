@@ -1,8 +1,8 @@
 // Fila/retry/cache para os WMS de ortofoto (DGT e PNOA).
 // O WMS da DGT devolve 500 em rajadas; 2–3 pedidos em voo + backoff resolvem.
-// Tiles com resposta de uma só cor (branco) são substituídos por transparente.
+// Tiles sem cobertura (brancos/vazios) recebem um padrão pontilhado.
 
-const CACHE = "orto-v1";
+const CACHE = "orto-v2";
 const TTL_MS = 14 * 24 * 60 * 60 * 1000;
 const MAX_IN_FLIGHT = 3;
 const HOSTS = new Set([
@@ -97,6 +97,47 @@ function transparentResponse() {
   });
 }
 
+let patternPromise = null;
+
+/** PNG 256×256 com pontilhado discreto para assinalar “sem cobertura”. */
+function patternBlob() {
+  if (patternPromise) return patternPromise;
+  patternPromise = (async () => {
+    if (typeof OffscreenCanvas === "undefined") return null;
+    try {
+      const canvas = new OffscreenCanvas(256, 256);
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, 256, 256);
+      ctx.fillStyle = "rgba(226, 220, 208, 0.72)";
+      for (let y = 8; y < 256; y += 16) {
+        const off = (Math.floor(y / 16) % 2) ? 8 : 0;
+        for (let x = 8; x < 256; x += 16) {
+          ctx.beginPath();
+          ctx.arc(x + off, y, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      return await canvas.convertToBlob({ type: "image/png" });
+    } catch (_) {
+      return null;
+    }
+  })();
+  return patternPromise;
+}
+
+async function emptyTileResponse() {
+  const blob = await patternBlob();
+  if (!blob) return transparentResponse();
+  return new Response(blob, {
+    status: 200,
+    headers: {
+      "Content-Type": "image/png",
+      "Cache-Control": "no-store",
+      "X-Orto-Empty": "1",
+    },
+  });
+}
+
 async function respond(request) {
   const cache = await caches.open(CACHE);
   const hit = await cache.match(request);
@@ -107,10 +148,10 @@ async function respond(request) {
   }
 
   const response = await enqueue(() => fetchWithRetry(request.url));
-  if (!response || !response.ok) return transparentResponse();
+  if (!response || !response.ok) return emptyTileResponse();
   const ct = response.headers.get("content-type") || "";
-  if (!ct.toLowerCase().startsWith("image/")) return transparentResponse();
-  if (await isBlank(response.clone())) return transparentResponse();
+  if (!ct.toLowerCase().startsWith("image/")) return emptyTileResponse();
+  if (await isBlank(response.clone())) return emptyTileResponse();
 
   const headers = new Headers(response.headers);
   headers.set("X-Orto-Cached", String(Date.now()));
@@ -120,7 +161,12 @@ async function respond(request) {
 }
 
 self.addEventListener("install", () => self.skipWaiting());
-self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
+self.addEventListener("activate", (event) => event.waitUntil((async () => {
+  for (const key of await caches.keys()) {
+    if (key.startsWith("orto-") && key !== CACHE) await caches.delete(key);
+  }
+  await self.clients.claim();
+})()));
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;

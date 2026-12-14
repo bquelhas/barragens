@@ -254,7 +254,9 @@ function updateCredit() {
     return;
   }
   const credits = [a.attribution, b?.attribution].filter(Boolean);
+  const hasDgt = [a, b].some((x) => x?.info?.kind === "dgt");
   el.textContent = [...new Set(credits)].join(" · ")
+    + (hasDgt ? " · pontilhado = sem cobertura DGT" : "")
     + (state.gray ? " · conversão para cinza" : "");
   el.hidden = false;
   updateCompareLayout();
