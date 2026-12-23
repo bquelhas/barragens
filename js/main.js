@@ -4,7 +4,7 @@
 
 import * as timeline from "./timeline.js";
 import { MAP, DATA, LAYERS, USO_ORDER, PROJECT, STORAGE } from "./config.js";
-import { fetchJson } from "./utils.js";
+import { escapeHtml, fetchJson } from "./utils.js";
 // MapLibre 6 é ESM (o 6.x já não publica UMD). O global fica disponível para o
 // brute-base.js/maplibre-contour, que o usam para controls e para o protocolo das curvas.
 import * as maplibregl from "https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.mjs";
@@ -510,6 +510,18 @@ function wireNav() {
   new MutationObserver(syncNav).observe(drawer, { attributes: true, subtree: true, attributeFilter: ["hidden", "class"] });
 }
 
+/** Lista de fontes no ecrã de ajuda, a partir do registo `data/fontes.json`. */
+async function showSources() {
+  const box = document.getElementById("fontes-lista");
+  if (box.childElementCount) return;
+  const reg = await fetchJson(DATA.fontes, null);
+  if (!reg) { box.textContent = "Não foi possível carregar a lista de fontes."; return; }
+  const link = (u, t) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener">${escapeHtml(t)}</a>`;
+  box.innerHTML = reg.fontes.filter((f) => f.nome !== "Este registo").map((f) =>
+    `<p class="small"><strong>${link(f.url, f.nome)}</strong>. ${escapeHtml(f.uso)}
+     <span class="muted">${escapeHtml(f.licenca.replaceAll("**", ""))}.</span></p>`).join("");
+}
+
 /** Ordena a lista pela distância a quem está a ver; a posição não sai do browser. */
 function nearMe() {
   const status = document.getElementById("near-status");
@@ -556,7 +568,15 @@ function wireChrome() {
     const a = document.createElement("button");
     a.id = "welcome-help"; a.className = "btn"; a.type = "button"; a.textContent = "Como usar";
     a.style.marginTop = "10px";
-    a.addEventListener("click", () => (help.hidden = false));
+    a.addEventListener("click", () => { help.hidden = false; showSources(); });
+    const f = document.createElement("button");
+    f.className = "btn"; f.type = "button"; f.textContent = "Fontes dos dados";
+    f.addEventListener("click", async () => {
+      help.hidden = false;
+      await showSources();
+      document.getElementById("fontes").scrollIntoView();
+    });
+    queueMicrotask(() => a.after(" ", f));
     sub.insertAdjacentElement("afterend", a);
   }
 

@@ -27,6 +27,7 @@ de dados, frontend, automação e configuração).
 | [12 — Ortofoto por data (1995–2025)](12-ortofoto-datas.md) | Séries integradas no site, selector de data, cinza, só-ortofoto, comparação e fila/cache do service worker |
 | [13 — Desenho para OSM/OHM](13-desenho-osm-ohm.md) | Desenhar polígonos sobre a ortofoto, exportar `.osm`/`.geojson` e carregar no JOSM (OSM ou OpenHistoricalMap) |
 | [14 — Imagem histórica e fotografias](14-imagem-historica.md) | Webfototeca DGT, Commons, Esri Wayback, JRC e georreferenciação manual por barragem |
+| [15 — Fontes de todos os dados](15-fontes.md) | Origem, licença, data de recolha e ficheiros de cada fonte |
 
 ## Resumo em 30 segundos
 

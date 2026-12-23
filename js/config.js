@@ -231,6 +231,7 @@ export const DATA = {
   sipaMap: "data/sipa_map.json",
   fichas: "data/cnpgb_fichas.json",
   armazenamento: "data/armazenamento.json",
+  fontes: "data/fontes.json",
 };
 
 // --- Índices de imagem histórica (lazy, pedidos só quando a ficha abre) ---

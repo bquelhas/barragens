@@ -546,7 +546,11 @@ export function showCurated(p, coords) {
   const aviso = p.ressalva
     ? `<div class="aviso"><div class="aviso-title">Ressalva</div><p class="small">${escapeHtml(p.ressalva)}</p></div>` : "";
   const fonte = p.fonte ? `<p class="small muted">Fonte: ${escapeHtml(p.fonte)}</p>` : "";
-  const geo = p.geocode ? `<p class="small muted">Localização geocodificada: ${escapeHtml(p.geocode)}</p>` : "";
+  // «Nome (https://…)»: a fonte da posição fica clicável.
+  const src = /^(.*) \((https:\/\/[^)\s]+)\)$/.exec(p.geocode || "");
+  const geo = src
+    ? `<p class="small muted">Localização: ${escapeHtml(src[1])} (<a href="${escapeHtml(src[2])}" target="_blank" rel="noopener">fonte</a>)</p>`
+    : p.geocode ? `<p class="small muted">Localização: ${escapeHtml(p.geocode)}</p>` : "";
   const notion = p.notion_url
     ? `<a class="btn notion block" href="${escapeHtml(p.notion_url)}" target="_blank" rel="noopener">Ver no Notion</a>` : "";
 

@@ -1,12 +1,15 @@
 # 09 — Fontes externas, SIPA e autorizações
 
+O registo completo, com licença, data e ficheiros de cada fonte, está em
+[`15-fontes.md`](15-fontes.md).
+
 ## 1. Estado das fontes
 
 | Fonte | Estado | Onde aparece |
 | --- | --- | --- |
 | OpenStreetMap | Integrado | Mapa e fichas |
 | Notion | Integrado | Ficha e filtro “Só com página Notion” |
-| SNIRH/APA | Integrado: volume mensal desde 2001, por espelho público em CSV (sem licença declarada) | Linha do tempo e ficha |
+| SNIRH/APA | Integrado: volume mensal desde 2001, pela cópia pública de Tiago Felícia (CC BY 4.0) | Linha do tempo e ficha |
 | NASA POWER (MERRA-2) | Removido a pedido | — |
 | CNPGB/APA | Integrado (fichas técnicas locais, 173 registos) | Ano/altura nas fichas |
 | DGEG | Integrado | Camada “Centrais licenciadas (DGEG)” |

@@ -175,5 +175,5 @@ export async function storageHtml(damId, capacity) {
     <svg class="stor" viewBox="0 0 ${W} ${H}" role="img" aria-label="Água guardada desde 2001, em hm³">
       ${cap ? `<path class="tl-grid" d="M0 ${y(cap)}H${W}"/>` : ""}<path class="tl-water-line" d="${d}"/>
       <path class="tl-grid" d="M0 ${H - 14}H${W}"/><text x="0" y="${H - 2}">${data.inicio.slice(0, 4)}</text><text x="${W}" y="${H - 2}" text-anchor="end">${ey}</text></svg>
-    <div class="small muted">Desde 2001: mínimo ${num(Math.min(...idx.map((i) => v[i])))}, máximo ${num(max)} hm³${cap ? "; linha de cima: capacidade" : ""}. Fonte: SNIRH / APA</div></div>`;
+    <div class="small muted">Desde 2001: mínimo ${num(Math.min(...idx.map((i) => v[i])))}, máximo ${num(max)} hm³${cap ? "; linha de cima: capacidade" : ""}. Fonte: SNIRH / APA, por Tiago Felícia (CC BY 4.0)</div></div>`;
 }

@@ -1,0 +1,282 @@
+{
+ "revisto": "2026-12-23",
+ "fontes": [
+  {
+   "nome": "OpenStreetMap",
+   "uso": "Barragens, albufeiras, açudes, centrais, rede elétrica, condutas e pontos de interesse; lugares que dão a posição de alguns bairros.",
+   "url": "https://www.openstreetmap.org/copyright",
+   "licenca": "ODbL 1.0, © contribuidores do OpenStreetMap",
+   "estado": "aberta",
+   "recolha": "semanal, pelo extrato da Geofabrik",
+   "nota": "Anos, alturas e capacidades em falta foram completados com o CNPGB.",
+   "ficheiros": [
+    "dams_pt.geojson",
+    "dam_geoms_pt.geojson",
+    "reservoirs_pt.geojson",
+    "weirs_pt.geojson",
+    "plants_pt.geojson",
+    "substations_pt.geojson",
+    "power_lines_pt.geojson",
+    "conduits_pt.geojson",
+    "pois.geojson",
+    "manifest.json"
+   ],
+   "script": [
+    "scripts/build_data_pbf.py",
+    "scripts/build_pois.py"
+   ]
+  },
+  {
+   "nome": "CNPGB / APA",
+   "uso": "Fichas técnicas das grandes barragens: ano, altura, capacidade, tipo, uso, projetista, construtor.",
+   "url": "https://cnpgb.apambiente.pt/lista_barragens",
+   "licenca": "Dados públicos; sem licença de reutilização identificada",
+   "estado": "confirmar",
+   "recolha": "2026-12-11",
+   "ficheiros": [
+    "barragens_cnpgb.geojson",
+    "barragens_cnpbg.csv",
+    "cnpgb_fichas.json"
+   ],
+   "script": [
+    "scripts/fetch_cnpbg.py",
+    "scripts/build_cnpgb_fichas.py"
+   ]
+  },
+  {
+   "nome": "SNIRH / APA",
+   "uso": "Água guardada em 86 albufeiras, desde 2001.",
+   "url": "https://snirh.apambiente.pt",
+   "licenca": "Dados públicos; os ficheiros vêm da cópia de Tiago Felícia, em CC BY 4.0",
+   "estado": "aberta",
+   "recolha": "semanal",
+   "nota": "Obtido em https://dados.tiagofelicia.pt/data/producao/albufeiras_snirh_diario.csv. Guardamos o último valor de cada mês; falhas até 3 meses mantêm o valor anterior no total.",
+   "ficheiros": [
+    "armazenamento.json",
+    "snirh_map.json"
+   ],
+   "script": [
+    "scripts/fetch_armazenamento.py"
+   ]
+  },
+  {
+   "nome": "DGEG",
+   "uso": "Centrais hidroelétricas licenciadas.",
+   "url": "https://servergeo.dgeg.gov.pt/arcgis/rest/services/Visualizadores/CH/FeatureServer",
+   "licenca": "Serviço público; sem licença de reutilização identificada",
+   "estado": "confirmar",
+   "ficheiros": [
+    "dgeg_plants.geojson"
+   ],
+   "script": [
+    "scripts/fetch_dgeg.py"
+   ]
+  },
+  {
+   "nome": "SIPA",
+   "uso": "Património na região das barragens.",
+   "url": "http://www.monumentos.gov.pt",
+   "licenca": "Textos do SIPA; sem licença de reutilização identificada",
+   "estado": "confirmar",
+   "recolha": "2026-11-30",
+   "nota": "Obtido através da cópia pública https://monumentos.xyzbim.eu.",
+   "ficheiros": [
+    "sipa.json",
+    "sipa.geojson",
+    "sipa_map.json",
+    "sipa_scope.json"
+   ],
+   "script": [
+    "scripts/fetch_sipa.py",
+    "scripts/build_sipa_scope.py"
+   ]
+  },
+  {
+   "nome": "Arquitectura Aqui",
+   "uso": "Equipamentos coletivos e a sua história.",
+   "url": "https://arquitecturaaqui.eu",
+   "licenca": "Base de investigação; sem licença de reutilização identificada",
+   "estado": "confirmar",
+   "recolha": "2026-11-30",
+   "ficheiros": [
+    "arquitectura_aqui.json",
+    "arquitectura_aqui.geojson",
+    "arquitectura_aqui_map.json"
+   ],
+   "script": [
+    "scripts/fetch_arquitectura_aqui.py"
+   ]
+  },
+  {
+   "nome": "Notion do projeto",
+   "uso": "Páginas de barragens, aldeias submersas e bairros.",
+   "url": "https://www.notion.so",
+   "licenca": "Investigação própria do projeto",
+   "estado": "propria",
+   "recolha": "automática",
+   "nota": "Posições sem coordenadas próprias foram procuradas no Nominatim (OpenStreetMap).",
+   "ficheiros": [
+    "notion.json",
+    "notion_barragens.kml",
+    "submersos_notion.geojson",
+    "bairros_notion.geojson",
+    "bairros.geojson"
+   ],
+   "script": [
+    "scripts/fetch_notion.py",
+    "scripts/fetch_lost_cities.py",
+    "scripts/export_notion_kml.py"
+   ]
+  },
+  {
+   "nome": "Margarida Pinho Caldeira, «O destino dos bairros das barragens»",
+   "uso": "Posição de nove bairros, calculada a partir dos mapas da tese.",
+   "url": "https://repositorio-aberto.up.pt/handle/10216/74777",
+   "licenca": "Dissertação de mestrado, Faculdade de Engenharia da Universidade do Porto, junho de 2014; acesso aberto, reprodução parcial com menção do autor",
+   "estado": "citacao",
+   "recolha": "2026-12-23",
+   "nota": "Cada mapa foi ajustado às aldeias do OpenStreetMap e o resultado visto na ortofoto de 2025. Precisão de 100 a 300 m. Os outros sete bairros vêm do OpenStreetMap.",
+   "ficheiros": [
+    "bairros_posicoes.json"
+   ]
+  },
+  {
+   "nome": "César Machado Moreira, «Hidroeléctrica do Cávado (1944-1966)»",
+   "uso": "Confirmação dos bairros de Venda Nova, Salamonde e Alto Rabagão, e a dúvida sobre Paradela.",
+   "url": "https://repositorio-aberto.up.pt/bitstream/10216/131987/2/441578.pdf",
+   "licenca": "Tese de doutoramento, Faculdade de Arquitectura da Universidade do Porto",
+   "estado": "citacao",
+   "recolha": "2026-12-23",
+   "nota": "Também o artigo do mesmo autor na revista CLARA: https://clararevue.ulb.be/CLARA/article/download/167/208/2056"
+  },
+  {
+   "nome": "Povoados submersos: fontes por caso",
+   "uso": "Dez povoados, cada um com a sua fonte e ressalva na ficha.",
+   "url": "https://github.com/bquelhas/barragens/blob/main/data/submersos.geojson",
+   "licenca": "Compilação própria a partir de livros, imprensa e registos citados em cada caso",
+   "estado": "propria",
+   "recolha": "2026-10-16",
+   "ficheiros": [
+    "submersos.geojson"
+   ]
+  },
+  {
+   "nome": "Webfototeca da DGT: índice",
+   "uso": "Índice das fotografias aéreas antigas por barragem.",
+   "url": "https://geo5.dgterritorio.gov.pt/fototeca/",
+   "licenca": "© DGT; sem licença de reutilização identificada para as fotografias",
+   "estado": "confirmar",
+   "recolha": "2026-12-11",
+   "nota": "As fotografias são pedidas ao servidor da DGT quando se abre a ficha.",
+   "ficheiros": [
+    "fototeca",
+    "fototeca_meta.json"
+   ],
+   "script": [
+    "scripts/fetch_fototeca.py"
+   ]
+  },
+  {
+   "nome": "Webfototeca da DGT: mosaicos",
+   "uso": "Alto Rabagão em 1985 (17 fotografias) e 1987 (5), juntas e georreferenciadas pelo projeto.",
+   "url": "https://geo5.dgterritorio.gov.pt/fototeca/",
+   "licenca": "© DGT; **autorização por pedir**",
+   "estado": "confirmar",
+   "recolha": "2026-12-11",
+   "nota": "Posição ajustada à ortofoto de 1995; erro mediano de 2,8 m (1985) e 4,0 m (1987).",
+   "ficheiros": [
+    "historico"
+   ]
+  },
+  {
+   "nome": "Ortofotos da DGT",
+   "uso": "Imagens aéreas de 1995 a 2025.",
+   "url": "https://www.dgterritorio.gov.pt",
+   "licenca": "CC BY 4.0, © DGT",
+   "estado": "aberta",
+   "recolha": "em direto, dos serviços da DGT"
+  },
+  {
+   "nome": "Esri World Imagery Wayback",
+   "uso": "Imagens de satélite por data, desde 2014.",
+   "url": "https://livingatlas.arcgis.com/wayback/",
+   "licenca": "© Esri e fornecedores; termos para site público por confirmar",
+   "estado": "confirmar",
+   "recolha": "em direto",
+   "ficheiros": [
+    "wayback_releases.json"
+   ],
+   "script": [
+    "scripts/fetch_wayback.py"
+   ]
+  },
+  {
+   "nome": "Wikimedia Commons",
+   "uso": "Fotografias nas fichas.",
+   "url": "https://commons.wikimedia.org",
+   "licenca": "Varia por fotografia; autor e licença aparecem na galeria",
+   "estado": "aberta",
+   "recolha": "2026-12-12",
+   "ficheiros": [
+    "commons",
+    "commons_meta.json"
+   ],
+   "script": [
+    "scripts/fetch_commons.py"
+   ]
+  },
+  {
+   "nome": "JRC Global Surface Water",
+   "uso": "Camada de ocorrência de água, 1984 a 2021.",
+   "url": "https://global-surface-water.appspot.com",
+   "licenca": "© EC JRC / Google; uso livre com atribuição",
+   "estado": "aberta",
+   "recolha": "em direto"
+  },
+  {
+   "nome": "Barragens em 3D",
+   "uso": "Volumes das barragens.",
+   "url": "https://mapterhorn.com",
+   "licenca": "Formas do OpenStreetMap (ODbL); cotas medidas no relevo do Mapterhorn",
+   "estado": "aberta",
+   "recolha": "dezembro de 2026",
+   "nota": "As alturas são calculadas, não medidas no terreno.",
+   "ficheiros": [
+    "dams_3d.geojson",
+    "dams_3d.example.geojson"
+   ]
+  },
+  {
+   "nome": "brute maps",
+   "uso": "Mapa de base e edifícios modelados.",
+   "url": "https://brute.fyi",
+   "licenca": "Projeto do mesmo autor; dados do OpenStreetMap, OpenFreeMap e Mapterhorn",
+   "estado": "propria",
+   "recolha": "em direto",
+   "ficheiros": [
+    "edificios-modelados-pegadas.geojson"
+   ]
+  },
+  {
+   "nome": "Terrain Tiles",
+   "uso": "Relevo usado nas curvas de nível.",
+   "url": "https://registry.opendata.aws/terrain-tiles/",
+   "licenca": "Dados abertos, com atribuição às agências de origem",
+   "estado": "aberta",
+   "recolha": "em direto"
+  },
+  {
+   "nome": "Este registo",
+   "uso": "Lista de fontes.",
+   "url": "https://github.com/bquelhas/barragens",
+   "licenca": "MIT",
+   "estado": "propria",
+   "ficheiros": [
+    "fontes.json"
+   ],
+   "script": [
+    "scripts/fontes.py"
+   ]
+  }
+ ]
+}
