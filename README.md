@@ -1,10 +1,10 @@
 # Barragens 🗺️
 
-**Barragens, albufeiras e o seu património — Portugal e Espanha.**
+**Barragens, albufeiras e o seu património — Portugal.**
 
 Mapa interativo das **barragens**, **açudes**, **albufeiras** e
 **infraestruturas associadas** (centrais hidroelétricas, subestações, linhas
-elétricas, condutas e canais) de Portugal e Espanha, com dados do
+elétricas, condutas e canais) de Portugal, com dados do
 **OpenStreetMap (OSM)**.
 
 Cada barragem pode ser ligada a uma **página pública do Notion** com fotos e
