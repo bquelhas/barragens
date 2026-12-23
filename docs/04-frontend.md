@@ -300,6 +300,7 @@ barragens mudam.
 | Filtros por década, altura e rio | `js/panel.js` (`getFilters`), `js/layers.js` (`f_ano`, `f_alt`, `f_rio`) |
 | Offline e instalação | `sw.js`, `manifest.webmanifest` |
 | Posição real dos bairros | `data/bairros_posicoes.json` |
+| Ficha de cada bairro, tirada das teses | `data/bairros_fichas.json` |
 
 O património e as fichas técnicas (`data/cnpgb_fichas.json`) só são pedidos
 quando se abre uma barragem.

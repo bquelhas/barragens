@@ -120,16 +120,16 @@ Gerado por `scripts/fontes.py` a partir de `data/fontes.json`; editar o JSON, n�
 
 ## Margarida Pinho Caldeira, «O destino dos bairros das barragens»
 
-- **O que usamos:** Comprova os 16 bairros e dá a posição de nove, calculada a partir dos mapas da tese.
+- **O que usamos:** Comprova os 16 bairros e dá-lhes a ficha: tipo, lugar, casas, equipamentos e estado em 2014. Dá também a posição de nove, calculada a partir dos mapas da tese.
 - **Origem:** https://repositorio-aberto.up.pt/handle/10216/74777
 - **Licença:** Dissertação de mestrado, Faculdade de Engenharia da Universidade do Porto, junho de 2014; acesso aberto, reprodução parcial com menção do autor (Citação bibliográfica)
 - **Recolha:** 2026-12-23
 - **Nota:** Cada mapa foi ajustado às aldeias do OpenStreetMap e o resultado visto na ortofoto de 2025. Precisão de 100 a 300 m. Os outros sete bairros vêm do OpenStreetMap.
-- **Ficheiros:** `data/bairros_posicoes.json`
+- **Ficheiros:** `data/bairros_posicoes.json`, `data/bairros_fichas.json`
 
 ## César Machado Moreira, «Hidroeléctrica do Cávado (1944-1966)»
 
-- **O que usamos:** Confirmação dos bairros de Venda Nova, Salamonde e Alto Rabagão, e a dúvida sobre Paradela.
+- **O que usamos:** Confirmação dos bairros de Venda Nova, Salamonde e Alto Rabagão, e a dúvida sobre Paradela. Comprova também que empresa construiu dez dos bairros.
 - **Origem:** https://repositorio-aberto.up.pt/bitstream/10216/131987/2/441578.pdf
 - **Licença:** Tese de doutoramento, Faculdade de Arquitectura da Universidade do Porto (Citação bibliográfica)
 - **Recolha:** 2026-12-23

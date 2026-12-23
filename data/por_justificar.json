@@ -1,5 +1,5 @@
 {
- "total": 82,
+ "total": 65,
  "grupos": [
   {
    "nome": "Existência sem prova",
@@ -59,11 +59,7 @@
     },
     {
      "onde": "Caniçada (bairro)",
-     "falta": "Caldeira descreve um bairro; Moreira diz que só houve algumas casas."
-    },
-    {
-     "onde": "Bouçã (bairro)",
-     "falta": "Rio: aqui diz «Tejo»; a barragem está no Rio Zêzere."
+     "falta": "Caldeira descreve um bairro com escola, capela e pousada; Moreira diz que foram só dezoito casas dispersas, sem equipamentos."
     },
     {
      "onde": "Barragem de Santa Luzia",
@@ -230,70 +226,6 @@
     {
      "onde": "Casais do Zêzere / Foz do Alviela (aldeia)",
      "falta": "Ano: 1951; Concelho: Ferreira do Zêzere."
-    },
-    {
-     "onde": "Vilar (bairro)",
-     "falta": "Tipo: Habitação definitiva."
-    },
-    {
-     "onde": "Salamonde (bairro)",
-     "falta": "Tipo: Habitação definitiva, serviços."
-    },
-    {
-     "onde": "Pracana (bairro)",
-     "falta": "Tipo: Habitação definitiva."
-    },
-    {
-     "onde": "Picote (bairro)",
-     "falta": "Tipo: Habitação definitiva, Habitação temporária, serviços; Promotor: HED."
-    },
-    {
-     "onde": "Venda Nova (bairro)",
-     "falta": "Tipo: Habitação definitiva, Habitação temporária, serviços; Promotor: Hidroeléctrica do Cávado."
-    },
-    {
-     "onde": "Miranda do Douro (bairro)",
-     "falta": "Tipo: Habitação temporária, Habitação definitiva, serviços; Promotor: HED."
-    },
-    {
-     "onde": "Fratel (bairro)",
-     "falta": "Tipo: Habitação temporária."
-    },
-    {
-     "onde": "Paradela (bairro)",
-     "falta": "Tipo: Habitação definitiva, Habitação temporária, serviços."
-    },
-    {
-     "onde": "Castelo de Bode (bairro)",
-     "falta": "Tipo: serviços."
-    },
-    {
-     "onde": "Caniçada (bairro)",
-     "falta": "Tipo: serviços."
-    },
-    {
-     "onde": "Cabril (bairro)",
-     "falta": "Tipo: Habitação definitiva; Promotor: Hidroeléctrica do Zezere."
-    },
-    {
-     "onde": "Bouçã (bairro)",
-     "falta": "Tipo: serviços; Promotor: Hidroeléctrica do Zezere."
-    },
-    {
-     "onde": "Bemposta (bairro)",
-     "falta": "Promotor: HED."
-    },
-    {
-     "onde": "Belver (bairro)",
-     "falta": "Tipo: serviços; Promotor: Hidroelétrica do Alto Alentejo (HEAA)."
-    },
-    {
-     "onde": "Alto Rabagão (bairro)",
-     "falta": "Tipo: serviços."
-    },
-    {
-     "onde": "Aguieira (bairro)",
-     "falta": "Tipo: Habitação definitiva."
     }
    ]
   },

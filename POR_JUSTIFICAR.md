@@ -1,6 +1,6 @@
 # Por justificar
 
-82 informações do site por justificar.
+65 informações do site por justificar.
 Gerado por `scripts/por_justificar.py`; não editar aqui.
 
 ## Existência sem prova (2)
@@ -8,7 +8,7 @@ Gerado por `scripts/por_justificar.py`; não editar aqui.
 - [ ] **A Relva (aldeia):** Nenhuma fonte comprova este ponto. Pista por verificar: Arquivo da comissão internacional de limites (Minho-Lima).
 - [ ] **Casais do Zêzere / Foz do Alviela (aldeia):** Nenhuma fonte comprova este ponto. Pista por verificar: Hidroeléctrica do Zêzere (HEZ) (a confirmar).
 
-## Fontes que não concordam (16)
+## Fontes que não concordam (15)
 
 - [ ] **Lantemil (aldeia):** Só a Wikipédia em inglês a refere; a galega não a inclui na lista de aldeias alagadas.
 - [ ] **Breda (aldeia):** Rio: aqui diz «Ribeira de Breda»; a barragem está no Rio Mondego.
@@ -20,8 +20,7 @@ Gerado por `scripts/por_justificar.py`; não editar aqui.
 - [ ] **Vilar da Veiga (aldeia, Notion):** Ano: 1955 no Notion; 1954 em André Pereira.
 - [ ] **Venda Nova (bairro):** Rio: aqui diz «Cávado»; a barragem está no Rio Rabagão.
 - [ ] **Paradela (bairro):** Caldeira descreve um bairro; Moreira diz que não houve bairro definitivo.
-- [ ] **Caniçada (bairro):** Caldeira descreve um bairro; Moreira diz que só houve algumas casas.
-- [ ] **Bouçã (bairro):** Rio: aqui diz «Tejo»; a barragem está no Rio Zêzere.
+- [ ] **Caniçada (bairro):** Caldeira descreve um bairro com escola, capela e pousada; Moreira diz que foram só dezoito casas dispersas, sem equipamentos.
 - [ ] **Barragem de Santa Luzia:** Ano: 1949 no OpenStreetMap, 1942 no CNPGB.
 - [ ] **Barragem da Caniçada:** Ano: 1954 no OpenStreetMap, 1955 no CNPGB.
 - [ ] **Barragem do Carrapatelo:** Ano: 1971 no OpenStreetMap, 1972 no CNPGB.
@@ -55,7 +54,7 @@ Gerado por `scripts/por_justificar.py`; não editar aqui.
 - [ ] **Alto Rabagão (bairro):** Tem fonte, mas falta confirmar: Pisões.
 - [ ] **Aguieira (bairro):** Tem fonte, mas falta confirmar: Antigo bairro da Aguieira.
 
-## Dados sem fonte (26)
+## Dados sem fonte (10)
 
 - [ ] **Vilarinho da Furna (aldeia):** Concelho: Terras de Bouro.
 - [ ] **Aldeia da Luz (núcleo antigo) (aldeia):** Concelho: Mourão.
@@ -67,22 +66,6 @@ Gerado por `scripts/por_justificar.py`; não editar aqui.
 - [ ] **Breda (aldeia):** Ano: 1981; Concelho: Mortágua.
 - [ ] **Vilarinho de Negrões (zona ribeirinha) (aldeia):** Ano: 1964; Concelho: Montalegre.
 - [ ] **Casais do Zêzere / Foz do Alviela (aldeia):** Ano: 1951; Concelho: Ferreira do Zêzere.
-- [ ] **Vilar (bairro):** Tipo: Habitação definitiva.
-- [ ] **Salamonde (bairro):** Tipo: Habitação definitiva, serviços.
-- [ ] **Pracana (bairro):** Tipo: Habitação definitiva.
-- [ ] **Picote (bairro):** Tipo: Habitação definitiva, Habitação temporária, serviços; Promotor: HED.
-- [ ] **Venda Nova (bairro):** Tipo: Habitação definitiva, Habitação temporária, serviços; Promotor: Hidroeléctrica do Cávado.
-- [ ] **Miranda do Douro (bairro):** Tipo: Habitação temporária, Habitação definitiva, serviços; Promotor: HED.
-- [ ] **Fratel (bairro):** Tipo: Habitação temporária.
-- [ ] **Paradela (bairro):** Tipo: Habitação definitiva, Habitação temporária, serviços.
-- [ ] **Castelo de Bode (bairro):** Tipo: serviços.
-- [ ] **Caniçada (bairro):** Tipo: serviços.
-- [ ] **Cabril (bairro):** Tipo: Habitação definitiva; Promotor: Hidroeléctrica do Zezere.
-- [ ] **Bouçã (bairro):** Tipo: serviços; Promotor: Hidroeléctrica do Zezere.
-- [ ] **Bemposta (bairro):** Promotor: HED.
-- [ ] **Belver (bairro):** Tipo: serviços; Promotor: Hidroelétrica do Alto Alentejo (HEAA).
-- [ ] **Alto Rabagão (bairro):** Tipo: serviços.
-- [ ] **Aguieira (bairro):** Tipo: Habitação definitiva.
 
 ## Afirmações e escolhas sem fonte (6)
 

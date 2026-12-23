@@ -4,6 +4,7 @@ Mudanças principais, da mais recente para a mais antiga. As entradas anteriores
 a 2026-12-23 foram reconstituídas a partir do histórico do git.
 
 ## 2026-12-23
+* **Dados**: ficha de cada bairro (tipo, empresa, lugar, casas, equipamentos e estado em 2014), tirada das duas teses; está em `data/bairros_fichas.json`.
 * **Documentação**: a pasta `docs/` passa a seguir o Open Knowledge Format 0.3, com [índice](index.md) e este histórico.
 * **Correção**: a Pousada de Picote estava descrita, sem fonte, como «antiga casa da guarda»; passa a seguir a tese de Margarida Pinho Caldeira.
 * **Correção**: Vilarinho de Negrões não ficou submersa; Vila de Canavezes passa da barragem de Magos para a do Torrão.

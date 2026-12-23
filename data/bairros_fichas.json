@@ -1,0 +1,145 @@
+{
+ "fonte": "Margarida Pinho Caldeira, FEUP, 2014; promotor também em César Machado Moreira. Resumos do projeto; páginas em provas.json.",
+ "bairros": {
+  "aguieira": {
+   "tipo": "Habitação definitiva",
+   "lugar": "Aguieira, Penacova",
+   "obra": "1972–1981",
+   "casas": "Poucas moradias junto ao acesso entre a barragem e Travanca do Mondego, feitas depois da obra para quem geria a barragem.",
+   "equipamentos": "Nenhum: havia povoações perto.",
+   "estado_2014": "Já não existe. As casas foram desmontadas e os materiais doados."
+  },
+  "alto-rabagao": {
+   "tipo": "Habitação definitiva, Habitação temporária, Serviços",
+   "promotor": "Hidroelétrica do Cávado (HICA)",
+   "lugar": "Pisões, Montalegre",
+   "obra": "1957–1964",
+   "casas": "Casas definitivas em zona ajardinada, na parte alta, para engenheiros e técnicos. Mais abaixo, casas temporárias em alvenaria e dormitórios para operários.",
+   "equipamentos": "Escola, centro comercial, capela, piscina, posto médico, clube do pessoal e pousada de Januário Godinho.",
+   "estado_2014": "Casas definitivas quase todas habitadas, muitas como segunda habitação. Casas temporárias só em parte; dormitórios em ruína."
+  },
+  "belver": {
+   "tipo": "Habitação definitiva, Serviços",
+   "promotor": "Hidroelétrica do Alto Alentejo (HEAA)",
+   "lugar": "Belver, Gavião",
+   "obra": "1945–1952",
+   "casas": "Pequenas moradias em banda, simples e brancas.",
+   "equipamentos": "Café e pousada para técnicos de passagem.",
+   "estado_2014": "Moradias e café de pé, com jardins cuidados."
+  },
+  "bemposta": {
+   "tipo": "Habitação definitiva",
+   "promotor": "Hidroelétrica do Douro (HED)",
+   "lugar": "Cardal do Douro, Mogadouro",
+   "obra": "1957–1964",
+   "casas": "Moradias em banda, de dois pisos, em betão, com luz pela cobertura.",
+   "equipamentos": "Previstos igreja, centro recreativo e outros, mas não construídos.",
+   "estado_2014": "Quase todo habitado e bem conservado."
+  },
+  "bouca": {
+   "tipo": "Habitação definitiva, Serviços",
+   "promotor": "Hidroelétrica do Zêzere (HEZ)",
+   "lugar": "Bouçã, Pedrógão Grande",
+   "obra": "1954–1955",
+   "casas": "Casas brancas e simples, quase todas de dois pisos, na margem direita do Zêzere.",
+   "equipamentos": "Piscina, escola, posto médico e mercearia.",
+   "estado_2014": "Parte das casas ocupada; jardins e ruas mantidos."
+  },
+  "cabril": {
+   "tipo": "Habitação definitiva",
+   "promotor": "Hidroelétrica do Zêzere (HEZ)",
+   "lugar": "Cabril, Sertã",
+   "obra": "1950–1954",
+   "casas": "Moradias geminadas de um piso ao longo da estrada e moradias isoladas sobre o rio.",
+   "equipamentos": "Nenhum referido na ficha; havia povoações perto.",
+   "estado_2014": "Quase todas as casas ocupadas; algumas à venda ou em obras."
+  },
+  "canicada": {
+   "tipo": "Habitação definitiva, Habitação temporária, Serviços",
+   "promotor": "Hidroelétrica do Cávado (HICA)",
+   "lugar": "Caniçada, Terras de Bouro",
+   "obra": "1953–1955",
+   "casas": "Moradias em banda, casas de engenheiros e um dormitório. As casas temporárias foram desmontadas.",
+   "equipamentos": "Escola, Centro de Alegria no Trabalho, capela, pousada e restaurante.",
+   "estado_2014": "Escola e casas em banda recuperadas; casas de engenheiros e um dormitório abandonados e vandalizados."
+  },
+  "castelo-de-bode": {
+   "tipo": "Habitação definitiva, Habitação temporária, Serviços",
+   "promotor": "Hidroelétrica do Zêzere (HEZ)",
+   "lugar": "Castelo de Bode, Tomar",
+   "obra": "1945–1951",
+   "casas": "Quase todas definitivas, de um piso, em banda ou geminadas, separadas por categoria profissional. Camaratas durante a obra.",
+   "equipamentos": "Mercado, cantinas, escola, posto de saúde e clube com piscinas.",
+   "estado_2014": "Parte das casas ocupada. Outras servem de colónia de férias e a pousada passou a lar de idosos."
+  },
+  "fratel": {
+   "tipo": "Habitação temporária",
+   "lugar": "Fratel, Nisa",
+   "obra": "1969–1973",
+   "casas": "Alguns edifícios temporários, mas sólidos, em alvenaria e betão.",
+   "equipamentos": "Nenhum referido.",
+   "estado_2014": "Abandonado: restam paredes, sem telhado."
+  },
+  "miranda-do-douro": {
+   "tipo": "Habitação temporária, Serviços",
+   "promotor": "Hidroelétrica do Douro (HED)",
+   "lugar": "Miranda do Douro",
+   "obra": "1955–1961",
+   "casas": "«Bairro Verde»: casas de madeira pré-fabricadas sobre base de pedra. As casas definitivas não saíram do papel.",
+   "equipamentos": "Uma estalagem provisória.",
+   "estado_2014": "Algumas casas abandonadas e outras renovadas; estalagem restaurada."
+  },
+  "paradela": {
+   "tipo": "Habitação definitiva, Habitação temporária, Serviços",
+   "promotor": "Hidroelétrica do Cávado (HICA)",
+   "lugar": "Paradela, Montalegre",
+   "obra": "1953–1958",
+   "casas": "Casas temporárias, muitas coletivas, e moradias definitivas para quadros. Chegou a cerca de 5000 pessoas.",
+   "equipamentos": "Escolas, capela, pousadas, cantinas, postos médicos, hospital e cinema.",
+   "estado_2014": "Restam casas e equipamentos originais, com alguma degradação, no meio de construção nova."
+  },
+  "picote": {
+   "tipo": "Habitação definitiva, Habitação temporária, Serviços",
+   "promotor": "Hidroelétrica do Douro (HED)",
+   "lugar": "Barrocal do Douro, Miranda do Douro",
+   "obra": "1953–1958",
+   "casas": "Moradias definitivas em banda e isoladas, estas para engenheiros. Casas temporárias desmontáveis, de madeira. Chegou a cerca de 6500 pessoas.",
+   "equipamentos": "Refeitórios, centro comercial, escola, capela, posto de saúde, piscina e pousada.",
+   "estado_2014": "Casas em banda habitadas, sobretudo como segunda habitação. Casas de engenheiros abandonadas e vandalizadas."
+  },
+  "pracana": {
+   "tipo": "Habitação definitiva",
+   "lugar": "Envendos, Mação",
+   "obra": "1948–1951",
+   "casas": "Pequeno grupo de casas junto ao acesso à barragem. Há pouca informação.",
+   "equipamentos": "Nenhum referido.",
+   "estado_2014": "Abandonado; restam vestígios."
+  },
+  "salamonde": {
+   "tipo": "Habitação definitiva, Habitação temporária, Serviços",
+   "promotor": "Hidroelétrica do Cávado (HICA)",
+   "lugar": "Salamonde, Vieira do Minho",
+   "obra": "1949–1953",
+   "casas": "Moradias isoladas, em socalcos, num pinhal.",
+   "equipamentos": "Escola, Centro de Alegria no Trabalho, posto de vendas, capela e pousada.",
+   "estado_2014": "Quase todas as moradias habitadas, sobretudo em férias; pousada abandonada."
+  },
+  "venda-nova": {
+   "tipo": "Habitação definitiva, Habitação temporária, Serviços",
+   "promotor": "Hidroelétrica do Cávado (HICA)",
+   "lugar": "Venda Nova, Montalegre",
+   "obra": "1948–1951",
+   "casas": "Casas temporárias e moradias geminadas definitivas, acima da cota da albufeira.",
+   "equipamentos": "Escola, capela, clube com piscina e pousada.",
+   "estado_2014": "Quase todas as casas habitadas, sobretudo em férias; clube e piscina a funcionar."
+  },
+  "vilar": {
+   "tipo": "Habitação definitiva",
+   "lugar": "Vilar, Tabuaço",
+   "obra": "1958–1965",
+   "casas": "Moradias de um piso, isoladas ou em banda, com jardim ou pátio.",
+   "equipamentos": "Nenhum referido à época; depois, cafés e parque de campismo.",
+   "estado_2014": "Quase todo habitado e em bom estado."
+  }
+ }
+}

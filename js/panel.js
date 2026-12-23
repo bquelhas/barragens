@@ -2,7 +2,7 @@
 // Interface: gaveta (camadas/filtros/lista), legenda e ficha da barragem.
 // =====================================================================
 
-import { damSource, damSourcesHtml, proofsHtml, sourcesBox, srcLink } from "./sources.js";
+import { damSource, damSourcesHtml, parsed, proofsHtml, sourcesBox, srcLink } from "./sources.js";
 import { LAYERS, USO_COLORS, USO_LABELS, USO_ORDER, USO_INK, PALETTE,
          CONFIANCA_COLORS, CONFIANCA_LABELS, CONFIANCA_ORDER, GSW } from "./config.js";
 import { escapeHtml, fmtNumber, damTitle, bruteMapsUrl } from "./utils.js";
@@ -549,13 +549,18 @@ export function showCurated(p, coords) {
   addFact("Rio", p.rio);
   addFact("Concelho", p.concelho);
   addFact("Local (Notion)", p.local);
-  addFact("Tipo", p.tipo);
+  if (!p.ficha) { addFact("Tipo", p.tipo); addFact("Construído por", p.promotor); }
   addFact("País", p.pais);
   addFact("Ano", p.ano);
 
   const coordsTxt = Array.isArray(coords) ? `${coords[1].toFixed(5)}, ${coords[0].toFixed(5)}` : null;
   const aviso = p.ressalva
     ? `<div class="aviso"><div class="aviso-title">Ressalva</div><p class="small">${escapeHtml(p.ressalva)}</p></div>` : "";
+  // Ficha do bairro, resumida da tese; a página está nas provas.
+  const b = parsed(p.ficha, null);
+  const bairro = b ? `<div class="related-box sources"><div class="related-title">O bairro</div>
+    <dl class="bairro">${[["Tipo", p.tipo], ["Construído por", p.promotor], ["Lugar", b.lugar], ["Obra da barragem", b.obra], ["Casas", b.casas], ["Equipamentos", b.equipamentos], ["Estado em 2014", b.estado_2014]].filter(([, v]) => v)
+      .map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join("")}</dl></div>` : "";
   // Referências antigas em texto solto: não contam como prova.
   const fonte = `<div class="related-box sources"><div class="related-title">O que comprova este ponto</div>${proofsHtml(p)}
     ${p.fonte && !p.notion_url ? `<p class="small muted">Referência indicada, por verificar: ${escapeHtml(p.fonte)}</p>` : ""}
@@ -580,6 +585,7 @@ export function showCurated(p, coords) {
         ${p.barragem ? `<span class="chip">Barragem de ${escapeHtml(p.barragem)}</span>` : ""}
       </div>
       ${facts.length ? `<div class="facts">${facts.join("")}</div>` : ""}
+      ${bairro}
       ${aviso}
       ${fonte}
       ${geo}

@@ -3,6 +3,8 @@
 
 - Barragens: `fontes` em cada ponto de `dams_pt.geojson` diz, por campo, quem o
   comprova ("osm", "cnpgb") e, quando o CNPGB diz outra coisa, o que diz.
+- Bairros: a ficha de `data/bairros_fichas.json` (tipo, promotor, casas,
+  equipamentos, estado) substitui o que vem do Notion.
 - Aldeias submersas e bairros: `provas` vem de `data/provas.json`, escrito à mão.
 
 `build_data.py` e `fetch_lost_cities.py` chamam estas funções, por isso as
@@ -59,9 +61,15 @@ def fontes_barragem(props: dict, tags: dict, ficha: dict | None) -> dict:
     return f
 
 
+FICHA = ("lugar", "obra", "casas", "equipamentos", "estado_2014")
+
+
 def aplicar_provas(features: list[dict], provas: dict, camada: str) -> int:
     """Junta `provas` (e correções) a cada ponto; devolve quantos têm prova."""
     n = 0
+    fichas = {}
+    if camada == "bairros_notion":
+        fichas = json.loads((DATA / "bairros_fichas.json").read_text(encoding="utf-8"))["bairros"]
     for x in features:
         p = x["properties"]
         e = provas["pontos"].get(f"{camada}/{p['id']}")
@@ -71,9 +79,13 @@ def aplicar_provas(features: list[dict], provas: dict, camada: str) -> int:
         p["provas"] = [{"texto": provas["obras"][k]["texto"] + (f", p. {pag}" if pag else ""),
                         "url": provas["obras"][k]["url"] + (f"#page={pdf}" if pdf else ""), "diz": diz}
                        for k, pag, pdf, diz in e.get("provas", [])]
-        for k in ("confianca", "ressalva", "barragem", "dam_id", "name", "geocode", "ano"):
+        for k in ("confianca", "ressalva", "barragem", "dam_id", "name", "geocode", "ano", "rio"):
             if k in e:
                 p[k] = e[k]
+        if p["id"] in fichas:
+            b = fichas[p["id"]]
+            p.update({k: b[k] for k in ("tipo", "promotor") if k in b})
+            p["ficha"] = {k: b[k] for k in FICHA}
         if "lat" in e:
             x["geometry"] = {"type": "Point", "coordinates": [e["lon"], e["lat"]]}
             p.pop("ancorado", None)
