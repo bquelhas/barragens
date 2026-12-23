@@ -8,7 +8,7 @@ tags: [projeto]
 # Documentação — Barragens
 
 Documentação técnica do projeto **Barragens**: mapa interativo de
-barragens, albufeiras e infraestruturas associadas de **Portugal e Espanha**,
+barragens, albufeiras e infraestruturas associadas de **Portugal**,
 com dados do **OpenStreetMap (OSM)**, site estático publicado no **GitHub
 Pages**.
 
