@@ -260,6 +260,8 @@ async function boot() {
   if (attrib && "ResizeObserver" in window) new ResizeObserver(syncAttrib).observe(attrib);
   // A escala vem do brute-base (`controls: true`).
   map.once("style.load", () => onMapReady(initial));
+  // Sem vista no URL, enquadra o continente em qualquer formato de ecrã.
+  if (!initial.view) map.fitBounds(MAP.bounds, { padding: 24, animate: false });
   map.on("error", (e) => console.warn("MapLibre:", e?.error?.message || e));
 }
 
@@ -323,6 +325,7 @@ async function onMapReady(initial) {
   map.on("moveend", syncReliefMode);
   syncReliefMode();
   wireChrome();
+  fillScopeCounts();
   if (new URLSearchParams(location.search).has("debug")) window.__map = map;
 
   if (initial.dam) openDamById(initial.dam, null);
@@ -363,6 +366,7 @@ async function checkForUpdates() {
     }
     await layers.reloadData();
     search.setData(layers.allDams(), layers.allReservoirs());
+    fillScopeCounts();
     showSampleBanner(manifest);
     console.info("[dados] atualizados para", fresh.generated_at);
   } catch (err) {
@@ -473,6 +477,52 @@ function nearestDam(point, maxPx) {
 // Barra superior / atalhos
 // ---------------------------------------------------------------------
 
+/** Âmbito (com página/todas), legenda e barra inferior do telemóvel. */
+function wireNav() {
+  const notionBox = document.getElementById("filter-notion");
+  const scope = document.getElementById("scope");
+  const sync = () => scope.querySelectorAll("button").forEach((b) => {
+    b.setAttribute("aria-pressed", String((b.dataset.scope === "notion") === notionBox.checked));
+  });
+  scope.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    notionBox.checked = b.dataset.scope === "notion";
+    notionBox.dispatchEvent(new Event("change"));
+  });
+  notionBox.addEventListener("change", sync);
+
+  const legend = document.getElementById("legend");
+  const btnLegend = document.getElementById("btn-legend");
+  btnLegend.addEventListener("click", () => {
+    legend.hidden = !legend.hidden;
+    btnLegend.setAttribute("aria-expanded", String(!legend.hidden));
+  });
+
+  const nav = document.getElementById("bottom-nav");
+  const drawer = document.getElementById("drawer");
+  const syncNav = () => {
+    const tab = drawer.hidden ? "mapa" : drawer.querySelector(".tab.active")?.dataset.tab;
+    nav.querySelectorAll("button").forEach((b) => b.classList.toggle("active", b.dataset.nav === tab));
+  };
+  nav.addEventListener("click", (e) => {
+    const to = e.target.closest("button")?.dataset.nav;
+    if (to === "mapa") panel.closeDrawer();
+    else if (to === "lista") panel.openListTab();
+    else if (to === "orto") panel.openOrthoTab();
+    else if (to === "camadas") panel.openLayersTab();
+  });
+  new MutationObserver(syncNav).observe(drawer, { attributes: true, subtree: true, attributeFilter: ["hidden", "class"] });
+}
+
+/** Números do seletor de âmbito, contados nos dados carregados. */
+function fillScopeCounts() {
+  const all = layers.allDams();
+  const n = all.filter((d) => d.properties.notion_url).length;
+  document.querySelector('#scope [data-scope="all"] b').textContent = all.length;
+  document.querySelector('#scope [data-scope="notion"] b').textContent = n;
+}
+
 function wireChrome() {
   document.getElementById("btn-dark").addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
@@ -497,6 +547,8 @@ function wireChrome() {
     a.addEventListener("click", () => (help.hidden = false));
     sub.insertAdjacentElement("afterend", a);
   }
+
+  wireNav();
 
   document.getElementById("btn-search")?.addEventListener("click", () => {
     document.getElementById("search-wrap").classList.toggle("open");
@@ -639,8 +691,13 @@ function openSipa(props) {
 
 function flyTo(coords) {
   if (!coords) return;
-  const opts = { center: coords, zoom: Math.max(map.getZoom(), 11) };
-  if (REDUCED) map.jumpTo(opts); else map.flyTo({ ...opts, essential: true });
+  // Desvia o centro para a barragem não ficar tapada pela ficha.
+  const narrow = matchMedia("(max-width: 780px)").matches;
+  const open = !document.getElementById("detail").hidden;
+  const { clientWidth: w, clientHeight: h } = map.getContainer();
+  const offset = !open ? [0, 0] : narrow ? [0, -Math.round(h * 0.2)] : [-Math.round(Math.min(200, w * 0.15)), 0];
+  const opts = { center: coords, zoom: Math.max(map.getZoom(), 11), offset };
+  if (REDUCED) map.easeTo({ ...opts, duration: 0 }); else map.flyTo({ ...opts, essential: true });
 }
 
 // ---------------------------------------------------------------------

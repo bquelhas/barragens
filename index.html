@@ -10,14 +10,15 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
   <link href="https://unpkg.com/maplibre-gl@6.21.0/dist/maplibre-gl.css" rel="stylesheet" />
   <link href="css/style.css" rel="stylesheet" />
+  <link href="css/redesign.css" rel="stylesheet" />
 </head>
 <body>
   <!-- Barra superior -->
   <header id="topbar">
-    <button id="btn-layers" class="btn-ghost" aria-expanded="false" aria-controls="drawer">☰ <span>Camadas</span></button>
+    <button id="btn-layers" class="btn-ghost" aria-expanded="false" aria-controls="drawer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 9l9 5 9-5zM3 14l9 5 9-5"/></svg> <span>Camadas</span></button>
 
     <div id="brand">
       <span class="brand-name" id="brand-name">Águas Represadas</span>
@@ -31,12 +32,12 @@
     </div>
 
     <div class="topbar-actions">
-      <button id="btn-ortho" class="icon-btn" aria-label="Ortofoto" title="Ortofoto por data">🛰</button>
-      <button id="btn-draw" class="icon-btn" aria-label="Desenhar polígonos" title="Desenhar polígonos para OSM/OHM">✏️</button>
-      <button id="btn-share" class="icon-btn" aria-label="Partilhar vista" title="Partilhar vista">🔗</button>
-      <button id="btn-search" class="icon-btn" aria-label="Procurar" title="Procurar">🔎</button>
+      <button id="btn-ortho" class="icon-btn" aria-label="Ortofoto" title="Ortofoto por data"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 15l5-5 4 4 3-3 4 4"/></svg></button>
+      <button id="btn-draw" class="icon-btn" aria-label="Desenhar polígonos" title="Desenhar polígonos para OSM/OHM"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L20 8l-4-4L4 16z"/></svg></button>
+      <button id="btn-share" class="icon-btn" aria-label="Partilhar vista" title="Partilhar vista"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8"/></svg></button>
+      <button id="btn-search" class="icon-btn" aria-label="Procurar" title="Procurar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg></button>
       <button id="btn-dark" class="icon-btn" aria-label="Alternar modo escuro" title="Modo escuro">🌙</button>
-      <button id="btn-help" class="icon-btn" aria-label="Ajuda" title="Ajuda">?</button>
+      <button id="btn-help" class="icon-btn" aria-label="Ajuda" title="Ajuda"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.7M12 17h.01"/></svg></button>
     </div>
   </header>
 
@@ -52,7 +53,7 @@
         <button class="tab" data-tab="orto" role="tab" aria-selected="false">Ortofoto</button>
         <button class="tab" data-tab="desenho" role="tab" aria-selected="false">Desenho</button>
       </div>
-      <button id="drawer-close" class="icon-btn" aria-label="Fechar">✕</button>
+      <button id="drawer-close" class="icon-btn" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
     </div>
 
     <div class="drawer-body">
@@ -195,15 +196,30 @@
     </div>
   </aside>
 
-  <!-- Legenda compacta (categoria ativas) -->
-  <div id="legend" aria-label="Legenda"></div>
+  <!-- Que barragens estão no mapa: o filtro Notion fica sempre à vista. -->
+  <div id="scope" class="btn-group" role="group" aria-label="Barragens no mapa">
+    <button type="button" data-scope="notion" aria-pressed="true">Com Notion <b></b></button>
+    <button type="button" data-scope="all" aria-pressed="false">Todas <b></b></button>
+  </div>
+
+  <!-- Legenda: fechada por omissão, abre a pedido. -->
+  <button id="btn-legend" type="button" aria-expanded="false" aria-controls="legend">Legenda</button>
+  <div id="legend" aria-label="Legenda" hidden></div>
+
+  <!-- Navegação inferior (telemóvel) -->
+  <nav id="bottom-nav" aria-label="Navegação">
+    <button type="button" data-nav="mapa" class="active"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span>Mapa</span></button>
+    <button type="button" data-nav="lista"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Lista</span></button>
+    <button type="button" data-nav="camadas"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 9l9 5 9-5zM3 14l9 5 9-5"/></svg><span>Camadas</span></button>
+    <button type="button" data-nav="orto"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 15l5-5 4 4 3-3 4 4"/></svg><span>Imagem</span></button>
+  </nav>
   <div id="ortho-credit" hidden></div>
   <div id="share-toast" role="status" hidden></div>
   <div id="draw-hint" hidden>Clica para marcar vértices · duplo clique ou Enter fecha · Esc cancela</div>
 
   <!-- Ficha da barragem -->
   <section id="detail" hidden aria-label="Ficha da barragem" aria-live="polite">
-    <button id="detail-close" class="icon-btn" aria-label="Fechar">✕</button>
+    <button id="detail-close" class="icon-btn" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
     <button id="detail-grip" class="detail-grip" aria-label="Arrastar"></button>
     <div id="detail-body"></div>
   </section>
@@ -211,15 +227,14 @@
   <!-- Modal de boas-vindas -->
   <div id="welcome" class="modal" hidden>
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
-      <button id="welcome-close" class="icon-btn modal-close" aria-label="Fechar">✕</button>
+      <button id="welcome-close" class="icon-btn modal-close" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
       <h2 id="welcome-title" class="serif"></h2>
       <p id="welcome-sub" class="muted"></p>
       <div id="welcome-stats" class="stats"></div>
       <h3>Destaques</h3>
       <div id="featured" class="featured"></div>
       <p class="muted small">
-        Dados do OpenStreetMap. Clique numa barragem para ver a ficha, e em
-        “Camadas” / “No mapa” para explorar.
+        Dados do OpenStreetMap. Clica numa barragem para ver a ficha.
       </p>
     </div>
   </div>
@@ -227,12 +242,12 @@
   <!-- Modal de ajuda -->
   <div id="help-modal" class="modal" hidden>
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="help-title">
-      <button id="help-close" class="icon-btn modal-close" aria-label="Fechar ajuda">✕</button>
+      <button id="help-close" class="icon-btn modal-close" aria-label="Fechar ajuda"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
       <h2 id="help-title" class="serif">Como usar</h2>
       <ol class="help-list">
         <li>Clica num <strong>ícone de barragem</strong> para abrir a ficha.</li>
         <li>Usa <strong>Camadas</strong> para mostrar/ocultar albufeiras, centrais, rede elétrica, etc. (algumas só a partir de certo zoom).</li>
-        <li>Usa <strong>Filtros</strong> para ver só Portugal, só um tipo de uso, ou só barragens com página Notion.</li>
+        <li>Usa <strong>Filtros</strong> para ver só um tipo de uso ou só barragens com página Notion.</li>
         <li>Ao selecionar, destaca-se a albufeira e a <strong>rede elétrica relacionada</strong> (a âmbar).</li>
         <li>A aba <strong>No mapa</strong> lista as barragens visíveis; clica para voar até lá.</li>
       </ol>
@@ -247,7 +262,7 @@
 
   <!-- Sobreposição de carregamento -->
   <div id="loading" class="loading" aria-hidden="true">
-    <div class="spinner"></div>
+    <div class="seg-loader"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <p>A carregar mapa e dados…</p>
   </div>
 

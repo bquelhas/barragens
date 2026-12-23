@@ -62,6 +62,7 @@ export function toggleDrawer() {
   if (!dom.drawer) return;
   if (dom.drawer.hidden) openDrawer(); else closeDrawer();
 }
+export function openLayersTab() { openDrawer(); selectTab("camadas"); }
 export function openListTab() { openDrawer(); selectTab("lista"); }
 export function openOrthoTab() { openDrawer(); selectTab("orto"); }
 export function openDrawTab() { openDrawer(); selectTab("desenho"); }
@@ -86,15 +87,33 @@ function selectTab(name) {
 // Camadas
 // ---------------------------------------------------------------------
 
+const LAYER_GROUPS = [
+  ["Água", ["dams", "reservoirs", "weirs", "gsw"]],
+  ["Energia", ["plants", "dgeg_plants", "substations", "power_lines", "conduits"]],
+  ["Memória e património", ["submersos", "bairros", "arquitectura", "sipa", "pois"]],
+];
+
 function buildLayerList(manifest) {
   const available = manifest?.layers || {};
   dom.layerList.innerHTML = "";
-  for (const def of LAYERS) {
+  let group = null;
+  const ordered = LAYER_GROUPS.flatMap(([title, keys]) =>
+    keys.map((k) => LAYERS.find((d) => d.key === k)).filter(Boolean).map((def) => [title, def]));
+  // Camadas novas que ninguém arrumou num grupo não desaparecem da lista.
+  for (const def of LAYERS) if (!ordered.some(([, d]) => d === def)) ordered.push(["Outras", def]);
+  for (const [title, def] of ordered) {
     if (def.internal) continue;
     const hasData = def.key === "gsw"
       || (Array.isArray(available[def.key]) && available[def.key].length > 0);
     if (!hasData) continue;
 
+    if (title !== group) {
+      group = title;
+      const head = document.createElement("li");
+      head.className = "layer-group";
+      head.textContent = title;
+      dom.layerList.appendChild(head);
+    }
     const li = document.createElement("li");
     const id = `layer-${def.key}`;
     const swClass = def.legendSwatch === "line" ? "line" : (def.legendSwatch === "polygon" ? "polygon" : "");
@@ -104,7 +123,7 @@ function buildLayerList(manifest) {
         <span class="swatch ${swClass}" style="background:${swatchColor(def)}"></span>
         <span>${escapeHtml(def.label)}${def.future ? " <em>(futuro)</em>" : ""}</span>
       </label>
-      ${def.minzoom > 0 ? `<span class="minzoom" title="Só aparece a partir deste zoom">z${def.minzoom}+</span>` : ""}
+      ${def.minzoom > 8 ? `<span class="minzoom" title="Só aparece com o mapa mais aproximado (zoom ${def.minzoom})">aproxima</span>` : ""}
     `;
     const checkbox = li.querySelector("input");
     checkbox.addEventListener("change", () => hooks.onLayerToggle(def.key, checkbox.checked));
@@ -185,17 +204,17 @@ export function showDetail(dam) {
   // Capa (foto do Notion) com fallback gráfico na cor do uso.
   const hero = `
     <div class="ficha-hero">
-      <div class="hero-fallback">${heroSvg(usoColor)}</div>
+      <div class="hero-fallback">${heroDots(usoColor, p.height)}</div>
       ${(p.notion_foto || p.image) ? `<img src="${escapeHtml(p.notion_foto || p.image)}" alt="" loading="lazy"
             onerror="this.remove()" />` : ""}
     </div>`;
 
-  const chips = [`<span class="chip">${escapeHtml(p.country || "")}</span>`];
+  const chips = [];
   if (p.river) chips.push(`<span class="chip">${escapeHtml(p.river)}</span>`);
   chips.push(`<span class="chip uso" style="background:${usoColor};color:${usoInk}">${escapeHtml(USO_LABELS[uso] || uso)}</span>`);
 
   const facts = [];
-  const addFact = (k, v) => { if (v != null && v !== "") facts.push(`<div class="fact"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(v)}</div></div>`); };
+  const addFact = (k, v) => { if (v != null && v !== "") facts.push(`<div class="fact${k === "Altura" ? " lead" : ""}"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(v)}</div></div>`); };
   addFact("Altura", p.height != null ? `${fmtNumber(p.height)} m` : null);
   addFact("Ano", p.start_date);
   addFact("Albufeira", p.reservoir_area_ha != null ? `${fmtNumber(p.reservoir_area_ha)} ha` : null);
@@ -279,20 +298,31 @@ export function showDetail(dam) {
   document.getElementById("copy-id")?.addEventListener("click", (e) => copyId(p.dam_id, e.currentTarget));
 }
 
-function heroSvg(color) {
-  return `<svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stop-color="${color}" stop-opacity="0.10"/>
-        <stop offset="1" stop-color="${color}" stop-opacity="0.30"/>
-      </linearGradient>
-    </defs>
-    <rect width="400" height="150" fill="url(#g)"/>
-    <path d="M0 120 h400 v30 H0 z" fill="${color}" opacity="0.18"/>
-    <path d="M60 55 h70 l30 65 H30 z" fill="${color}" opacity="0.55"/>
-    <path d="M150 96 q30 -14 60 0 t60 0 t60 0" fill="none" stroke="${color}" stroke-width="4" opacity="0.5"/>
-  </svg>`;
+/**
+ * Perfil da barragem em matriz de pontos, à escala: a altura do paredão é
+ * proporcional a 140 m (a mais alta do país tem 132 m). Sem altura conhecida
+ * mostra só a água — não se inventa um paredão.
+ */
+function heroDots(color, height) {
+  const C = 48, R = 18, S = 8;
+  const h = Number(height) > 0 ? Math.max(1, Math.round(Math.min(Number(height), 140) / 140 * (R - 3))) : 0;
+  const top = R - 1 - h;
+  const waterTop = h ? top + Math.max(1, Math.round(h * 0.15)) : R - 3;
+  let dots = "";
+  for (let y = 0; y < R; y += 1) {
+    for (let x = 0; x < C; x += 1) {
+      const toe = 25 + Math.ceil((y - top) * 0.7);
+      let fill = "currentColor", op = 0.1;
+      if (h && y >= top && x >= 23 && x <= toe) op = 0.95;
+      else if (y >= waterTop && (!h || x < 23)) { fill = color; op = 0.9; }
+      else if (y === R - 1) op = 0.4;
+      dots += `<circle cx="${x * S + 4}" cy="${y * S + 4}" r="2.3" fill="${fill}" opacity="${op}"/>`;
+    }
+  }
+  return `<svg viewBox="0 0 ${C * S} ${R * S}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${dots}</svg>`;
 }
+
+function heroSvg(color) { return heroDots(color, 0); }
 
 function techText(p) {
   const lines = [
@@ -319,7 +349,7 @@ export function setRelated(rel) {
   if (plantNames.length) parts.push(`<div class="small"><strong>Centrais:</strong> ${plantNames.map(escapeHtml).join(", ")}</div>`);
   if (rel.nSubs) parts.push(`<div class="small"><strong>Subestações:</strong> ${rel.nSubs}</div>`);
   if (rel.nLines) parts.push(`<div class="small"><strong>Linhas elétricas:</strong> ${rel.nLines}</div>`);
-  box.innerHTML = `<div class="related-title">⚡ Rede relacionada (a âmbar no mapa)</div>${parts.join("")}`;
+  box.innerHTML = `<div class="related-title">Rede relacionada (a âmbar no mapa)</div>${parts.join("")}`;
 }
 
 export function setCurated(items) {
@@ -341,12 +371,12 @@ export function setCurated(items) {
       ${ressalva}
     </div>`;
   });
-  box.innerHTML = `<div class="related-title">🏚 Aldeias submersas e bairros ligados</div>${rows.join("")}`;
+  box.innerHTML = `<div class="related-title">Aldeias submersas e bairros ligados</div>${rows.join("")}`;
   box.hidden = false;
 }
 
 function copyId(text, btn) {
-  const done = () => { const o = btn.textContent; btn.textContent = "Copiado ✓"; setTimeout(() => { btn.textContent = o; }, 1500); };
+  const done = () => { const o = btn.textContent; btn.textContent = "Copiado"; setTimeout(() => { btn.textContent = o; }, 1500); };
   if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
   else fallbackCopy(text, done);
 }
@@ -381,7 +411,6 @@ export function showReservoir(p) {
     <div class="ficha-body">
       <h2 class="ficha-title">${escapeHtml(name)}</h2>
       <div class="chips">
-        <span class="chip">${escapeHtml(p.country || "")}</span>
         <span class="chip uso" style="background:${PALETTE.water}">Albufeira</span>
         ${usage ? `<span class="chip">${escapeHtml(usage)}</span>` : ""}
       </div>
@@ -432,7 +461,6 @@ export function showDgeg(p) {
     <div class="ficha-body">
       <h2 class="ficha-title">${escapeHtml(p.name || "Central hidroelétrica")}</h2>
       <div class="chips">
-        <span class="chip">PT</span>
         <span class="chip uso" style="background:#7a5c3e;color:#fff">DGEG</span>
       </div>
       ${facts.length ? `<div class="facts">${facts.join("")}</div>` : ""}
@@ -461,7 +489,7 @@ export function showCurated(p, coords) {
 
   const coordsTxt = Array.isArray(coords) ? `${coords[1].toFixed(5)}, ${coords[0].toFixed(5)}` : null;
   const aviso = p.ressalva
-    ? `<div class="aviso"><div class="aviso-title">⚠ Ressalva</div><p class="small">${escapeHtml(p.ressalva)}</p></div>` : "";
+    ? `<div class="aviso"><div class="aviso-title">Ressalva</div><p class="small">${escapeHtml(p.ressalva)}</p></div>` : "";
   const fonte = p.fonte ? `<p class="small muted">Fonte: ${escapeHtml(p.fonte)}</p>` : "";
   const geo = p.geocode ? `<p class="small muted">Localização geocodificada: ${escapeHtml(p.geocode)}</p>` : "";
   const notion = p.notion_url
