@@ -1,0 +1,66 @@
+{"obras": {
+ "caldeira": {
+  "texto": "Margarida Pinho Caldeira, «O destino dos bairros das barragens», FEUP, 2014",
+  "url": "https://repositorio-aberto.up.pt/bitstream/10216/74777/2/32291.pdf"
+ },
+ "moreira": {
+  "texto": "César Machado Moreira, «Hidroeléctrica do Cávado (1944-1966)», FAUP",
+  "url": "https://repositorio-aberto.up.pt/bitstream/10216/131987/2/441578.pdf"
+ },
+ "pereira": {
+  "texto": "André Pereira, «Aldeias submersas em Portugal», Análise Social 256, 2025",
+  "url": "https://scielo.pt/pdf/aso/n256/2182-2999-aso-256-e35626.pdf"
+ },
+ "aceredo": {
+  "texto": "Wikipédia (inglês), «Aceredo»",
+  "url": "https://en.wikipedia.org/wiki/Aceredo"
+ },
+ "lindoso": {
+  "texto": "Wikipédia (galego), «Encoro de Lindoso»",
+  "url": "https://gl.wikipedia.org/wiki/Encoro_de_Lindoso"
+ },
+ "romanico": {
+  "texto": "Rota do Românico, guia de Sobretâmega",
+  "url": "https://www.rotadoromanico.com/documents/737/40-Sobretamega-GuiaPT.pdf"
+ },
+ "vagamundos": {
+  "texto": "Vagamundos, «Visitar Vilarinho de Negrões»",
+  "url": "https://www.vagamundos.pt/visitar-vilarinho-de-negroes/"
+ }
+},
+"pontos": {
+ "bairros_notion/aguieira": {"provas": [["caldeira", 23, 41, "descreve o bairro"]], "confianca": "confirmado"},
+ "bairros_notion/alto-rabagao": {"provas": [["caldeira", 24, 42, "descreve o bairro"], ["moreira", 158, 160, "história do bairro de Pisões"]], "confianca": "confirmado"},
+ "bairros_notion/belver": {"provas": [["caldeira", 27, 45, "descreve o bairro"]], "confianca": "confirmado"},
+ "bairros_notion/bemposta": {"provas": [["caldeira", 28, 46, "descreve o bairro"]], "confianca": "confirmado"},
+ "bairros_notion/bouca": {"provas": [["caldeira", 30, 48, "descreve o bairro"]], "confianca": "confirmado"},
+ "bairros_notion/cabril": {"provas": [["caldeira", 31, 49, "descreve o bairro"]], "confianca": "confirmado"},
+ "bairros_notion/canicada": {"provas": [["caldeira", 34, 52, "descreve o bairro"], ["moreira", 124, 126, "diz que não houve um bairro como o de Salamonde, só algumas casas"]], "confianca": "provavel"},
+ "bairros_notion/castelo-de-bode": {"provas": [["caldeira", 37, 55, "descreve o bairro"]], "confianca": "confirmado"},
+ "bairros_notion/fratel": {"provas": [["caldeira", 39, 57, "descreve o bairro"]], "confianca": "confirmado"},
+ "bairros_notion/miranda-do-douro": {"provas": [["caldeira", 40, 58, "descreve o bairro"]], "confianca": "confirmado"},
+ "bairros_notion/paradela": {"provas": [["caldeira", 42, 60, "descreve o bairro"], ["moreira", 252, 254, "diz que não houve bairro definitivo"]], "confianca": "provavel"},
+ "bairros_notion/picote": {"provas": [["caldeira", 44, 62, "descreve o bairro"]], "confianca": "confirmado"},
+ "bairros_notion/pracana": {"provas": [["caldeira", 47, 65, "descreve o bairro"]], "confianca": "confirmado"},
+ "bairros_notion/salamonde": {"provas": [["caldeira", 48, 66, "descreve o bairro"], ["moreira", 101, 103, "escolha do local e projeto do bairro"]], "confianca": "confirmado"},
+ "bairros_notion/venda-nova": {"provas": [["caldeira", 51, 69, "descreve o bairro"], ["moreira", 71, 75, "história do bairro, junto à central de Vila Nova"]], "confianca": "confirmado"},
+ "bairros_notion/vilar": {"provas": [["caldeira", 53, 71, "descreve o bairro"]], "confianca": "confirmado"},
+ "submersos/vilarinho-da-furna": {"provas": [["pereira", 3, 2, "submersa em 1972"]]},
+ "submersos/aldeia-da-luz": {"provas": [["pereira", 2, 1, "submersa em 2002"]]},
+ "submersos/aceredo": {"provas": [["pereira", 15, 14, "submersa em 1992 pela barragem do Alto Lindoso"], ["aceredo", null, null, "submersa em 1992"]]},
+ "submersos/o-bao": {"provas": [["aceredo", null, null, "submersa em 1992, com o nome O Vao"], ["lindoso", null, null, "aldeia submersa, com o nome O Vao"]]},
+ "submersos/buscalque": {"provas": [["aceredo", null, null, "submersa em 1992"], ["lindoso", null, null, "aldeia submersa"]]},
+ "submersos/lantemil": {"provas": [["aceredo", null, null, "submersa em 1992"]]},
+ "submersos/a-relva": {"provas": [], "confianca": "por_verificar", "ressalva": "Não encontrei nenhuma fonte com este nome. As fontes sobre o Lindoso citam «A Reloeira», que pode ser esta aldeia. Coordenadas aproximadas."},
+ "submersos/breda": {"provas": [["pereira", 14, 13, "submersa pela barragem da Aguieira"]], "confianca": "confirmado", "ressalva": "Submersão confirmada; coordenadas aproximadas."},
+ "submersos/casais-do-zezere": {"provas": []},
+ "submersos/vilarinho-de-negroes": {"provas": [["vagamundos", null, null, "diz que a aldeia escapou à albufeira por um triz"]], "confianca": "por_verificar", "lat": 41.7375, "lon": -7.80139, "geocode": "Vilarinho de Negrões (https://pt.wikipedia.org/wiki/Vilarinho_de_Negrões)", "ressalva": "A aldeia existe e não ficou submersa: está numa península da albufeira. Só terrenos à volta podem ter sido alagados."},
+ "submersos_notion/vilarinho-de-negroes": {"provas": [["vagamundos", null, null, "diz que a aldeia escapou à albufeira por um triz"]], "confianca": "por_verificar", "lat": 41.7375, "lon": -7.80139, "geocode": "Vilarinho de Negrões (https://pt.wikipedia.org/wiki/Vilarinho_de_Negrões)", "ressalva": "A aldeia existe e não ficou submersa: está numa península da albufeira. Só terrenos à volta podem ter sido alagados."},
+ "submersos_notion/vila-de-canavezes": {"provas": [["romanico", 178, null, "diz que a ponte de Canaveses ficou submersa em 1988 pela barragem do Torrão"]], "barragem": "Torrão", "dam_id": "relation/19469700", "lat": 41.20167, "lon": -8.16278, "geocode": "Sobretâmega (https://pt.wikipedia.org/wiki/Sobretâmega)", "ressalva": "No Notion está ligada à barragem de Magos; as fontes indicam a do Torrão. Só a submersão da ponte está comprovada, não a de uma povoação. Coordenadas aproximadas."},
+ "submersos_notion/vidual-de-baixo": {"provas": [["pereira", 16, 15, "submersa em 1943 pela barragem de Santa Luzia"]]},
+ "submersos_notion/venda-nova": {"provas": [["pereira", 17, 16, "submersa em 1951 pela barragem da Venda Nova"]]},
+ "submersos_notion/foz-do-dao": {"provas": [["pereira", 15, 14, "submersa pela barragem da Aguieira"]]},
+ "submersos_notion/senhora-da-ribeira": {"provas": [["pereira", 14, 13, "submersa pela barragem da Aguieira"]], "confianca": "confirmado"},
+ "submersos_notion/vilar-da-veiga": {"provas": [["pereira", 16, 15, "submersa em 1954 pela barragem da Caniçada"]]},
+ "submersos_notion/aldeia-nova-do-ourique": {"provas": [["pereira", 16, 15, "submersa em 1972 pela barragem do Monte da Rocha"]], "confianca": "confirmado"}
+}}

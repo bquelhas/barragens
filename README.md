@@ -321,7 +321,7 @@ A camada de **povoados submersos** junta também uma lista **curada**
   (Copiar ID) e `<details>` de detalhes técnicos; destaca a albufeira e a
   **rede elétrica relacionada** (a âmbar), esbatendo o resto da rede.
 * **Pontos de interesse (património)**: camada curada (ex.: *Pousada de Picote*,
-  antiga casa da guarda da barragem). A lista edita-se em `scripts/config.py`
+  no bairro da barragem). A lista edita-se em `scripts/config.py`
   (`POIS`, com `osm`, `name`, `kind`, `descricao`, `dam_id`, `notion_url`) e a
   geometria real é obtida da API do OSM com `python scripts/build_pois.py`,
   que gera `data/pois.geojson` (sem Overpass).

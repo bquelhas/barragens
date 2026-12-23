@@ -19,11 +19,16 @@ def main():
     out = ["# 15 — Fontes de todos os dados", "",
            "Gerado por `scripts/fontes.py` a partir de `data/fontes.json`; editar o JSON, não este ficheiro.",
            f"Última revisão: {reg['revisto']}.", ""]
+    por_fazer = [f for f in reg["fontes"] if f.get("pendente")]
+    out += ["## Por esclarecer antes de divulgar o site", ""]
+    out += [f"- **{f['nome']}:** {f['pendente']}" for f in por_fazer] + [""]
     for f in reg["fontes"]:
         out += [f"## {f['nome']}", "", f"- **O que usamos:** {f['uso']}", f"- **Origem:** {f['url']}",
                 f"- **Licença:** {f['licenca']} ({ESTADO[f['estado']]})"]
         if f.get("recolha"):
             out.append(f"- **Recolha:** {f['recolha']}")
+        if f.get("pendente"):
+            out.append(f"- **POR FAZER:** {f['pendente']}")
         if f.get("nota"):
             out.append(f"- **Nota:** {f['nota']}")
         if f.get("ficheiros"):

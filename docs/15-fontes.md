@@ -3,6 +3,16 @@
 Gerado por `scripts/fontes.py` a partir de `data/fontes.json`; editar o JSON, não este ficheiro.
 Última revisão: 2026-12-23.
 
+## Por esclarecer antes de divulgar o site
+
+- **CNPGB / APA:** Dados públicos, mas sem licença de reutilização encontrada: confirmar com a APA.
+- **DGEG:** Dados públicos, mas sem licença de reutilização encontrada: confirmar com a DGEG.
+- **SIPA:** Pedir autorização para usar textos e imagens antes de divulgar o site.
+- **Arquitectura Aqui:** Pedir autorização para usar textos e imagens antes de divulgar o site.
+- **Webfototeca da DGT: índice:** Confirmar com a DGT as condições de uso das fotografias.
+- **Webfototeca da DGT: mosaicos:** Pedir autorização à DGT antes de divulgar o site.
+- **Esri World Imagery Wayback:** Confirmar os termos da Esri para um site público.
+
 ## OpenStreetMap
 
 - **O que usamos:** Barragens, albufeiras, açudes, centrais, rede elétrica, condutas e pontos de interesse; lugares que dão a posição de alguns bairros.
@@ -19,6 +29,7 @@ Gerado por `scripts/fontes.py` a partir de `data/fontes.json`; editar o JSON, n�
 - **Origem:** https://cnpgb.apambiente.pt/lista_barragens
 - **Licença:** Dados públicos; sem licença de reutilização identificada (**Licença por confirmar**)
 - **Recolha:** 2026-12-11
+- **POR FAZER:** Dados públicos, mas sem licença de reutilização encontrada: confirmar com a APA.
 - **Ficheiros:** `data/barragens_cnpgb.geojson`, `data/barragens_cnpbg.csv`, `data/cnpgb_fichas.json`
 - **Script:** `scripts/fetch_cnpbg.py`, `scripts/build_cnpgb_fichas.py`
 
@@ -37,6 +48,8 @@ Gerado por `scripts/fontes.py` a partir de `data/fontes.json`; editar o JSON, n�
 - **O que usamos:** Centrais hidroelétricas licenciadas.
 - **Origem:** https://servergeo.dgeg.gov.pt/arcgis/rest/services/Visualizadores/CH/FeatureServer
 - **Licença:** Serviço público; sem licença de reutilização identificada (**Licença por confirmar**)
+- **Recolha:** data não registada
+- **POR FAZER:** Dados públicos, mas sem licença de reutilização encontrada: confirmar com a DGEG.
 - **Ficheiros:** `data/dgeg_plants.geojson`
 - **Script:** `scripts/fetch_dgeg.py`
 
@@ -46,6 +59,7 @@ Gerado por `scripts/fontes.py` a partir de `data/fontes.json`; editar o JSON, n�
 - **Origem:** http://www.monumentos.gov.pt
 - **Licença:** Textos do SIPA; sem licença de reutilização identificada (**Licença por confirmar**)
 - **Recolha:** 2026-11-30
+- **POR FAZER:** Pedir autorização para usar textos e imagens antes de divulgar o site.
 - **Nota:** Obtido através da cópia pública https://monumentos.xyzbim.eu.
 - **Ficheiros:** `data/sipa.json`, `data/sipa.geojson`, `data/sipa_map.json`, `data/sipa_scope.json`
 - **Script:** `scripts/fetch_sipa.py`, `scripts/build_sipa_scope.py`
@@ -56,6 +70,7 @@ Gerado por `scripts/fontes.py` a partir de `data/fontes.json`; editar o JSON, n�
 - **Origem:** https://arquitecturaaqui.eu
 - **Licença:** Base de investigação; sem licença de reutilização identificada (**Licença por confirmar**)
 - **Recolha:** 2026-11-30
+- **POR FAZER:** Pedir autorização para usar textos e imagens antes de divulgar o site.
 - **Ficheiros:** `data/arquitectura_aqui.json`, `data/arquitectura_aqui.geojson`, `data/arquitectura_aqui_map.json`
 - **Script:** `scripts/fetch_arquitectura_aqui.py`
 
@@ -71,7 +86,7 @@ Gerado por `scripts/fontes.py` a partir de `data/fontes.json`; editar o JSON, n�
 
 ## Margarida Pinho Caldeira, «O destino dos bairros das barragens»
 
-- **O que usamos:** Posição de nove bairros, calculada a partir dos mapas da tese.
+- **O que usamos:** Comprova os 16 bairros e dá a posição de nove, calculada a partir dos mapas da tese.
 - **Origem:** https://repositorio-aberto.up.pt/handle/10216/74777
 - **Licença:** Dissertação de mestrado, Faculdade de Engenharia da Universidade do Porto, junho de 2014; acesso aberto, reprodução parcial com menção do autor (Citação bibliográfica)
 - **Recolha:** 2026-12-23
@@ -86,13 +101,45 @@ Gerado por `scripts/fontes.py` a partir de `data/fontes.json`; editar o JSON, n�
 - **Recolha:** 2026-12-23
 - **Nota:** Também o artigo do mesmo autor na revista CLARA: https://clararevue.ulb.be/CLARA/article/download/167/208/2056
 
+## André Pereira, «Aldeias submersas em Portugal»
+
+- **O que usamos:** Comprova dez aldeias submersas e o ano de várias.
+- **Origem:** https://doi.org/10.31447/35626
+- **Licença:** Análise Social, 60 (256), 2025, e35626; acesso aberto (Citação bibliográfica)
+- **Recolha:** 2026-12-23
+
+## Wikipédia
+
+- **O que usamos:** Aldeias do Lindoso (Aceredo, Buscalque, Lantemil, O Bao) e a posição aproximada de Vilarinho de Negrões e Canaveses.
+- **Origem:** https://en.wikipedia.org/wiki/Aceredo
+- **Licença:** CC BY-SA 4.0, autores da Wikipédia (Licença aberta)
+- **Recolha:** 2026-12-23
+- **Nota:** Também https://gl.wikipedia.org/wiki/Encoro_de_Lindoso.
+
+## Rota do Românico, guia de Sobretâmega
+
+- **O que usamos:** Comprova a submersão da ponte de Canaveses em 1988.
+- **Origem:** https://www.rotadoromanico.com/documents/737/40-Sobretamega-GuiaPT.pdf
+- **Licença:** © Rota do Românico; só citado (Citação bibliográfica)
+- **Recolha:** 2026-12-23
+
+## Vagamundos
+
+- **O que usamos:** Vilarinho de Negrões não ficou submersa.
+- **Origem:** https://www.vagamundos.pt/visitar-vilarinho-de-negroes/
+- **Licença:** © Vagamundos; só citado (Citação bibliográfica)
+- **Recolha:** 2026-12-23
+- **Nota:** Guia de viagem; convém uma fonte mais forte.
+
 ## Povoados submersos: fontes por caso
 
-- **O que usamos:** Dez povoados, cada um com a sua fonte e ressalva na ficha.
+- **O que usamos:** Dez povoados reunidos à mão. O que comprova cada um está na sua ficha.
 - **Origem:** https://github.com/bquelhas/barragens/blob/main/data/submersos.geojson
 - **Licença:** Compilação própria a partir de livros, imprensa e registos citados em cada caso (Do projeto)
 - **Recolha:** 2026-10-16
-- **Ficheiros:** `data/submersos.geojson`
+- **Nota:** A Relva e Casais do Zêzere não têm fonte que os comprove.
+- **Ficheiros:** `data/submersos.geojson`, `data/provas.json`
+- **Script:** `scripts/provas.py`
 
 ## Webfototeca da DGT: índice
 
@@ -100,6 +147,7 @@ Gerado por `scripts/fontes.py` a partir de `data/fontes.json`; editar o JSON, n�
 - **Origem:** https://geo5.dgterritorio.gov.pt/fototeca/
 - **Licença:** © DGT; sem licença de reutilização identificada para as fotografias (**Licença por confirmar**)
 - **Recolha:** 2026-12-11
+- **POR FAZER:** Confirmar com a DGT as condições de uso das fotografias.
 - **Nota:** As fotografias são pedidas ao servidor da DGT quando se abre a ficha.
 - **Ficheiros:** `data/fototeca`, `data/fototeca_meta.json`
 - **Script:** `scripts/fetch_fototeca.py`
@@ -110,6 +158,7 @@ Gerado por `scripts/fontes.py` a partir de `data/fontes.json`; editar o JSON, n�
 - **Origem:** https://geo5.dgterritorio.gov.pt/fototeca/
 - **Licença:** © DGT; **autorização por pedir** (**Licença por confirmar**)
 - **Recolha:** 2026-12-11
+- **POR FAZER:** Pedir autorização à DGT antes de divulgar o site.
 - **Nota:** Posição ajustada à ortofoto de 1995; erro mediano de 2,8 m (1985) e 4,0 m (1987).
 - **Ficheiros:** `data/historico`
 
@@ -126,6 +175,7 @@ Gerado por `scripts/fontes.py` a partir de `data/fontes.json`; editar o JSON, n�
 - **Origem:** https://livingatlas.arcgis.com/wayback/
 - **Licença:** © Esri e fornecedores; termos para site público por confirmar (**Licença por confirmar**)
 - **Recolha:** em direto
+- **POR FAZER:** Confirmar os termos da Esri para um site público.
 - **Ficheiros:** `data/wayback_releases.json`
 - **Script:** `scripts/fetch_wayback.py`
 

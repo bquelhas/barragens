@@ -14,3 +14,21 @@ test("todos os ficheiros de data/ têm fonte registada", () => {
 test("cada fonte diz o que é, de onde vem e a licença", () => {
   for (const f of reg) for (const k of ["nome", "uso", "url", "licenca", "estado"]) assert.ok(f[k], `${f.nome}: ${k}`);
 });
+
+test("cada aldeia ou bairro tem prova com ligação, ou diz que não tem", () => {
+  for (const f of ["submersos", "submersos_notion", "bairros_notion"]) {
+    for (const { properties: p } of JSON.parse(readFileSync(`data/${f}.geojson`, "utf8")).features) {
+      assert.ok(Array.isArray(p.provas), `${f}/${p.id}: falta em data/provas.json`);
+      if (p.confianca === "confirmado") assert.ok(p.provas.length, `${f}/${p.id}: confirmado sem prova`);
+      for (const s of p.provas) assert.match(s.url, /^https:/);
+    }
+  }
+});
+
+test("o ano, a altura e o nome de cada barragem têm fonte", () => {
+  for (const { properties: p } of JSON.parse(readFileSync("data/dams_pt.geojson", "utf8")).features) {
+    for (const [k, v] of [["ano", p.start_date], ["altura", p.height], ["nome", p.name]]) {
+      if (v) assert.ok(p.fontes[k]?.length, `${p.dam_id}: ${k} sem fonte`);
+    }
+  }
+});

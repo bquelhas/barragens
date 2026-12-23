@@ -115,6 +115,8 @@ def build(offline: bool) -> list[dict]:
                 "name": poi.get("name"),
                 "kind": poi.get("kind") or "património",
                 "descricao": poi.get("descricao"),
+                "fonte": poi.get("fonte"),
+                "fonte_url": poi.get("fonte_url"),
                 "country": poi.get("country") or None,
                 "dam_id": poi.get("dam_id") or None,
                 "notion_url": poi.get("notion_url") or None,

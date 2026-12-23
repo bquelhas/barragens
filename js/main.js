@@ -519,7 +519,7 @@ async function showSources() {
   const link = (u, t) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener">${escapeHtml(t)}</a>`;
   box.innerHTML = reg.fontes.filter((f) => f.nome !== "Este registo").map((f) =>
     `<p class="small"><strong>${link(f.url, f.nome)}</strong>. ${escapeHtml(f.uso)}
-     <span class="muted">${escapeHtml(f.licenca.replaceAll("**", ""))}.</span></p>`).join("");
+     <span class="muted">${escapeHtml(f.licenca.replaceAll("**", ""))}.</span>${f.pendente ? ` <strong>Por esclarecer:</strong> ${escapeHtml(f.pendente)}` : ""}</p>`).join("");
 }
 
 /** Ordena a lista pela distância a quem está a ver; a posição não sai do browser. */

@@ -47,6 +47,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import config  # noqa: E402
 import notion_ids  # noqa: E402
+import provas
 
 API_QUERY = "https://api.notion.com/v1/databases/{db}/query"
 NOTION_VERSION = "2022-06-28"
@@ -716,6 +717,7 @@ def emit(records: list[dict], cache: dict, allow_network: bool, dry_run: bool) -
         buckets[kind].append(build_feature(rec, geo, parent, anchored, prec,
                                            dam_id=dam_id, pais=pais))
 
+    fontes_pontos = json.loads((config.DATA_DIR / "provas.json").read_text(encoding="utf-8"))
     posicoes = config.DATA_DIR / "bairros_posicoes.json"
     if posicoes.exists():
         n = aplicar_posicoes(buckets[BAIRRO], json.loads(posicoes.read_text(encoding="utf-8")))
@@ -733,6 +735,8 @@ def emit(records: list[dict], cache: dict, allow_network: bool, dry_run: bool) -
                 log(f"[{kind}] aviso: 0 pontos novos — mantenho o ficheiro "
                     f"existente ({existentes}). Verifica o campo «{P_COORD}» na base.")
                 continue
+            n = provas.aplicar_provas(buckets[kind], fontes_pontos, fname.removesuffix(".geojson"))
+            log(f"[{kind}] {n} pontos com fonte comprovativa")
             write_geojson(config.DATA_DIR / fname, buckets[kind])
             escritos.append(fname)
         if escritos:

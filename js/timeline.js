@@ -5,6 +5,7 @@
 // =====================================================================
 
 import { DATA } from "./config.js";
+import { parsed } from "./sources.js";
 import { escapeHtml, fetchJson, fmtNumber, damTitle } from "./utils.js";
 
 /** Barragens com ano e capacidade, por ordem, com a soma até cada uma. */
@@ -16,7 +17,8 @@ export function growth(dams) {
     .sort((a, b) => a.f_ano - b.f_ano || b.capacidade_hm3 - a.capacidade_hm3)
     .map((p) => {
       sum += Number(p.capacidade_hm3);
-      return { id: p.dam_id, name: damTitle(p), year: p.f_ano, cap: Number(p.capacidade_hm3), sum };
+      return { id: p.dam_id, name: damTitle(p), year: p.f_ano, cap: Number(p.capacidade_hm3), sum,
+        src: (parsed(p.fontes, {}).ano || []).map((x) => (x === "osm" ? "OpenStreetMap" : "CNPGB")).join(" e ") || "sem fonte" };
     });
 }
 
@@ -144,7 +146,7 @@ export function initTimeline({ dams, count, onChange, onOpen }) {
   };
   chart.addEventListener("pointermove", (e) => {
     const s = nearest(e);
-    if (s) $("tl-values").textContent = `${s.name}, ${s.year}: ${fmtNumber(s.cap, s.cap < 10 ? 1 : 0)} hm³`;
+    if (s) $("tl-values").textContent = `${s.name}, ${s.year}: ${fmtNumber(s.cap, s.cap < 10 ? 1 : 0)} hm³ (capacidade: CNPGB; ano: ${s.src})`;
     else readout();
   });
   chart.addEventListener("pointerleave", readout);

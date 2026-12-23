@@ -35,6 +35,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import config  # noqa: E402
+import provas
 import geo  # noqa: E402
 import overpass  # noqa: E402
 import reservoir_links  # noqa: E402
@@ -962,6 +963,7 @@ def enrich_cnpgb(dams: list[dict]) -> int:
             dam["uso_fonte"] = f'CNPGB ({c.get("uso")})'
         if not dam.get("river") and c.get("rio"):
             dam["river"] = c["rio"]
+        dam["cnpgb_ficha"] = c
         dam["cnpgb"] = {
             "name": c.get("nome"),
             "height": c.get("altura_acima_fundacao_m"),
@@ -1010,6 +1012,9 @@ def write_dams(dams: list[dict]):
             "plant_power_mw": d.get("plant_power_mw"),
             "members": d.get("members", []),
         })
+        ficha = d.get("cnpgb_ficha")
+        props["cnpgb_url"] = (ficha or {}).get("fonte_url")
+        props["fontes"] = provas.fontes_barragem(props, tags, ficha)
         add_feature(features, d, props, simplify_and_round(d["point"], "dams"))
     write_layer("dams", features)
 

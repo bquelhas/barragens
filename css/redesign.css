@@ -238,3 +238,9 @@ body { font-size: 14px; -webkit-font-smoothing: antialiased; }
   #btn-timeline { right: auto; left: 8px; bottom: calc(var(--nav-h) + 8px); min-height: 38px; }
   #timeline { bottom: calc(var(--nav-h) + 54px); }
 }
+
+/* --------------------------------------------------- fonte de cada dado */
+.src { display: block; font-weight: 400; font-size: var(--fs-xs); color: var(--text-muted); }
+.src a, .sources dd a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+.proofs { margin: 4px 0; padding-left: 16px; }
+.proofs li { margin: 3px 0; }

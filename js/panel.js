@@ -2,6 +2,7 @@
 // Interface: gaveta (camadas/filtros/lista), legenda e ficha da barragem.
 // =====================================================================
 
+import { damSource, damSourcesHtml, proofsHtml, sourcesBox, srcLink } from "./sources.js";
 import { LAYERS, USO_COLORS, USO_LABELS, USO_ORDER, USO_INK, PALETTE,
          CONFIANCA_COLORS, CONFIANCA_LABELS, CONFIANCA_ORDER, GSW } from "./config.js";
 import { escapeHtml, fmtNumber, damTitle, bruteMapsUrl } from "./utils.js";
@@ -222,6 +223,9 @@ export function setLayerVisible(key, visible) {
 // Ficha da barragem
 // ---------------------------------------------------------------------
 
+/** Fonte por baixo de um valor da ficha. */
+const src = (html) => (html ? `<span class="src">${html}</span>` : "");
+
 export function showDetail(dam) {
   const p = dam.properties || {};
   const title = damTitle(p);
@@ -242,9 +246,9 @@ export function showDetail(dam) {
   chips.push(`<span class="chip uso" style="background:${usoColor};color:${usoInk}">${escapeHtml(USO_LABELS[uso] || uso)}</span>`);
 
   const facts = [];
-  const addFact = (k, v) => { if (v != null && v !== "") facts.push(`<div class="fact${k === "Altura" ? " lead" : ""}"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(v)}</div></div>`); };
-  addFact("Altura", p.height != null ? `${fmtNumber(p.height)} m` : null);
-  addFact("Ano", p.start_date);
+  const addFact = (k, v, s) => { if (v != null && v !== "") facts.push(`<div class="fact${k === "Altura" ? " lead" : ""}"><div class="k">${escapeHtml(k)}</div><div class="v">${escapeHtml(v)}${src(s)}</div></div>`); };
+  addFact("Altura", p.height != null ? `${fmtNumber(p.height)} m` : null, damSource(p, "altura"));
+  addFact("Ano", p.start_date, damSource(p, "ano"));
   addFact("Albufeira", p.reservoir_area_ha != null ? `${fmtNumber(p.reservoir_area_ha)} ha` : null);
   addFact("Potência", p.plant_power_mw != null ? `${fmtNumber(p.plant_power_mw)} MW` : null);
 
@@ -289,6 +293,8 @@ export function showDetail(dam) {
         <code id="dam-id">${escapeHtml(p.dam_id || "")}</code>
         <button class="btn block" id="copy-id" type="button">Copiar ID</button>
       </div>
+
+      ${damSourcesHtml(p)}
 
       <details class="tech">
         <summary>Detalhes técnicos</summary>
@@ -404,7 +410,7 @@ export function setRelated(rel) {
   if (plantNames.length) parts.push(`<div class="small"><strong>Centrais:</strong> ${plantNames.map(escapeHtml).join(", ")}</div>`);
   if (rel.nSubs) parts.push(`<div class="small"><strong>Subestações:</strong> ${rel.nSubs}</div>`);
   if (rel.nLines) parts.push(`<div class="small"><strong>Linhas elétricas:</strong> ${rel.nLines}</div>`);
-  box.innerHTML = `<div class="related-title">Rede relacionada (a âmbar no mapa)</div>${parts.join("")}`;
+  box.innerHTML = `<div class="related-title">Rede relacionada (a âmbar no mapa)</div>${parts.join("")}<div class="small muted">Fonte: OpenStreetMap</div>`;
 }
 
 export function setCurated(items) {
@@ -424,6 +430,7 @@ export function setCurated(items) {
       <strong>${escapeHtml(it.name || "—")}</strong>
       <span class="small muted">· ${escapeHtml(kind)}${label ? ` · ${escapeHtml(label)}` : ""}</span>${link}
       ${ressalva}
+      ${proofsHtml(it)}
     </div>`;
   });
   box.innerHTML = `<div class="related-title">Aldeias submersas e bairros ligados</div>${rows.join("")}`;
@@ -473,6 +480,7 @@ export function showReservoir(p) {
       ${p.dam_id
         ? `<button class="btn primary block" id="res-dam" type="button">Ver a barragem</button>`
         : `<p class="muted small">Sem barragem associada no OpenStreetMap.</p>`}
+      ${p.reservoir_id ? sourcesBox([["Nome, forma e área", srcLink(`https://www.openstreetmap.org/${p.reservoir_id}`, "OpenStreetMap")]]) : ""}
     </div>`;
   dom.detail.hidden = false;
   if (matchMedia("(max-width: 780px)").matches) setSheet("half");
@@ -494,6 +502,9 @@ export function showPoi(p) {
       <div class="chips"><span class="chip uso" style="background:${PALETTE.poi}">${escapeHtml(kind)}</span></div>
       ${p.descricao ? `<p>${escapeHtml(p.descricao)}</p>` : ""}
       ${notion}
+      ${sourcesBox([["Contorno do edifício", srcLink(`https://www.openstreetmap.org/${p.osm}`, "OpenStreetMap")],
+        ["Que edifício é", "indicado à mão, por confirmar"],
+        ...(p.fonte_url ? [["Descrição", srcLink(p.fonte_url, p.fonte)]] : [])])}
       <div class="ficha-footer">${links.join("")}</div>
     </div>`;
   dom.detail.hidden = false;
@@ -519,7 +530,7 @@ export function showDgeg(p) {
         <span class="chip uso" style="background:#7a5c3e;color:#fff">DGEG</span>
       </div>
       ${facts.length ? `<div class="facts">${facts.join("")}</div>` : ""}
-      <p class="small muted">Fonte: DGEG — centrais hidroelétricas licenciadas.</p>
+      ${sourcesBox([["Todos os dados", srcLink("https://servergeo.dgeg.gov.pt/arcgis/rest/services/Visualizadores/CH/FeatureServer", "DGEG, centrais licenciadas")]])}
     </div>`;
   dom.detail.hidden = false;
   if (matchMedia("(max-width: 780px)").matches) setSheet("half");
@@ -545,11 +556,14 @@ export function showCurated(p, coords) {
   const coordsTxt = Array.isArray(coords) ? `${coords[1].toFixed(5)}, ${coords[0].toFixed(5)}` : null;
   const aviso = p.ressalva
     ? `<div class="aviso"><div class="aviso-title">Ressalva</div><p class="small">${escapeHtml(p.ressalva)}</p></div>` : "";
-  const fonte = p.fonte ? `<p class="small muted">Fonte: ${escapeHtml(p.fonte)}</p>` : "";
+  // Referências antigas em texto solto: não contam como prova.
+  const fonte = `<div class="related-box sources"><div class="related-title">O que comprova este ponto</div>${proofsHtml(p)}
+    ${p.fonte && !p.notion_url ? `<p class="small muted">Referência indicada, por verificar: ${escapeHtml(p.fonte)}</p>` : ""}
+    ${p.notion_url ? `<p class="small muted">Registado no ${srcLink(p.notion_url, "Notion do projeto")}</p>` : ""}</div>`;
   // «Nome (https://…)»: a fonte da posição fica clicável.
-  const src = /^(.*) \((https:\/\/[^)\s]+)\)$/.exec(p.geocode || "");
-  const geo = src
-    ? `<p class="small muted">Localização: ${escapeHtml(src[1])} (<a href="${escapeHtml(src[2])}" target="_blank" rel="noopener">fonte</a>)</p>`
+  const where = /^(.*) \((https:\/\/[^)\s]+)\)$/.exec(p.geocode || "");
+  const geo = where
+    ? `<p class="small muted">Localização: ${escapeHtml(where[1])} (<a href="${escapeHtml(where[2])}" target="_blank" rel="noopener">fonte</a>)</p>`
     : p.geocode ? `<p class="small muted">Localização: ${escapeHtml(p.geocode)}</p>` : "";
   const notion = p.notion_url
     ? `<a class="btn notion block" href="${escapeHtml(p.notion_url)}" target="_blank" rel="noopener">Ver no Notion</a>` : "";
@@ -594,7 +608,7 @@ export function showAA(p) {
       ${p.description ? `<p class="small">${escapeHtml(p.description)}</p>` : ""}
       ${link}
       ${p.dam_id ? `<button class="btn block" id="aa-dam" type="button">Ver a barragem</button>` : ""}
-      <p class="small muted">Fonte: Arquitectura Aqui — equipamentos de uso coletivo, 1939–1985.</p>
+      ${sourcesBox([["Todos os dados", srcLink(p.url, "Arquitectura Aqui, registo " + (p.id ?? ""))]])}
     </div>`;
   dom.detail.hidden = false;
   if (matchMedia("(max-width: 780px)").matches) setSheet("half");
@@ -626,7 +640,7 @@ export function showSipa(p) {
       ${link}
       ${p.official_url ? `<a class="btn block" href="${escapeHtml(p.official_url)}" target="_blank" rel="noopener">Página oficial SIPA</a>` : ""}
       ${p.dam_id ? `<button class="btn block" id="sipa-dam" type="button">Ver a barragem</button>` : ""}
-      <p class="small muted">Fonte: SIPA / DGPC. Dados via espelho XYZ BIM; confirmar no SIPA oficial.</p>
+      ${sourcesBox([["Todos os dados", `SIPA, registo ${srcLink(p.official_url || `http://www.monumentos.gov.pt/Site/APP_PagesUser/SIPA.aspx?id=${p.id}`, p.id ?? "")}, pela ${srcLink(p.url, "cópia XYZ BIM")}`]])}
     </div>`;
   dom.detail.hidden = false;
   if (matchMedia("(max-width: 780px)").matches) setSheet("half");

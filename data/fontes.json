@@ -41,7 +41,8 @@
    "script": [
     "scripts/fetch_cnpbg.py",
     "scripts/build_cnpgb_fichas.py"
-   ]
+   ],
+   "pendente": "Dados públicos, mas sem licença de reutilização encontrada: confirmar com a APA."
   },
   {
    "nome": "SNIRH / APA",
@@ -70,7 +71,9 @@
    ],
    "script": [
     "scripts/fetch_dgeg.py"
-   ]
+   ],
+   "pendente": "Dados públicos, mas sem licença de reutilização encontrada: confirmar com a DGEG.",
+   "recolha": "data não registada"
   },
   {
    "nome": "SIPA",
@@ -89,7 +92,8 @@
    "script": [
     "scripts/fetch_sipa.py",
     "scripts/build_sipa_scope.py"
-   ]
+   ],
+   "pendente": "Pedir autorização para usar textos e imagens antes de divulgar o site."
   },
   {
    "nome": "Arquitectura Aqui",
@@ -105,7 +109,8 @@
    ],
    "script": [
     "scripts/fetch_arquitectura_aqui.py"
-   ]
+   ],
+   "pendente": "Pedir autorização para usar textos e imagens antes de divulgar o site."
   },
   {
    "nome": "Notion do projeto",
@@ -130,7 +135,7 @@
   },
   {
    "nome": "Margarida Pinho Caldeira, «O destino dos bairros das barragens»",
-   "uso": "Posição de nove bairros, calculada a partir dos mapas da tese.",
+   "uso": "Comprova os 16 bairros e dá a posição de nove, calculada a partir dos mapas da tese.",
    "url": "https://repositorio-aberto.up.pt/handle/10216/74777",
    "licenca": "Dissertação de mestrado, Faculdade de Engenharia da Universidade do Porto, junho de 2014; acesso aberto, reprodução parcial com menção do autor",
    "estado": "citacao",
@@ -150,14 +155,53 @@
    "nota": "Também o artigo do mesmo autor na revista CLARA: https://clararevue.ulb.be/CLARA/article/download/167/208/2056"
   },
   {
+   "nome": "André Pereira, «Aldeias submersas em Portugal»",
+   "uso": "Comprova dez aldeias submersas e o ano de várias.",
+   "url": "https://doi.org/10.31447/35626",
+   "licenca": "Análise Social, 60 (256), 2025, e35626; acesso aberto",
+   "estado": "citacao",
+   "recolha": "2026-12-23"
+  },
+  {
+   "nome": "Wikipédia",
+   "uso": "Aldeias do Lindoso (Aceredo, Buscalque, Lantemil, O Bao) e a posição aproximada de Vilarinho de Negrões e Canaveses.",
+   "url": "https://en.wikipedia.org/wiki/Aceredo",
+   "licenca": "CC BY-SA 4.0, autores da Wikipédia",
+   "estado": "aberta",
+   "recolha": "2026-12-23",
+   "nota": "Também https://gl.wikipedia.org/wiki/Encoro_de_Lindoso."
+  },
+  {
+   "nome": "Rota do Românico, guia de Sobretâmega",
+   "uso": "Comprova a submersão da ponte de Canaveses em 1988.",
+   "url": "https://www.rotadoromanico.com/documents/737/40-Sobretamega-GuiaPT.pdf",
+   "licenca": "© Rota do Românico; só citado",
+   "estado": "citacao",
+   "recolha": "2026-12-23"
+  },
+  {
+   "nome": "Vagamundos",
+   "uso": "Vilarinho de Negrões não ficou submersa.",
+   "url": "https://www.vagamundos.pt/visitar-vilarinho-de-negroes/",
+   "licenca": "© Vagamundos; só citado",
+   "estado": "citacao",
+   "recolha": "2026-12-23",
+   "nota": "Guia de viagem; convém uma fonte mais forte."
+  },
+  {
    "nome": "Povoados submersos: fontes por caso",
-   "uso": "Dez povoados, cada um com a sua fonte e ressalva na ficha.",
+   "uso": "Dez povoados reunidos à mão. O que comprova cada um está na sua ficha.",
    "url": "https://github.com/bquelhas/barragens/blob/main/data/submersos.geojson",
    "licenca": "Compilação própria a partir de livros, imprensa e registos citados em cada caso",
    "estado": "propria",
    "recolha": "2026-10-16",
    "ficheiros": [
-    "submersos.geojson"
+    "submersos.geojson",
+    "provas.json"
+   ],
+   "nota": "A Relva e Casais do Zêzere não têm fonte que os comprove.",
+   "script": [
+    "scripts/provas.py"
    ]
   },
   {
@@ -174,7 +218,8 @@
    ],
    "script": [
     "scripts/fetch_fototeca.py"
-   ]
+   ],
+   "pendente": "Confirmar com a DGT as condições de uso das fotografias."
   },
   {
    "nome": "Webfototeca da DGT: mosaicos",
@@ -186,7 +231,8 @@
    "nota": "Posição ajustada à ortofoto de 1995; erro mediano de 2,8 m (1985) e 4,0 m (1987).",
    "ficheiros": [
     "historico"
-   ]
+   ],
+   "pendente": "Pedir autorização à DGT antes de divulgar o site."
   },
   {
    "nome": "Ortofotos da DGT",
@@ -208,7 +254,8 @@
    ],
    "script": [
     "scripts/fetch_wayback.py"
-   ]
+   ],
+   "pendente": "Confirmar os termos da Esri para um site público."
   },
   {
    "nome": "Wikimedia Commons",
