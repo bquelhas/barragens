@@ -532,7 +532,7 @@ def geocode_precision(geo: dict | None) -> str:
 def aplicar_posicoes(features: list[dict], posicoes: dict) -> int:
     """Troca a posição ancorada na barragem pela do lugar identificado no OSM.
 
-    `data/bairros_posicoes.json` é escrito à mão ({id: lat, lon, nome, osm}).
+    `data/bairros_posicoes.json` é escrito à mão ({id: lat, lon, nome, osm ou fonte, ressalva}).
     Um ponto com coordenadas próprias no Notion não é alterado.
     """
     n = 0
@@ -543,9 +543,11 @@ def aplicar_posicoes(features: list[dict], posicoes: dict) -> int:
             continue
         f["geometry"] = {"type": "Point", "coordinates": [pos["lon"], pos["lat"]]}
         p.pop("ancorado")
-        p["geocode"] = f"{pos['nome']} (OpenStreetMap {pos['osm']})"
+        origem = f"OpenStreetMap {pos['osm']}" if pos.get("osm") else pos["fonte"]
+        p["geocode"] = f"{pos['nome']} ({origem})"
         p["geocode_prec"] = "lugar"
-        p["ressalva"] = f"Posição do lugar «{pos['nome']}» no OpenStreetMap — confirmar."
+        p["ressalva"] = pos.get("ressalva") or (
+            f"Posição do lugar «{pos['nome']}» no OpenStreetMap — confirmar.")
         n += 1
     return n
 
