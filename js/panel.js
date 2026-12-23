@@ -158,13 +158,41 @@ function buildUsoFilters() {
 function wireFilters() {
   dom.filterCountry?.addEventListener("change", readFilters);
   dom.filterNotion?.addEventListener("change", readFilters);
+  for (const id of ["filter-decada", "filter-altura", "filter-rio"]) {
+    document.getElementById(id)?.addEventListener("change", readFilters);
+  }
+  document.getElementById("filter-clear")?.addEventListener("click", () => {
+    for (const id of ["filter-decada", "filter-altura", "filter-rio"]) document.getElementById(id).value = "";
+    document.querySelectorAll("#filter-uso input").forEach((i) => { i.checked = true; });
+    readFilters();
+  });
 }
 
 function readFilters() {
   const usos = USO_ORDER.filter((u) => document.getElementById(`uso-${USO_ORDER.indexOf(u)}`)?.checked);
   currentFilters = { country: dom.filterCountry?.value || "all", usos, onlyNotion: dom.filterNotion.checked };
+  const [de, ate] = (document.getElementById("filter-decada").value || "").split("-").map(Number);
+  if (de) currentFilters.anoMin = de;
+  if (yearMax != null || ate) currentFilters.anoMax = Math.min(yearMax ?? 9999, ate || 9999);
+  currentFilters.alturaMin = Number(document.getElementById("filter-altura").value) || 0;
+  currentFilters.rio = document.getElementById("filter-rio").value;
   renderLegend(usos);
   hooks.onFiltersChange(currentFilters);
+}
+
+let yearMax = null;
+/** Linha do tempo: só barragens concluídas até este ano (null desliga). */
+export function setYearMax(year) { yearMax = year; readFilters(); }
+export function getFilters() { return currentFilters; }
+
+/** Rios com pelo menos duas barragens, por ordem alfabética. */
+export function fillRivers(dams) {
+  const n = new Map();
+  for (const d of dams) { const r = d.properties.river; if (r) n.set(r, (n.get(r) || 0) + 1); }
+  const sel = document.getElementById("filter-rio");
+  for (const [r, c] of [...n].filter(([, c]) => c > 1).sort((a, b) => a[0].localeCompare(b[0], "pt"))) {
+    sel.add(new Option(`${r} (${c})`, r));
+  }
 }
 
 /** Legenda compacta: só as categorias de uso ativas + rede relacionada/Notion. */
@@ -225,27 +253,6 @@ export function showDetail(dam) {
     ? `<a class="btn block" href="${escapeHtml(bruteMapsUrl(p, lng, lat))}" target="_blank" rel="noopener">Abrir no brute maps</a>` : "";
   const notionBtn = p.notion_url
     ? `<a class="btn notion block" href="${escapeHtml(p.notion_url)}" target="_blank" rel="noopener">Ver no Notion</a>` : "";
-  const aa = p.arquitectura || [];
-  const aaBox = aa.length ? `<div class="related-box">
-      <div class="related-title">Arquitectura Aqui · equipamentos na região</div>
-      ${aa.map((it) => `<div class="aa-item">
-        ${it.image ? `<img src="${escapeHtml(it.image)}" alt="" loading="lazy" />` : ""}
-        <div><a href="${escapeHtml(it.url || "#")}" target="_blank" rel="noopener">${escapeHtml(it.name)}</a>
-        ${it.date ? `<span class="small muted"> · ${escapeHtml(it.date)}</span>` : ""}</div>
-      </div>`).join("")}
-      <div class="small muted">Fonte: <a href="https://arquitecturaaqui.eu" target="_blank" rel="noopener">Arquitectura Aqui</a> (equipamentos de uso coletivo, 1939–1985).</div>
-    </div>` : "";
-  const sipa = p.sipa || [];
-  const sipaBox = sipa.length ? `<div class="related-box">
-      <div class="related-title">Património (SIPA) · na região</div>
-      ${sipa.map((it) => `<div class="aa-item">
-        <div><a href="${escapeHtml(it.url || it.official_url || "#")}" target="_blank" rel="noopener">${escapeHtml(it.name)}</a>
-        ${it.type ? `<span class="small muted"> · ${escapeHtml(it.type)}</span>` : ""}
-        ${it.match ? `<span class="small muted"> · ${escapeHtml(it.match)}${it.distance_km != null ? ` ${fmtNumber(it.distance_km, 1)} km` : ""}</span>` : ""}
-        ${it.protection ? `<div class="small muted">${escapeHtml(it.protection)}</div>` : ""}</div>
-      </div>`).join("")}
-      <div class="small muted">Fonte: SIPA / DGPC · registos por nome ou proximidade (≤5 km).</div>
-    </div>` : "";
   const resumo = p.notion_resumo ? `<p class="muted">${escapeHtml(p.notion_resumo)}</p>` : "";
 
   const links = [];
@@ -267,11 +274,12 @@ export function showDetail(dam) {
       ${p.reservoir_name ? `<p class="small muted">Albufeira: ${escapeHtml(p.reservoir_name)}</p>` : ""}
       ${notionBtn}
       ${bruteBtn}
+      <div id="detail-storage"></div>
+      <div id="detail-tech" hidden></div>
       <button id="detail-images-jump" class="btn block detail-images-jump" type="button" hidden></button>
       <div id="detail-history" hidden></div>
       <div id="detail-commons" hidden></div>
-      ${aaBox}
-      ${sipaBox}
+      <div id="detail-heritage"></div>
       <div id="detail-related" class="related-box"><span class="muted small">A procurar rede elétrica relacionada…</span></div>
       <div id="detail-curated" class="curated-box" hidden></div>
 
@@ -313,6 +321,60 @@ function heroProfile(color, height) {
   return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
     <path d="M0 ${water}H${h ? x : W}V${base}H0z" fill="${color}"/>${wall}
     <path d="M0 ${base + .5}H${W}" stroke="currentColor" opacity=".45"/></svg>`;
+}
+
+export function setStorage(html) {
+  const box = document.getElementById("detail-storage");
+  if (box) box.innerHTML = html;
+}
+
+export function setHeritage(p) {
+  const box = document.getElementById("detail-heritage");
+  if (!box) return;
+  const aa = p.arquitectura || [];
+  const aaBox = aa.length ? `<div class="related-box">
+      <div class="related-title">Arquitectura Aqui · equipamentos na região</div>
+      ${aa.map((it) => `<div class="aa-item">
+        ${it.image ? `<img src="${escapeHtml(it.image)}" alt="" loading="lazy" />` : ""}
+        <div><a href="${escapeHtml(it.url || "#")}" target="_blank" rel="noopener">${escapeHtml(it.name)}</a>
+        ${it.date ? `<span class="small muted"> · ${escapeHtml(it.date)}</span>` : ""}</div>
+      </div>`).join("")}
+      <div class="small muted">Fonte: <a href="https://arquitecturaaqui.eu" target="_blank" rel="noopener">Arquitectura Aqui</a> (equipamentos de uso coletivo, 1939–1985).</div>
+    </div>` : "";
+  const sipa = p.sipa || [];
+  const sipaBox = sipa.length ? `<div class="related-box">
+      <div class="related-title">Património (SIPA) · na região</div>
+      ${sipa.map((it) => `<div class="aa-item">
+        <div><a href="${escapeHtml(it.url || it.official_url || "#")}" target="_blank" rel="noopener">${escapeHtml(it.name)}</a>
+        ${it.type ? `<span class="small muted"> · ${escapeHtml(it.type)}</span>` : ""}
+        ${it.match ? `<span class="small muted"> · ${escapeHtml(it.match)}${it.distance_km != null ? ` ${fmtNumber(it.distance_km, 1)} km` : ""}</span>` : ""}
+        ${it.protection ? `<div class="small muted">${escapeHtml(it.protection)}</div>` : ""}</div>
+      </div>`).join("")}
+      <div class="small muted">Fonte: SIPA / DGPC · registos por nome ou proximidade (≤5 km).</div>
+    </div>` : "";
+  box.innerHTML = aaBox + sipaBox;
+}
+
+/** Dados do registo oficial (CNPGB); só as grandes barragens têm ficha. */
+export function setFichaTecnica(f) {
+  const box = document.getElementById("detail-tech");
+  if (!box || !f) return;
+  const n = (v, unit, dec = 0) => (v == null ? null : `${fmtNumber(v, Number.isInteger(v) ? 0 : dec)} ${unit}`);
+  const m3 = (v) => (v == null ? null : v >= 1e6 ? `${fmtNumber(v / 1e6, 2)} milhões m³` : `${fmtNumber(v)} m³`);
+  const rows = [
+    ["Tipo", f.tipo], ["Uso", f.uso], ["Capacidade", n(f.capacidade_hm3, "hm³", 2)],
+    ["Coroamento", n(f.coroamento_m, "m", 1)], ["Volume de betão", m3(f.volume_betao_m3)],
+    ["Volume de aterro", m3(f.volume_aterro_m3)], ["Volume de alvenaria", m3(f.volume_alvenaria_m3)],
+    ["Fundação", f.fundacao], ["Descarregador", f.descarregador],
+    ["Caudal máximo", n(f.descarregador_m3s, "m³/s", 1)], ["Turbinas", f.turbinas],
+    ["Energia média anual", n(f.energia_gwh, "GWh", 1)], ["Projeto", f.projectista],
+    ["Ano do projeto", f.ano_projecto], ["Construção", f.construtor], ["Dono da obra", f.dono],
+    ["Concelho", f.concelho],
+  ].filter(([, v]) => v != null && v !== "");
+  box.innerHTML = `<div class="related-box"><div class="related-title">Ficha técnica</div>
+    <dl class="tech-list">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join("")}</dl>
+    <div class="small muted">Fonte: <a href="${escapeHtml(f.url)}" target="_blank" rel="noopener">CNPGB / APA</a></div></div>`;
+  box.hidden = false;
 }
 
 function heroSvg(color) { return heroProfile(color, 0); }

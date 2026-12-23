@@ -211,7 +211,9 @@ function removeLayer(map, layerId, sourceId) {
 
 function addLayer(map, layerId, sourceId, spec) {
   removeLayer(map, layerId, sourceId);
-  if (!spec || !map.isStyleLoaded()) return false;
+  // `isStyleLoaded()` só é verdade com todas as fontes carregadas; se o estilo
+  // ainda não existir, `addSource` falha e quem chama volta a tentar.
+  if (!spec) return false;
   try {
     if (spec.image) {
       map.addSource(sourceId, {
@@ -791,10 +793,24 @@ export function orthoYear() {
 /** Etiqueta da fonte ativa, usada como `source` nos desenhos OSM/OHM. */
 export function orthoSourceLabel() {
   const info = infoFor(state.year);
-  if (!info) return "Águas Represadas";
-  if (info.kind === "dgt") return `Águas Represadas; ortofoto DGT ${info.year}`;
-  if (info.kind === "wayback") return `Águas Represadas; World Imagery Wayback ${info.wayback.date}`;
-  return `Águas Represadas; imagem histórica ${info.hist?.titulo || info.year || ""}`.trim();
+  if (!info) return "Barragens";
+  if (info.kind === "dgt") return `Barragens; ortofoto DGT ${info.year}`;
+  if (info.kind === "wayback") return `Barragens; World Imagery Wayback ${info.wayback.date}`;
+  return `Barragens; imagem histórica ${info.hist?.titulo || info.year || ""}`.trim();
+}
+
+/** «Antes e depois»: imagem histórica de um lado, ortofoto mais recente do outro. */
+export function compareWith(histId) {
+  setYear(`hist:${histId}`);
+  state.yearB = String(SERIES[SERIES.length - 1].year);
+  setCompare(true);
+  const cantos = HIST.byId.get(histId)?.cantos;
+  if (cantos) {
+    const x = cantos.map((c) => c[0]), y = cantos.map((c) => c[1]);
+    const cam = state.map.cameraForBounds([[Math.min(...x), Math.min(...y)], [Math.max(...x), Math.max(...y)]], { padding: 40 });
+    // Abaixo do zoom mínimo as imagens não são desenhadas.
+    state.map.easeTo({ center: cam.center, zoom: Math.max(cam.zoom, ORTHO.minzoom + 0.1), duration: 800 });
+  }
 }
 
 /** Desligar a comparação antes de desenhar (o desenho só existe no mapa A). */

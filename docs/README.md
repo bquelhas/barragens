@@ -1,6 +1,6 @@
-# Documentação — Águas Represadas
+# Documentação — Barragens
 
-Documentação técnica do projeto **Águas Represadas**: mapa interativo de
+Documentação técnica do projeto **Barragens**: mapa interativo de
 barragens, albufeiras e infraestruturas associadas de **Portugal e Espanha**,
 com dados do **OpenStreetMap (OSM)**, site estático publicado no **GitHub
 Pages**.

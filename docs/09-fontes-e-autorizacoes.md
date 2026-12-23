@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | OpenStreetMap | Integrado | Mapa e fichas |
 | Notion | Integrado | Ficha e filtro “Só com página Notion” |
-| SNIRH/APA | Removido a pedido | — |
+| SNIRH/APA | Integrado: volume mensal desde 2001, por espelho público em CSV (sem licença declarada) | Linha do tempo e ficha |
 | NASA POWER (MERRA-2) | Removido a pedido | — |
 | CNPGB/APA | Integrado (fichas técnicas locais, 173 registos) | Ano/altura nas fichas |
 | DGEG | Integrado | Camada “Centrais licenciadas (DGEG)” |

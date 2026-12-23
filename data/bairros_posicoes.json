@@ -1,0 +1,8 @@
+{
+  "picote": {"lat": 41.38642, "lon": -6.35338, "nome": "Barrocal do Douro", "osm": "node/5164967917"},
+  "canicada": {"lat": 41.65275, "lon": -8.23898, "nome": "Bairro da EDP", "osm": "node/9333496591"},
+  "bouca": {"lat": 39.85843, "lon": -8.22614, "nome": "Bairro da Bouçã", "osm": "node/8353712646"},
+  "fratel": {"lat": 39.53721, "lon": -7.79676, "nome": "Bairro do Fratel", "osm": "node/13063839799"},
+  "pracana": {"lat": 39.56522, "lon": -7.8181, "nome": "Barragem da Pracana", "osm": "node/12466024012"},
+  "alto-rabagao": {"lat": 41.7403, "lon": -7.86752, "nome": "Pisões", "osm": "node/1687046761"}
+}

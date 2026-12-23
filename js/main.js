@@ -2,6 +2,7 @@
 // Ponto de entrada: cria o mapa, carrega os dados e liga a interface.
 // =====================================================================
 
+import * as timeline from "./timeline.js";
 import { MAP, DATA, LAYERS, USO_ORDER, PROJECT, STORAGE } from "./config.js";
 import { fetchJson } from "./utils.js";
 // MapLibre 6 é ESM (o 6.x já não publica UMD). O global fica disponível para o
@@ -20,10 +21,6 @@ window.maplibregl = maplibregl;
 let map;
 let manifest = null;
 let notion = {};
-let arquitectura = {};
-let arquitecturaMap = {};
-let sipa = {};
-let sipaMap = {};
 let lastGenerated = null;
 let lastNotionUpdated = null;
 let lastArquitecturaUpdated = null;
@@ -197,26 +194,19 @@ async function shareView() {
 async function boot() {
   // Nome/subtítulo a partir da configuração.
   document.getElementById("brand-name").textContent = PROJECT.name;
-  document.getElementById("brand-sub").textContent = "Portugal";
   document.title = PROJECT.name;
 
   applyTheme(currentTheme(), { restyle: false });
 
-  const [manifestData, notionData, arquitecturaData, arquitecturaMapData,
-    sipaData, sipaMapData] = await Promise.all([
+  const [manifestData, notionData] = await Promise.all([
     fetchJson(DATA.manifest, null),
     fetchJson(DATA.notion, {}),
-    fetchJson(DATA.arquitectura, {}),
-    fetchJson(DATA.arquitecturaMap, {}),
-    fetchJson(DATA.sipa, {}),
-    fetchJson(DATA.sipaMap, {}),
   ]);
   manifest = manifestData;
   notion = notionData || {};
-  arquitectura = arquitecturaData || {};
-  arquitecturaMap = arquitecturaMapData || {};
-  sipa = sipaData || {};
-  sipaMap = sipaMapData || {};
+  // Os dados seguem já, em paralelo, enquanto o mapa base arranca.
+  layers.prime({ manifest, notion });
+  for (const l of LAYERS) if (l.default) layers.preloadLayerData(l.key);
   lastGenerated = manifest?.generated_at || null;
   lastNotionUpdated = manifest?.notion_updated_at || null;
   lastArquitecturaUpdated = manifest?.arquitectura_updated_at || null;
@@ -265,7 +255,7 @@ async function boot() {
 async function onMapReady(initial) {
   panel.initPanel({
     map, manifest,
-    onFiltersChange: (f) => { layers.applyFilters(f); discover.refreshList(); writeHash(); },
+    onFiltersChange: (f) => { layers.applyFilters(f); discover.refreshList(); writeHash(); document.dispatchEvent(new CustomEvent("filterschange")); },
     onLayerToggle: (key, visible) => { layers.setVisibility(key, visible); panel.setLayerVisible(key, visible); },
     onListSort: (field) => discover.setSort(field),
     onListShow: () => discover.refreshList(),
@@ -276,7 +266,7 @@ async function onMapReady(initial) {
     onSelectReservoir: (item) => openReservoir(item),
   });
   await createBase();
-  layers.init({ map, manifest, notion, arquitectura, arquitecturaMap, sipa, sipaMap });
+  layers.init({ map, manifest, notion });
   demoteContours();
   // Estado inicial do relevo: 2D (curvas) por omissão; se o URL/gesto já vier
   // inclinado, o syncReliefMode abaixo trata do 3D.
@@ -291,11 +281,18 @@ async function onMapReady(initial) {
   layers.preloadLayerData("submersos");
   layers.preloadLayerData("bairros");
 
-  const defaults = LAYERS.filter((l) => l.default).map((l) => l.key);
-  for (const key of defaults) await layers.ensureLayer(key);
+  const filters = panel.getFilters();
+  await layers.ensureLayer("dams");
+  layers.applyFilters(filters);
+  document.getElementById("loading").hidden = true;
+  for (const l of LAYERS) {
+    if (!l.default || l.key === "dams") continue;
+    await layers.ensureLayer(l.key);
+    layers.applyFilters(filters);
+  }
 
   search.setData(layers.allDams(), layers.allReservoirs());
-  layers.applyFilters({ country: "all", usos: [...USO_ORDER], onlyNotion: true });
+  panel.fillRivers(layers.allDams());
   layers.demoteBelowBase3D();
   // Geometria 3D opcional (data/dams_3d.geojson): silenciosa se não existir.
   // Não bloqueia o arranque: a camada entra quando o ficheiro estiver lido.
@@ -351,16 +348,7 @@ async function checkForUpdates() {
     manifest = fresh;
     notion = (await fetchJson(`${DATA.notion}?t=${Date.now()}`, {})) || {};
     layers.setNotion(notion);
-    if (arquitecturaChanged || osmChanged) {
-      arquitectura = (await fetchJson(`${DATA.arquitectura}?t=${Date.now()}`, {})) || {};
-      arquitecturaMap = (await fetchJson(`${DATA.arquitecturaMap}?t=${Date.now()}`, {})) || {};
-      layers.setArquitectura(arquitectura, arquitecturaMap);
-    }
-    if (sipaChanged || osmChanged) {
-      sipa = (await fetchJson(`${DATA.sipa}?t=${Date.now()}`, {})) || {};
-      sipaMap = (await fetchJson(`${DATA.sipaMap}?t=${Date.now()}`, {})) || {};
-      layers.setSipa(sipa, sipaMap);
-    }
+    if (arquitecturaChanged || sipaChanged || osmChanged) heritage = null;
     await layers.reloadData();
     search.setData(layers.allDams(), layers.allReservoirs());
     fillScopeCounts();
@@ -496,6 +484,16 @@ function wireNav() {
     btnLegend.setAttribute("aria-expanded", String(!legend.hidden));
   });
 
+  timeline.initTimeline({ dams: layers.allDams, count: () => layers.visibleDams().length, onChange: panel.setYearMax, onOpen: (id) => openDamById(id, null) });
+  document.getElementById("btn-timeline").addEventListener("click", discover.hideWelcome);
+  document.getElementById("btn-near").addEventListener("click", nearMe);
+  document.addEventListener("histcompare", (e) => {
+    historyView.hideHistoricalOverlay();
+    discover.hideWelcome();
+    ortho.compareWith(e.detail.id);
+    if (matchMedia("(max-width: 780px)").matches) panel.setSheet("collapsed");
+  });
+
   const nav = document.getElementById("bottom-nav");
   const drawer = document.getElementById("drawer");
   const syncNav = () => {
@@ -510,6 +508,23 @@ function wireNav() {
     else if (to === "camadas") panel.openLayersTab();
   });
   new MutationObserver(syncNav).observe(drawer, { attributes: true, subtree: true, attributeFilter: ["hidden", "class"] });
+}
+
+/** Ordena a lista pela distância a quem está a ver; a posição não sai do browser. */
+function nearMe() {
+  const status = document.getElementById("near-status");
+  if (!navigator.geolocation) { status.textContent = "Este browser não dá a localização."; return; }
+  status.textContent = "A localizar…";
+  navigator.geolocation.getCurrentPosition(({ coords }) => {
+    status.textContent = "";
+    const here = [coords.longitude, coords.latitude];
+    discover.setOrigin(here);
+    map.easeTo({ center: here, zoom: 9, duration: REDUCED ? 0 : 800 });
+  }, (err) => {
+    status.textContent = err.code === 1
+      ? "Sem autorização para usar a localização."
+      : "Não foi possível obter a localização.";
+  }, { timeout: 10000, maximumAge: 300000 });
 }
 
 /** Números do seletor de âmbito, contados nos dados carregados. */
@@ -536,7 +551,7 @@ function wireChrome() {
   help.addEventListener("click", (e) => { if (e.target === help) help.hidden = true; });
 
   // Atalho "Como usar" dentro das boas-vindas.
-  const sub = document.getElementById("welcome-sub");
+  const sub = document.getElementById("welcome-title");
   if (sub && !document.getElementById("welcome-help")) {
     const a = document.createElement("button");
     a.id = "welcome-help"; a.className = "btn"; a.type = "button"; a.textContent = "Como usar";
@@ -595,12 +610,32 @@ function wireSheetDrag() {
 // Abrir/fechar ficha
 // ---------------------------------------------------------------------
 
+let heritage = null;
+let fichas = null;
+
+/** Património e ficha técnica: ficheiros grandes, pedidos só na 1.ª ficha. */
+async function fillFicha(damId) {
+  heritage ??= Promise.all([
+    fetchJson(DATA.arquitectura, {}), fetchJson(DATA.arquitecturaMap, {}),
+    fetchJson(DATA.sipa, {}), fetchJson(DATA.sipaMap, {}),
+  ]).then(([arquitectura, arquitecturaMap, sipa, sipaMap]) =>
+    layers.setHeritage({ arquitectura, arquitecturaMap, sipa, sipaMap }));
+  fichas ??= fetchJson(DATA.fichas, {});
+  const current = () => layers.selectedDamId() === damId;
+  void fichas.then((f) => { if (current()) panel.setFichaTecnica(f?.[damId]); });
+  void fichas.then((f) => timeline.storageHtml(damId, f?.[damId]?.capacidade_hm3))
+    .then((html) => { if (html && current()) panel.setStorage(html); });
+  await heritage;
+  if (current()) panel.setHeritage(layers.heritageFor(damId));
+}
+
 function openDam(feature) {
   const p = feature.properties;
   panel.showDetail({ type: "Feature", properties: p, geometry: feature.geometry || { coordinates: [0, 0] } });
   panel.setCurated(layers.curatedForDam(p.dam_id, p.name || p.name_pt || p.name_es));
   layers.selectDam(p.dam_id, p.reservoir_id);
   discover.markSelected(p.dam_id);
+  void fillFicha(p.dam_id);
   layers.highlightRelated(feature).then((rel) => panel.setRelated(rel)).catch((err) => console.warn("Rede relacionada:", err));
   writeHash();
 }
@@ -615,6 +650,7 @@ async function openDamById(damId, coords) {
       damId, dam.properties.name || dam.properties.name_pt || dam.properties.name_es));
     layers.selectDam(damId, dam.properties.reservoir_id);
     discover.markSelected(damId);
+    void fillFicha(damId);
     layers.highlightRelated(dam).then((rel) => panel.setRelated(rel)).catch((err) => console.warn("Rede relacionada:", err));
     flyTo(coords || dam.geometry.coordinates);
   } else if (coords) {

@@ -529,6 +529,27 @@ def geocode_precision(geo: dict | None) -> str:
     return "duvidosa"
 
 
+def aplicar_posicoes(features: list[dict], posicoes: dict) -> int:
+    """Troca a posição ancorada na barragem pela do lugar identificado no OSM.
+
+    `data/bairros_posicoes.json` é escrito à mão ({id: lat, lon, nome, osm}).
+    Um ponto com coordenadas próprias no Notion não é alterado.
+    """
+    n = 0
+    for f in features:
+        p = f["properties"]
+        pos = posicoes.get(p["id"])
+        if not pos or not p.get("ancorado"):
+            continue
+        f["geometry"] = {"type": "Point", "coordinates": [pos["lon"], pos["lat"]]}
+        p.pop("ancorado")
+        p["geocode"] = f"{pos['nome']} (OpenStreetMap {pos['osm']})"
+        p["geocode_prec"] = "lugar"
+        p["ressalva"] = f"Posição do lugar «{pos['nome']}» no OpenStreetMap — confirmar."
+        n += 1
+    return n
+
+
 def build_feature(rec: dict, geo: dict | None, barragem: str,
                   anchored: bool = False, prec: str = "boa",
                   dam_id: str | None = None, pais: str = "PT") -> dict:
@@ -692,6 +713,11 @@ def emit(records: list[dict], cache: dict, allow_network: bool, dry_run: bool) -
                 or "PT")
         buckets[kind].append(build_feature(rec, geo, parent, anchored, prec,
                                            dam_id=dam_id, pais=pais))
+
+    posicoes = config.DATA_DIR / "bairros_posicoes.json"
+    if posicoes.exists():
+        n = aplicar_posicoes(buckets[BAIRRO], json.loads(posicoes.read_text(encoding="utf-8")))
+        log(f"[{BAIRRO}] {n} posições do OSM aplicadas")
 
     if not dry_run:
         save_cache(cache)

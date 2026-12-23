@@ -182,7 +182,7 @@ def main() -> int:
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<kml xmlns="http://www.opengis.net/kml/2.2">',
         "<Document>",
-        f"<name>Águas Represadas — Notion ({manifest.get('generated_at', '')})</name>",
+        f"<name>Barragens — Notion ({manifest.get('generated_at', '')})</name>",
         "<description>Só barragens e povoados/bairros com origem no Notion. "
         "Fotos e links externos; algumas capas do Notion podem expirar.</description>",
         *styles,

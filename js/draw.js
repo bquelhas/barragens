@@ -508,7 +508,7 @@ function bindMap() {
 // ---------------------------------------------------------------------
 
 function defaultSource() {
-  return orthoSourceLabel() || "Águas Represadas";
+  return orthoSourceLabel() || "Barragens";
 }
 
 export function startDraw() {

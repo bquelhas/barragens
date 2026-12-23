@@ -185,3 +185,56 @@ body { font-size: 14px; -webkit-font-smoothing: antialiased; }
 }
 @media (max-width: 360px) { #btn-share { display: none !important; } }
 @media (prefers-reduced-motion: reduce) { .loader::after { animation: none; } }
+
+/* ------------------------------------------- filtros, ficha técnica */
+.filter-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0 8px; }
+.filter-row .field { margin-bottom: 0; }
+.tech-list { margin: 6px 0 8px; }
+.tech-list > div { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; border-bottom: 1px solid var(--hair-soft); }
+.tech-list dt { color: var(--text-muted); font-size: var(--fs-xs); flex: none; }
+.tech-list dd { margin: 0; text-align: right; }
+.hist-georef-actions { flex-wrap: wrap; }
+
+/* ---------------------------------------------------- linha do tempo */
+.tl-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 4px; font-size: var(--fs-xs); color: var(--text-muted); }
+.tl-legend i { display: inline-block; width: 12px; height: 8px; margin-right: 5px; border-radius: 2px; }
+.k-cap { background: var(--surface-3); border-top: 2px solid var(--text-muted); }
+.k-water { background: #2f7fb5; }
+.tl-legend .k-dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--text); }
+#tl-chart svg { display: block; cursor: pointer; }
+#timeline text, .stor text { font: 400 11px var(--font-sans); fill: var(--text-muted); }
+#timeline .tl-name { fill: var(--text); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+@media (max-width: 760px) {
+  #timeline .tl-head { flex-wrap: nowrap; }
+  #tl-year, #tl-play { white-space: nowrap; }
+  #tl-note { display: none; }
+}
+.tl-grid { stroke: var(--border); fill: none; }
+.tl-cap { fill: var(--surface-3); }
+.tl-cap-line { fill: none; stroke: var(--text-muted); stroke-width: 1.5; }
+.tl-water { fill: #2f7fb5; opacity: .45; }
+.tl-water-line { fill: none; stroke: #3d93cc; stroke-width: 1.5; stroke-linejoin: round; }
+#tl-chart circle { fill: var(--surface); fill-opacity: .55; stroke: var(--text); stroke-width: 1.2; }
+#tl-chart circle.off { opacity: .15; }
+#tl-cursor { stroke: var(--signal); stroke-width: 1.5; }
+#tl-values { margin: 4px 0; font-weight: 500; font-variant-numeric: tabular-nums; min-height: 1.3em; }
+.stor { display: block; width: 100%; margin: 6px 0; overflow: visible; }
+#btn-timeline {
+  position: absolute; z-index: 19; right: 132px; bottom: 10px; min-height: 30px; padding: 0 10px; border-radius: 8px;
+  background: var(--surface); border: 1px solid var(--border); font: 500 .76rem var(--font-sans); color: var(--text); cursor: pointer;
+}
+#btn-timeline[aria-expanded="true"] { background: var(--accent); color: var(--accent-ink); }
+#timeline {
+  position: absolute; z-index: 21; left: 50%; bottom: 46px; transform: translateX(-50%); width: min(680px, calc(100% - 16px));
+  padding: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); font-size: .82rem;
+}
+.tl-head { display: flex; align-items: center; gap: 10px; }
+.tl-head strong { font: 500 1.2rem var(--font-serif); font-variant-numeric: tabular-nums; }
+.tl-head .btn { margin-left: auto; }
+#tl-count { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+#tl-range { width: 100%; margin: 4px 0 0; accent-color: var(--accent); }
+#tl-note { margin: 4px 0 0; }
+@media (max-width: 780px) {
+  #btn-timeline { right: auto; left: 8px; bottom: calc(var(--nav-h) + 8px); min-height: 38px; }
+  #timeline { bottom: calc(var(--nav-h) + 54px); }
+}

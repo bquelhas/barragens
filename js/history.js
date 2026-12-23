@@ -281,6 +281,7 @@ function georefHtml(entries) {
       </label>
       <div class="hist-georef-actions">
         <button type="button" class="btn small" id="hist-georef-fit">Ver no mapa</button>
+        <button type="button" class="btn small" id="hist-georef-compare">Antes e depois</button>
         <button type="button" class="btn small" id="hist-georef-off">Desligar</button>
       </div>
       <p class="small muted">${credit || "Confirma a licença antes de republicar."}</p>
@@ -386,6 +387,10 @@ function wireGeoref(container, entries) {
     const lngs = c.map((p) => p[0]);
     const lats = c.map((p) => p[1]);
     state.map.fitBounds([[Math.min(...lngs), Math.min(...lats)], [Math.max(...lngs), Math.max(...lats)]], { padding: 70, duration: 600 });
+  });
+  container.querySelector("#hist-georef-compare")?.addEventListener("click", () => {
+    container.querySelector("#hist-georef-fit").click();
+    document.dispatchEvent(new CustomEvent("histcompare", { detail: { id: entryOf(sel.value).id } }));
   });
   container.querySelector("#hist-georef-off")?.addEventListener("click", removeHistorical);
   apply();

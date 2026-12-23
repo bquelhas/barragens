@@ -3,9 +3,19 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
-  <meta name="description" content="Águas Represadas — mapa interativo de barragens, albufeiras e infraestruturas de Portugal, com dados do OpenStreetMap." />
-  <title>Águas Represadas</title>
+  <meta name="description" content="Barragens: mapa interativo de barragens, albufeiras e infraestruturas de Portugal, com dados do OpenStreetMap." />
+  <title>Barragens</title>
 
+  <meta name="theme-color" content="#151a1c" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_PT" />
+  <meta property="og:title" content="Barragens" />
+  <meta property="og:description" content="Mapa das barragens de Portugal." />
+  <meta property="og:url" content="https://bquelhas.github.io/barragens/" />
+  <meta property="og:image" content="https://bquelhas.github.io/barragens/img/partilha.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="img/icone-192.png" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317516e'/%3E%3Cpath d='M4 21h24v3H4z' fill='%23eaf2f7'/%3E%3Cpath d='M7 9h6v12H7z' fill='%23eaf2f7'/%3E%3Cpath d='M15 14h11v7H15z' fill='%2379b6d4'/%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -21,8 +31,7 @@
     <button id="btn-layers" class="btn-ghost" aria-expanded="false" aria-controls="drawer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 9l9 5 9-5zM3 14l9 5 9-5"/></svg> <span>Camadas</span></button>
 
     <div id="brand">
-      <span class="brand-name" id="brand-name">Águas Represadas</span>
-      <span class="brand-sub" id="brand-sub">Portugal</span>
+      <span class="brand-name" id="brand-name">Barragens</span>
     </div>
 
     <div id="search-wrap">
@@ -66,6 +75,20 @@
           <legend>Uso</legend>
           <div id="filter-uso" class="check-grid"></div>
         </fieldset>
+        <div class="filter-row">
+          <label class="field"><span>Conclusão</span>
+            <select id="filter-decada"><option value="">Qualquer ano</option>
+              <option value="1-1939">Até 1939</option><option value="1940-1949">Anos 40</option><option value="1950-1959">Anos 50</option>
+              <option value="1960-1969">Anos 60</option><option value="1970-1979">Anos 70</option><option value="1980-1989">Anos 80</option>
+              <option value="1990-1999">Anos 90</option><option value="2000-2099">Desde 2000</option></select></label>
+          <label class="field"><span>Altura</span>
+            <select id="filter-altura"><option value="">Qualquer altura</option><option value="15">15 m ou mais</option>
+              <option value="30">30 m ou mais</option><option value="50">50 m ou mais</option><option value="100">100 m ou mais</option></select></label>
+        </div>
+        <label class="field"><span>Rio</span>
+          <select id="filter-rio"><option value="">Todos os rios</option></select></label>
+        <p class="small muted">Filtrar por ano ou altura esconde as barragens em que esse dado não é conhecido.</p>
+        <button id="filter-clear" class="btn block" type="button">Limpar filtros</button>
         <label class="field inline">
           <input type="checkbox" id="filter-notion" checked />
           <span>Só com página Notion ★</span>
@@ -85,6 +108,8 @@
             </select>
           </label>
         </div>
+        <button id="btn-near" class="btn block" type="button">Perto de mim</button>
+        <p id="near-status" class="small muted" role="status"></p>
         <ul id="map-list" class="map-list"></ul>
         <p id="list-note" class="muted small"></p>
       </section>
@@ -206,6 +231,19 @@
   <button id="btn-legend" type="button" aria-expanded="false" aria-controls="legend">Legenda</button>
   <div id="legend" aria-label="Legenda" hidden></div>
 
+  <!-- Linha do tempo da construção -->
+  <button id="btn-timeline" type="button" aria-expanded="false" aria-controls="timeline">Linha do tempo</button>
+  <section id="timeline" aria-label="Linha do tempo da construção" hidden>
+    <div class="tl-head"><strong id="tl-year"></strong><span id="tl-count"></span>
+      <button id="tl-play" class="btn" type="button">Ver crescer</button></div>
+    <div class="tl-legend"><span><i class="k-cap"></i>Capacidade construída</span><span><i class="k-water"></i>Água guardada (desde 2001)</span><span><i class="k-dot"></i>Uma barragem, pelo tamanho da albufeira</span></div>
+    <div id="tl-chart"></div>
+    <input id="tl-range" type="range" aria-label="Ano" />
+    <p id="tl-values"></p>
+    <p id="tl-note" class="small muted"></p>
+    <p class="small muted">A água guardada é a de 86 albufeiras medidas. 1 hm³ = mil milhões de litros. Fontes: CNPGB e SNIRH (APA), OpenStreetMap.</p>
+  </section>
+
   <!-- Navegação inferior (telemóvel) -->
   <nav id="bottom-nav" aria-label="Navegação">
     <button type="button" data-nav="mapa" class="active"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg><span>Mapa</span></button>
@@ -229,7 +267,6 @@
     <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
       <button id="welcome-close" class="icon-btn modal-close" aria-label="Fechar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
       <h2 id="welcome-title" class="serif"></h2>
-      <p id="welcome-sub" class="muted"></p>
       <div id="welcome-stats" class="stats"></div>
       <h3>Destaques</h3>
       <div id="featured" class="featured"></div>

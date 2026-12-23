@@ -279,7 +279,7 @@ barragens mudam.
 
 | Quero mudar… | Ficheiro / constante |
 | --- | --- |
-| Nome/subtítulo | `js/config.js` → `PROJECT` |
+| Nome | `js/config.js` → `PROJECT` |
 | Centro/zoom, estilos do mapa base | `js/config.js` → `MAP` |
 | Cores de uso / confiança | `js/config.js` → `USO_COLORS`, `CONFIANCA_COLORS` |
 | Camadas, `minzoom`, visibilidade inicial | `js/config.js` → `LAYERS` |
@@ -289,3 +289,10 @@ barragens mudam.
 | Destaques (boas-vindas) | `js/config.js` → `FEATURED` |
 | Tamanho/raios da rede relacionada | `js/config.js` → `DAM_ICON`, `RELATED` |
 | Cores/superfícies/tipografia | `css/style.css` (`:root` e `[data-theme="dark"]`) |
+| Linha do tempo (capacidade construída e água guardada) | `js/timeline.js`; dados em `scripts/fetch_armazenamento.py` |
+| Filtros por década, altura e rio | `js/panel.js` (`getFilters`), `js/layers.js` (`f_ano`, `f_alt`, `f_rio`) |
+| Offline e instalação | `sw.js`, `manifest.webmanifest` |
+| Posição real dos bairros | `data/bairros_posicoes.json` |
+
+O património e as fichas técnicas (`data/cnpgb_fichas.json`) só são pedidos
+quando se abre uma barragem.

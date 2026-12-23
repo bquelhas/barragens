@@ -6,7 +6,7 @@ import {
   LAYERS, USO_COLORS, USO_ORDER, PALETTE, CLUSTER, DAM_ICON, RELATED, HILLSHADE,
   CONTOURS, CONFIANCA_COLORS, CONFIANCA_ORDER, DAM_COUNTRY_OVERRIDES, GSW,
 } from "./config.js";
-import { fetchJson, distanceM, distanceToGeometryM, pointOf, normalize } from "./utils.js";
+import { fetchJson, distanceM, distanceToGeometryM, pointOf, normalize, yearOf } from "./utils.js";
 
 const state = {
   map: null,
@@ -420,7 +420,17 @@ async function ensureDamIcons() {
 // Carregamento de dados
 // ---------------------------------------------------------------------
 
-async function loadLayerData(key) {
+/** Manifesto e Notion antes do mapa: permite pedir os dados já no arranque. */
+export function prime(opts) { Object.assign(state, opts); }
+
+const pending = {};
+/** Um só pedido por camada, mesmo que o pré-carregamento e o mapa a queiram. */
+function loadLayerData(key) {
+  pending[key] ??= readLayerData(key).finally(() => { delete pending[key]; });
+  return pending[key];
+}
+
+async function readLayerData(key) {
   const files = state.manifest?.layers?.[key];
   if (!files || files.length === 0) return null;
   if (state.data[key]) return { type: "FeatureCollection", features: state.data[key] };
@@ -434,8 +444,7 @@ async function loadLayerData(key) {
 
   if (key === "dams") {
     attachNotion(features);
-    attachArquitectura(features);
-    attachSipa(features);
+    attachFilterFields(features);
     const unicas = dedupeDams(features);
     computeDamSizes(unicas);
     buildFidIndex(unicas);
@@ -512,6 +521,17 @@ function attachNotion(features) {
       f.properties.notion_foto = meta.foto_capa || null;
       f.properties.notion_resumo = meta.resumo || null;
     }
+  }
+}
+
+/** Campos numéricos/simples que os filtros usam; só existem quando há valor. */
+function attachFilterFields(features) {
+  for (const f of features) {
+    const p = f.properties;
+    const ano = yearOf(p.start_date);
+    if (ano) p.f_ano = ano;
+    if (Number(p.height) > 0) p.f_alt = Number(p.height);
+    if (p.river) p.f_rio = p.river;
   }
 }
 
@@ -613,6 +633,7 @@ function linkToDams(features, layerKey) {
     // as barragens sem tags de uso.
     p.uso = dam?.uso || p.uso || "desconhecido";
     if (dam?.notion_url && !p.notion_url) p.notion_url = dam.notion_url;
+    if (dam) for (const k of ["f_ano", "f_alt", "f_rio"]) if (dam[k] != null) p[k] = dam[k];
   }
 }
 
@@ -1036,6 +1057,11 @@ function countryUsoNotionConds(filters) {
     conds.push(["in", ["get", "uso"], ["literal", filters.usos]]);
   }
   if (filters.onlyNotion) conds.push(["has", "notion_url"]);
+  // Sem valor conhecido, a barragem não passa num filtro por esse valor.
+  if (filters.anoMin != null) conds.push([">=", ["to-number", ["get", "f_ano"], -1], filters.anoMin]);
+  if (filters.anoMax != null) conds.push(["has", "f_ano"], ["<=", ["to-number", ["get", "f_ano"], 9999], filters.anoMax]);
+  if (filters.alturaMin) conds.push([">=", ["to-number", ["get", "f_alt"], -1], filters.alturaMin]);
+  if (filters.rio) conds.push(["==", ["get", "f_rio"], filters.rio]);
   return conds;
 }
 
@@ -1191,13 +1217,15 @@ export async function reloadData() {
 // ---------------------------------------------------------------------
 
 export function setNotion(notion) { state.notion = notion || {}; }
-export function setArquitectura(records, map) {
-  state.arquitectura = records || {};
-  state.arquitecturaMap = map || {};
+/** Património perto de cada barragem; chega depois, quando se abre uma ficha. */
+export function setHeritage({ arquitectura, arquitecturaMap, sipa, sipaMap }) {
+  Object.assign(state, { arquitectura, arquitecturaMap, sipa, sipaMap });
 }
-export function setSipa(records, map) {
-  state.sipa = records || {};
-  state.sipaMap = map || {};
+export function heritageFor(damId) {
+  const alvo = [{ properties: { dam_id: damId } }];
+  attachArquitectura(alvo);
+  attachSipa(alvo);
+  return alvo[0].properties;
 }
 export function getDam(damId) { return (state.data.dams || []).find((f) => f.properties.dam_id === damId) || null; }
 export function allDams() { return state.data.dams || []; }
@@ -1212,6 +1240,10 @@ export function visibleDams() {
     if (f.usos && f.usos.length > 0 && f.usos.length < USO_ORDER.length
         && !f.usos.includes(p.uso || "desconhecido")) return false;
     if (f.onlyNotion && !p.notion_url) return false;
+    if (f.anoMin != null && !(p.f_ano >= f.anoMin)) return false;
+    if (f.anoMax != null && !(p.f_ano <= f.anoMax)) return false;
+    if (f.alturaMin && !(p.f_alt >= f.alturaMin)) return false;
+    if (f.rio && p.f_rio !== f.rio) return false;
     return true;
   });
 }

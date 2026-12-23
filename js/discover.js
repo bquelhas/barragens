@@ -3,13 +3,14 @@
 // =====================================================================
 
 import { PROJECT, FEATURED, USO_COLORS, STORAGE } from "./config.js";
-import { normalize, escapeHtml, fmtNumber, debounce, damTitle } from "./utils.js";
+import { normalize, escapeHtml, fmtNumber, debounce, damTitle, distanceM } from "./utils.js";
 
 let map = null;
 let manifest = null;
 let ctx = {};          // { onSelectDam, onHoverDam, allDams }
 let sortField = "name";
 let listDamId = null;
+let origin = null;      // [lon, lat] de «perto de mim»
 
 // ---------------------------------------------------------------------
 // Boas-vindas
@@ -51,7 +52,6 @@ export function toggleWelcome() {
 
 function fillWelcome() {
   document.getElementById("welcome-title").textContent = PROJECT.name;
-  document.getElementById("welcome-sub").textContent = PROJECT.subtitle;
 
   const byC = manifest?.counts_by_country || {};
   const countries = manifest?.countries || Object.keys(byC);
@@ -122,6 +122,13 @@ function wireList() {
   // A ordenação é ligada pelo main.js (via painel), para evitar duplicação.
 }
 
+/** Ordena por distância a este ponto. */
+export function setOrigin(coords) {
+  origin = coords;
+  sortField = "distance";
+  refreshList();
+}
+
 export function setSort(field) {
   sortField = field;
   refreshList();
@@ -141,6 +148,7 @@ export function refreshList() {
 
   const key = (d) => {
     const p = d.properties;
+    if (sortField === "distance") return distanceM(origin, d.geometry.coordinates);
     if (sortField === "name") return normalize(p.name || "zzz");
     if (sortField === "height") return -(Number(p.height) || 0);
     if (sortField === "plant_power_mw") return -(Number(p.plant_power_mw) || 0);
@@ -154,7 +162,7 @@ export function refreshList() {
   ul.innerHTML = shown.map((d) => {
     const p = d.properties;
     const color = USO_COLORS[p.uso] || USO_COLORS["desconhecido"];
-    const meta = p.height != null ? `${fmtNumber(p.height)} m` : (p.plant_power_mw != null ? `${fmtNumber(p.plant_power_mw)} MW` : "");
+    const meta = sortField === "distance" ? `${fmtNumber(distanceM(origin, d.geometry.coordinates) / 1000, 1)} km` : p.height != null ? `${fmtNumber(p.height)} m` : (p.plant_power_mw != null ? `${fmtNumber(p.plant_power_mw)} MW` : "");
     return `<li data-id="${escapeHtml(p.dam_id)}" class="${p.dam_id === listDamId ? "selected" : ""}">
       <span class="ml-dot" style="background:${color}"></span>
       <span class="ml-name">${escapeHtml(damTitle(p))}</span>

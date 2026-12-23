@@ -1,8 +1,12 @@
-// Fila/retry/cache para os WMS de ortofoto (DGT e PNOA).
+// 1) A aplicação e os dados funcionam sem rede (rede primeiro, cópia como recurso).
+// 2) Fila/retry/cache para os WMS de ortofoto (DGT e PNOA).
 // O WMS da DGT devolve 500 em rajadas; 2–3 pedidos em voo + backoff resolvem.
 // Tiles sem cobertura (brancos/vazios) recebem um padrão pontilhado.
 
 const CACHE = "orto-v2";
+const APP_CACHE = "app-v1";
+// Bibliotecas, letras e estilo da base: respondem da cópia e atualizam por trás.
+const LIB_HOSTS = new Set(["unpkg.com", "fonts.googleapis.com", "fonts.gstatic.com", "brute.fyi"]);
 const TTL_MS = 14 * 24 * 60 * 60 * 1000;
 const MAX_IN_FLIGHT = 3;
 const HOSTS = new Set([
@@ -160,10 +164,40 @@ async function respond(request) {
   return response;
 }
 
+/** Mesma origem: rede primeiro (dados sempre frescos); sem rede, a última cópia. */
+async function respondApp(request) {
+  const cache = await caches.open(APP_CACHE);
+  // A cópia guarda-se sem a query: `?v=` muda todas as semanas e acumulava.
+  const key = new URL(request.url);
+  key.search = "";
+  key.hash = "";
+  try {
+    const response = await fetch(request);
+    if (response.ok && response.status === 200) await cache.put(key.href, response.clone());
+    return response;
+  } catch (err) {
+    const hit = await cache.match(key.href);
+    if (hit) return hit;
+    throw err;
+  }
+}
+
+async function respondLib(request, event) {
+  const cache = await caches.open(APP_CACHE);
+  const hit = await cache.match(request);
+  const refresh = fetch(request).then(async (response) => {
+    if (response.ok || response.type === "opaque") await cache.put(request, response.clone());
+    return response;
+  });
+  if (!hit) return refresh;
+  event.waitUntil(refresh.catch(() => {}));
+  return hit;
+}
+
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil((async () => {
   for (const key of await caches.keys()) {
-    if (key.startsWith("orto-") && key !== CACHE) await caches.delete(key);
+    if (/^(orto|app)-/.test(key) && key !== CACHE && key !== APP_CACHE) await caches.delete(key);
   }
   await self.clients.claim();
 })()));
@@ -173,6 +207,8 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
   let url;
   try { url = new URL(request.url); } catch (_) { return; }
+  if (url.origin === self.location.origin) { event.respondWith(respondApp(request)); return; }
+  if (LIB_HOSTS.has(url.hostname)) { event.respondWith(respondLib(request, event)); return; }
   if (!HOSTS.has(url.hostname)) return;
   event.respondWith(respond(request));
 });

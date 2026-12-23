@@ -1,4 +1,4 @@
-# Águas Represadas 🗺️
+# Barragens 🗺️
 
 **Barragens, albufeiras e o seu património — Portugal e Espanha.**
 
@@ -308,7 +308,7 @@ A camada de **povoados submersos** junta também uma lista **curada**
 
 ## 10. Interface e identidade (v2)
 
-* **Nome**: *Águas Represadas* (provisório, fácil de trocar em `PROJECT` em `js/config.js`).
+* **Nome**: *Barragens* (provisório, fácil de trocar em `PROJECT` em `js/config.js`).
 * **Tipografia**: *Fraunces* (títulos) + *Inter* (UI), via Google Fonts.
 * **Paleta** de betão/água/xisto/granito em tokens CSS (`:root`), com modo escuro.
   Cores por uso escolhidas para contraste AA e distinção em deuteranopia.

@@ -210,7 +210,8 @@ Geofabrik.
 - **GeoTIFF:** o fluxo `--geotiff` depende de `rasterio`, que não está
   instalado por omissão no ambiente local; o fluxo `.points` só precisa de
   Pillow/numpy/pyproj.
-- **Autorizações:** nenhuma imagem da DGT/CIGeoE foi copiada para o repo.
+- **Autorizações:** `data/historico/` tem dois mosaicos feitos com fotografias da DGT
+  (Alto Rabagão, 1985 e 1987). **Falta pedir autorização à DGT antes de divulgar o site.**
 - **Números do Commons:** ver `data/commons_meta.json` (podem variar com a API).
 
 ---

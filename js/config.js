@@ -6,8 +6,7 @@
 
 // --- Identidade do projeto -------------------------------------------
 export const PROJECT = {
-  name: "Águas Represadas",
-  subtitle: "Barragens, albufeiras e o seu património em Portugal",
+  name: "Barragens",
   // Nomes alternativos (para referência): "Pedra e Água", "Barragens Ibéricas"
 };
 
@@ -230,6 +229,8 @@ export const DATA = {
   arquitecturaMap: "data/arquitectura_aqui_map.json",
   sipa: "data/sipa.json",
   sipaMap: "data/sipa_map.json",
+  fichas: "data/cnpgb_fichas.json",
+  armazenamento: "data/armazenamento.json",
 };
 
 // --- Índices de imagem histórica (lazy, pedidos só quando a ficha abre) ---

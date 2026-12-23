@@ -14,7 +14,7 @@ const polygon = {
   kind: "reservoir",
   start: "1995",
   end: "2025",
-  source: "Águas Represadas; ortofoto DGT 1995",
+  source: "Barragens; ortofoto DGT 1995",
   note: "linha \"nova\"",
   coords: [[-7.5, 38.19], [-7.4, 38.19], [-7.4, 38.25], [-7.5, 38.25]],
 };

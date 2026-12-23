@@ -30,6 +30,12 @@ export function fmtNumber(value, decimals = 0) {
   });
 }
 
+/** Ano (número) de uma data OSM: "1964", "1964-05-01", "11/1999"; senão null. */
+export function yearOf(value) {
+  const m = /(?:^|\D)(\d{4})(?:\D|$)/.exec(String(value ?? ""));
+  return m ? Number(m[1]) : null;
+}
+
 /** Debounce simples baseado em temporizador. */
 export function debounce(fn, delay = 180) {
   let t;
