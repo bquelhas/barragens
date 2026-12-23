@@ -1,3 +1,10 @@
+---
+type: Referência
+title: "03 — Modelo de dados"
+description: "Esquema do manifest, dos GeoJSON por camada, do notion.json e das chaves."
+tags: [dados, geojson]
+---
+
 # 03 — Modelo de dados
 
 Todos os dados vivem em `data/`. O frontend lê apenas estes ficheiros: o

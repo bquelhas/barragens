@@ -1,3 +1,11 @@
+---
+type: Investigação
+title: "11 — Inventário de dados de Portugal"
+description: "Fontes de dados geográficos portugueses, com o resultado do pedido real a cada serviço."
+tags: [fontes, inventario]
+resource: fontes.json
+---
+
 # 11 — Inventário de dados de Portugal para o projeto das barragens
 
 > **O que é isto.** O inventário exaustivo das fontes de dados geográficos portugueses que possam

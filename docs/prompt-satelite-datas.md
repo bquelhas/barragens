@@ -1,3 +1,12 @@
+---
+type: Prompt
+title: "Prompt: ortofoto com escolha de data"
+description: "Pedido que deu origem à ortofoto por data; já concretizado."
+tags: [ortofoto, prompt]
+status: deprecated
+superseded_by: 12-ortofoto-datas.md
+---
+
 # Prompt — camada de ortofoto com escolha de data
 
 Prompt pronto a colar num agente. Contexto de origem: `docs/09-fontes-e-autorizacoes.md` §4 e

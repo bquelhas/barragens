@@ -1,3 +1,12 @@
+---
+type: Referência
+title: "12 — Ortofoto por data (1995–2025)"
+description: "Séries no site, seletor de data, comparação e cache do service worker."
+tags: [ortofoto, dgt]
+sources:
+  - { id: levantamento, resource: 10-imagem-aerea-dgt.md, title: "Imagem aérea de Portugal" }
+---
+
 # 12 — Ortofoto por data (1995–2025)
 
 > **Origem:** pedido de produto em

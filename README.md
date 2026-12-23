@@ -50,7 +50,7 @@ scripts/geo.py                 Geometria/SIG (multipolígonos, distâncias)
 scripts/fixtures/              Amostra local (usada por `--offline`)
 requirements.txt               Dependências Python
 .github/workflows/             Ações automáticas (dados, notícia, publicação)
-docs/                          Documentação técnica (ver docs/README.md)
+docs/                          Documentação técnica (OKF; ver docs/index.md)
 ```
 
 ---
@@ -360,7 +360,7 @@ A camada de **povoados submersos** junta também uma lista **curada**
 ## 12. Documentação técnica
 
 Para quem mexe no código, há um conjunto de documentos técnicos em
-[`docs/`](docs/README.md): arquitetura, pipeline de dados, modelo de dados,
+[`docs/`](docs/index.md): arquitetura, pipeline de dados, modelo de dados,
 frontend, automação (GitHub Actions), integração Notion, desenvolvimento e
 referência de configuração.
 

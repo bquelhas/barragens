@@ -1,3 +1,10 @@
+---
+type: Guia
+title: "13 — Desenho para OSM e OpenHistoricalMap"
+description: "Desenhar polígonos sobre a ortofoto, exportar e carregar no JOSM."
+tags: [osm, openhistoricalmap, josm]
+---
+
 # 13 — Desenho de polígonos para OSM / OpenHistoricalMap
 
 A aba **Desenho** permite traçar polígonos sobre o mapa (de preferência sobre a

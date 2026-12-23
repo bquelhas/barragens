@@ -1,3 +1,10 @@
+---
+type: Referência
+title: "04 — Frontend"
+description: "Página, módulos JS, camadas do mapa, interações, estado no URL e acessibilidade."
+tags: [frontend, maplibre]
+---
+
 # 04 — Frontend
 
 O site é **HTML + CSS + JavaScript vanilla** (módulos ES), sem framework e sem

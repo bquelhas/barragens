@@ -1,3 +1,10 @@
+---
+type: Referência
+title: "01 — Arquitetura"
+description: "Visão geral, componentes, fluxo de dados e decisões de desenho."
+tags: [arquitetura]
+---
+
 # 01 — Arquitetura
 
 ## 1. Visão geral

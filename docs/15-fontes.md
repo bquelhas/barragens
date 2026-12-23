@@ -1,3 +1,37 @@
+---
+type: Registo de fontes
+title: "15 — Fontes de todos os dados"
+description: "Origem, licença, data de recolha e ficheiros de cada fonte."
+tags: [fontes, licencas]
+resource: ../data/fontes.json
+generated: { by: "process:scripts/fontes.py", at: "2026-12-23T00:00:00Z" }
+sources:
+  - { resource: "https://www.openstreetmap.org/copyright", title: "OpenStreetMap" }
+  - { resource: "https://cnpgb.apambiente.pt/lista_barragens", title: "CNPGB / APA" }
+  - { resource: "https://snirh.apambiente.pt", title: "SNIRH / APA" }
+  - { resource: "https://servergeo.dgeg.gov.pt/arcgis/rest/services/Visualizadores/CH/FeatureServer", title: "DGEG" }
+  - { resource: "http://www.monumentos.gov.pt", title: "SIPA" }
+  - { resource: "https://arquitecturaaqui.eu", title: "Arquitectura Aqui" }
+  - { resource: "https://www.notion.so", title: "Notion do projeto" }
+  - { resource: "https://repositorio-aberto.up.pt/handle/10216/74777", title: "Margarida Pinho Caldeira, «O destino dos bairros das barragens»" }
+  - { resource: "https://repositorio-aberto.up.pt/bitstream/10216/131987/2/441578.pdf", title: "César Machado Moreira, «Hidroeléctrica do Cávado (1944-1966)»" }
+  - { resource: "https://doi.org/10.31447/35626", title: "André Pereira, «Aldeias submersas em Portugal»" }
+  - { resource: "https://en.wikipedia.org/wiki/Aceredo", title: "Wikipédia" }
+  - { resource: "https://www.rotadoromanico.com/documents/737/40-Sobretamega-GuiaPT.pdf", title: "Rota do Românico, guia de Sobretâmega" }
+  - { resource: "https://www.vagamundos.pt/visitar-vilarinho-de-negroes/", title: "Vagamundos" }
+  - { resource: "https://github.com/bquelhas/barragens/blob/main/data/submersos.geojson", title: "Povoados submersos: fontes por caso" }
+  - { resource: "https://geo5.dgterritorio.gov.pt/fototeca/", title: "Webfototeca da DGT: índice" }
+  - { resource: "https://geo5.dgterritorio.gov.pt/fototeca/", title: "Webfototeca da DGT: mosaicos" }
+  - { resource: "https://www.dgterritorio.gov.pt", title: "Ortofotos da DGT" }
+  - { resource: "https://livingatlas.arcgis.com/wayback/", title: "Esri World Imagery Wayback" }
+  - { resource: "https://commons.wikimedia.org", title: "Wikimedia Commons" }
+  - { resource: "https://global-surface-water.appspot.com", title: "JRC Global Surface Water" }
+  - { resource: "https://mapterhorn.com", title: "Barragens em 3D" }
+  - { resource: "https://brute.fyi", title: "brute maps" }
+  - { resource: "https://registry.opendata.aws/terrain-tiles/", title: "Terrain Tiles" }
+  - { resource: "https://github.com/bquelhas/barragens", title: "Este registo" }
+---
+
 # 15 — Fontes de todos os dados
 
 Gerado por `scripts/fontes.py` a partir de `data/fontes.json`; editar o JSON, não este ficheiro.

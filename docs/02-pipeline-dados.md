@@ -1,3 +1,10 @@
+---
+type: Referência
+title: "02 — Pipeline de dados"
+description: "Scripts Python, extração do OSM, associação espacial, validação e escrita."
+tags: [dados, osm, python]
+---
+
 # 02 — Pipeline de dados
 
 O pipeline transforma elementos do OpenStreetMap em GeoJSON leve para o site.

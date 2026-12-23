@@ -1,3 +1,10 @@
+---
+type: Referência
+title: "06 — Integração com o Notion"
+description: "Como as barragens, aldeias e bairros se ligam às páginas do Notion."
+tags: [notion]
+---
+
 # 06 — Integração com o Notion
 
 Cada barragem do mapa pode ligar-se a uma **página pública do Notion** com

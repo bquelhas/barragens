@@ -1,3 +1,10 @@
+---
+type: Referência
+title: "05 — Automação"
+description: "Os workflows do GitHub Actions: dados, imagens, Notion e publicação."
+tags: [automacao, github-actions]
+---
+
 # 05 — Automação (GitHub Actions)
 
 Há cinco workflows em `.github/workflows/`. Todos precisam de

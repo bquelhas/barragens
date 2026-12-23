@@ -1,3 +1,10 @@
+---
+type: Investigação
+title: "09 — Fontes externas e autorizações"
+description: "Estado das fontes, plano SIPA e autorizações antes de publicar."
+tags: [fontes, licencas, sipa]
+---
+
 # 09 — Fontes externas, SIPA e autorizações
 
 O registo completo, com licença, data e ficheiros de cada fonte, está em

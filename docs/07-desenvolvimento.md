@@ -1,3 +1,10 @@
+---
+type: Guia
+title: "07 — Desenvolvimento"
+description: "Correr localmente, testar, convenções e resolução de problemas."
+tags: [desenvolvimento]
+---
+
 # 07 — Desenvolvimento
 
 ## 1. Requisitos

@@ -1,3 +1,10 @@
+---
+type: Referência
+title: "14 — Imagem histórica e fotografias"
+description: "Webfototeca da DGT, Commons, Esri Wayback, JRC e georreferenciação manual."
+tags: [fotografia, historia, dgt]
+---
+
 # 14 — Imagem histórica e fotografias por barragem
 
 A ficha de cada barragem passa a ter, por esta ordem: capa → factos → **Ver no

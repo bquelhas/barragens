@@ -1,3 +1,10 @@
+---
+type: Referência
+title: "08 — Referência de configuração"
+description: "Parâmetros de scripts/config.py e js/config.js."
+tags: [configuracao]
+---
+
 # 08 — Referência de configuração
 
 A configuração está centralizada em dois ficheiros que se **espelham**:

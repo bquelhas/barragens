@@ -7,6 +7,7 @@ O site lê o mesmo JSON («Fontes», no ecrã de ajuda). O teste
     python scripts/fontes.py          # reescreve o documento
 """
 import json
+import re
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
@@ -16,7 +17,15 @@ ESTADO = {"aberta": "Licença aberta", "confirmar": "**Licença por confirmar**"
 
 def main():
     reg = json.loads((RAIZ / "data" / "fontes.json").read_text(encoding="utf-8"))
-    out = ["# 15 — Fontes de todos os dados", "",
+    q = lambda t: json.dumps(t, ensure_ascii=False)  # noqa: E731
+    out = ["---", "type: Registo de fontes", 'title: "15 — Fontes de todos os dados"',
+           'description: "Origem, licença, data de recolha e ficheiros de cada fonte."',
+           "tags: [fontes, licencas]", "resource: ../data/fontes.json",
+           f"generated: {{ by: \"process:scripts/fontes.py\", at: \"{reg['revisto']}T00:00:00Z\" }}", "sources:"]
+    for f in reg["fontes"]:
+        url = re.match(r"https?://\S+", f["url"])
+        out.append(f"  - {{ resource: {q(url[0] if url else f['url'])}, title: {q(f['nome'])} }}")
+    out += ["---", "", "# 15 — Fontes de todos os dados", "",
            "Gerado por `scripts/fontes.py` a partir de `data/fontes.json`; editar o JSON, não este ficheiro.",
            f"Última revisão: {reg['revisto']}.", ""]
     por_fazer = [f for f in reg["fontes"] if f.get("pendente")]

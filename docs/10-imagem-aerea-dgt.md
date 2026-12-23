@@ -1,3 +1,10 @@
+---
+type: Investigação
+title: "10 — Imagem aérea de Portugal"
+description: "Levantamento de ortofoto e satélite: testes, licenças, medições e limites de zoom."
+tags: [ortofoto, dgt, licencas]
+---
+
 # 10 — Imagem aérea de Portugal: levantamento completo
 
 > **Origem:** investigação feita a 11 dez 2026 para a *brute maps* e **reencaminhada para este
