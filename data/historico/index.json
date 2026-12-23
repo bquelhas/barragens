@@ -1,4 +1,65 @@
 {
  "generated_at": null,
- "entries": []
+ "entries": [
+  {
+   "id": "alto-rabagao-1985",
+   "dam_id": "relation/2449098",
+   "titulo": "Alto Rabagão em 1985 (17 fotografias)",
+   "data": "1985",
+   "fonte": "DGT, Arquivo de Fotografia Aérea",
+   "licenca": "por confirmar",
+   "credito": "© DGT; mosaico e georreferenciação do projeto",
+   "url_origem": "https://geo5.dgterritorio.gov.pt/fototeca/",
+   "imagem": "data/historico/alto-rabagao-1985.webp",
+   "cantos": [
+    [
+     -7.878866,
+     41.769581
+    ],
+    [
+     -7.851446,
+     41.769517
+    ],
+    [
+     -7.85165,
+     41.72279
+    ],
+    [
+     -7.87905,
+     41.722854
+    ]
+   ],
+   "notas": ""
+  },
+  {
+   "id": "alto-rabagao-1987",
+   "dam_id": "relation/2449098",
+   "titulo": "Sul da albufeira em 1987 (5 fotografias)",
+   "data": "1987",
+   "fonte": "DGT, Arquivo de Fotografia Aérea",
+   "licenca": "por confirmar",
+   "credito": "© DGT; mosaico e georreferenciação do projeto",
+   "url_origem": "https://geo5.dgterritorio.gov.pt/fototeca/",
+   "imagem": "data/historico/alto-rabagao-1987.webp",
+   "cantos": [
+    [
+     -7.819718,
+     41.740084
+    ],
+    [
+     -7.714656,
+     41.739749
+    ],
+    [
+     -7.715106,
+     41.670334
+    ],
+    [
+     -7.820055,
+     41.670668
+    ]
+   ],
+   "notas": ""
+  }
+ ]
 }
