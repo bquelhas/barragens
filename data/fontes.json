@@ -319,7 +319,8 @@
    "licenca": "MIT",
    "estado": "propria",
    "ficheiros": [
-    "fontes.json"
+    "fontes.json",
+    "por_justificar.json"
    ],
    "script": [
     "scripts/fontes.py"

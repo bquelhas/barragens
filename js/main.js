@@ -514,7 +514,12 @@ function wireNav() {
 async function showSources() {
   const box = document.getElementById("fontes-lista");
   if (box.childElementCount) return;
-  const reg = await fetchJson(DATA.fontes, null);
+  const [reg, todo] = await Promise.all([fetchJson(DATA.fontes, null), fetchJson(DATA.porJustificar, null)]);
+  document.getElementById("por-justificar").innerHTML = todo
+    ? `<p class="small">${todo.total} informações sem fonte, por confirmar ou com fontes que não concordam, incluindo licenças.</p>${todo.grupos.map((g) =>
+      `<details class="small"><summary>${escapeHtml(g.nome)} (${g.itens.length})</summary><ul class="proofs">${g.itens.map((i) =>
+        `<li><strong>${escapeHtml(i.onde)}:</strong> ${escapeHtml(i.falta)}</li>`).join("")}</ul></details>`).join("")}`
+    : "Não foi possível carregar a lista.";
   if (!reg) { box.textContent = "Não foi possível carregar a lista de fontes."; return; }
   const link = (u, t) => `<a href="${escapeHtml(u)}" target="_blank" rel="noopener">${escapeHtml(t)}</a>`;
   box.innerHTML = reg.fontes.filter((f) => f.nome !== "Este registo").map((f) =>

@@ -1,0 +1,363 @@
+{
+ "total": 82,
+ "grupos": [
+  {
+   "nome": "Existência sem prova",
+   "itens": [
+    {
+     "onde": "A Relva (aldeia)",
+     "falta": "Nenhuma fonte comprova este ponto. Pista por verificar: Arquivo da comissão internacional de limites (Minho-Lima)."
+    },
+    {
+     "onde": "Casais do Zêzere / Foz do Alviela (aldeia)",
+     "falta": "Nenhuma fonte comprova este ponto. Pista por verificar: Hidroeléctrica do Zêzere (HEZ) (a confirmar)."
+    }
+   ]
+  },
+  {
+   "nome": "Fontes que não concordam",
+   "itens": [
+    {
+     "onde": "Lantemil (aldeia)",
+     "falta": "Só a Wikipédia em inglês a refere; a galega não a inclui na lista de aldeias alagadas."
+    },
+    {
+     "onde": "Breda (aldeia)",
+     "falta": "Rio: aqui diz «Ribeira de Breda»; a barragem está no Rio Mondego."
+    },
+    {
+     "onde": "Vilarinho de Negrões (zona ribeirinha) (aldeia)",
+     "falta": "Está na lista de aldeias submersas, mas a fonte diz que não ficou submersa."
+    },
+    {
+     "onde": "Casais do Zêzere / Foz do Alviela (aldeia)",
+     "falta": "O nome junta a Foz do Alviela, mas o Alviela é afluente do Tejo, não do Zêzere."
+    },
+    {
+     "onde": "Vilarinho de Negrões (aldeia, Notion)",
+     "falta": "Está na lista de aldeias submersas, mas a fonte diz que não ficou submersa."
+    },
+    {
+     "onde": "Vila de Canavezes (aldeia, Notion)",
+     "falta": "O Notion liga-a à barragem de Magos; a fonte fala da do Torrão e só da ponte, não de uma povoação."
+    },
+    {
+     "onde": "Venda Nova (aldeia, Notion)",
+     "falta": "Rio: aqui diz «Cávado»; a barragem está no Rio Rabagão."
+    },
+    {
+     "onde": "Vilar da Veiga (aldeia, Notion)",
+     "falta": "Ano: 1955 no Notion; 1954 em André Pereira."
+    },
+    {
+     "onde": "Venda Nova (bairro)",
+     "falta": "Rio: aqui diz «Cávado»; a barragem está no Rio Rabagão."
+    },
+    {
+     "onde": "Paradela (bairro)",
+     "falta": "Caldeira descreve um bairro; Moreira diz que não houve bairro definitivo."
+    },
+    {
+     "onde": "Caniçada (bairro)",
+     "falta": "Caldeira descreve um bairro; Moreira diz que só houve algumas casas."
+    },
+    {
+     "onde": "Bouçã (bairro)",
+     "falta": "Rio: aqui diz «Tejo»; a barragem está no Rio Zêzere."
+    },
+    {
+     "onde": "Barragem de Santa Luzia",
+     "falta": "Ano: 1949 no OpenStreetMap, 1942 no CNPGB."
+    },
+    {
+     "onde": "Barragem da Caniçada",
+     "falta": "Ano: 1954 no OpenStreetMap, 1955 no CNPGB."
+    },
+    {
+     "onde": "Barragem do Carrapatelo",
+     "falta": "Ano: 1971 no OpenStreetMap, 1972 no CNPGB."
+    },
+    {
+     "onde": "Barragem do Pocinho",
+     "falta": "Ano: 1983 no OpenStreetMap, 1982 no CNPGB."
+    }
+   ]
+  },
+  {
+   "nome": "Posição sem fonte",
+   "itens": [
+    {
+     "onde": "Vilarinho da Furna (aldeia)",
+     "falta": "Coordenadas aproximadas, sem fonte."
+    },
+    {
+     "onde": "Aldeia da Luz (núcleo antigo) (aldeia)",
+     "falta": "Coordenadas aproximadas, sem fonte."
+    },
+    {
+     "onde": "Aceredo (aldeia)",
+     "falta": "Coordenadas aproximadas, sem fonte."
+    },
+    {
+     "onde": "O Bao (aldeia)",
+     "falta": "Coordenadas aproximadas, sem fonte."
+    },
+    {
+     "onde": "Buscalque (aldeia)",
+     "falta": "Coordenadas aproximadas, sem fonte."
+    },
+    {
+     "onde": "Lantemil (aldeia)",
+     "falta": "Coordenadas aproximadas, sem fonte."
+    },
+    {
+     "onde": "A Relva (aldeia)",
+     "falta": "Coordenadas aproximadas, sem fonte."
+    },
+    {
+     "onde": "Breda (aldeia)",
+     "falta": "Coordenadas aproximadas, sem fonte."
+    },
+    {
+     "onde": "Casais do Zêzere / Foz do Alviela (aldeia)",
+     "falta": "Coordenadas aproximadas, sem fonte."
+    },
+    {
+     "onde": "Vila de Canavezes (aldeia, Notion)",
+     "falta": "Tem fonte, mas falta confirmar: Sobretâmega."
+    },
+    {
+     "onde": "Vidual de Baixo (aldeia, Notion)",
+     "falta": "O ponto está em cima da barragem, não no lugar da aldeia."
+    },
+    {
+     "onde": "Venda Nova (aldeia, Notion)",
+     "falta": "O ponto está em cima da barragem, não no lugar da aldeia."
+    },
+    {
+     "onde": "Foz do Dão (aldeia, Notion)",
+     "falta": "O ponto está em cima da barragem, não no lugar da aldeia."
+    },
+    {
+     "onde": "Senhora da Ribeira (aldeia, Notion)",
+     "falta": "O ponto está em cima da barragem, não no lugar da aldeia."
+    },
+    {
+     "onde": "Vilar da Veiga (aldeia, Notion)",
+     "falta": "O ponto está em cima da barragem, não no lugar da aldeia."
+    },
+    {
+     "onde": "Aldeia Nova do Ourique (aldeia, Notion)",
+     "falta": "O ponto está em cima da barragem, não no lugar da aldeia."
+    },
+    {
+     "onde": "Pracana (bairro)",
+     "falta": "Tem fonte, mas falta confirmar: Barragem da Pracana."
+    },
+    {
+     "onde": "Picote (bairro)",
+     "falta": "Tem fonte, mas falta confirmar: Barrocal do Douro."
+    },
+    {
+     "onde": "Miranda do Douro (bairro)",
+     "falta": "Tem fonte, mas falta confirmar: Bairro da barragem de Miranda."
+    },
+    {
+     "onde": "Fratel (bairro)",
+     "falta": "Tem fonte, mas falta confirmar: Bairro do Fratel."
+    },
+    {
+     "onde": "Paradela (bairro)",
+     "falta": "Tem fonte, mas falta confirmar: Paradela do Rio."
+    },
+    {
+     "onde": "Caniçada (bairro)",
+     "falta": "Tem fonte, mas falta confirmar: Bairro da EDP."
+    },
+    {
+     "onde": "Bouçã (bairro)",
+     "falta": "Tem fonte, mas falta confirmar: Bairro da Bouçã."
+    },
+    {
+     "onde": "Alto Rabagão (bairro)",
+     "falta": "Tem fonte, mas falta confirmar: Pisões."
+    },
+    {
+     "onde": "Aguieira (bairro)",
+     "falta": "Tem fonte, mas falta confirmar: Antigo bairro da Aguieira."
+    }
+   ]
+  },
+  {
+   "nome": "Dados sem fonte",
+   "itens": [
+    {
+     "onde": "Vilarinho da Furna (aldeia)",
+     "falta": "Concelho: Terras de Bouro."
+    },
+    {
+     "onde": "Aldeia da Luz (núcleo antigo) (aldeia)",
+     "falta": "Concelho: Mourão."
+    },
+    {
+     "onde": "Aceredo (aldeia)",
+     "falta": "Concelho: Lobios (Galiza)."
+    },
+    {
+     "onde": "O Bao (aldeia)",
+     "falta": "Concelho: Lobios (Galiza)."
+    },
+    {
+     "onde": "Buscalque (aldeia)",
+     "falta": "Concelho: Lobios (Galiza)."
+    },
+    {
+     "onde": "Lantemil (aldeia)",
+     "falta": "Concelho: Entrimo (Galiza)."
+    },
+    {
+     "onde": "A Relva (aldeia)",
+     "falta": "Ano: 1992; Concelho: Lobios (Galiza)."
+    },
+    {
+     "onde": "Breda (aldeia)",
+     "falta": "Ano: 1981; Concelho: Mortágua."
+    },
+    {
+     "onde": "Vilarinho de Negrões (zona ribeirinha) (aldeia)",
+     "falta": "Ano: 1964; Concelho: Montalegre."
+    },
+    {
+     "onde": "Casais do Zêzere / Foz do Alviela (aldeia)",
+     "falta": "Ano: 1951; Concelho: Ferreira do Zêzere."
+    },
+    {
+     "onde": "Vilar (bairro)",
+     "falta": "Tipo: Habitação definitiva."
+    },
+    {
+     "onde": "Salamonde (bairro)",
+     "falta": "Tipo: Habitação definitiva, serviços."
+    },
+    {
+     "onde": "Pracana (bairro)",
+     "falta": "Tipo: Habitação definitiva."
+    },
+    {
+     "onde": "Picote (bairro)",
+     "falta": "Tipo: Habitação definitiva, Habitação temporária, serviços; Promotor: HED."
+    },
+    {
+     "onde": "Venda Nova (bairro)",
+     "falta": "Tipo: Habitação definitiva, Habitação temporária, serviços; Promotor: Hidroeléctrica do Cávado."
+    },
+    {
+     "onde": "Miranda do Douro (bairro)",
+     "falta": "Tipo: Habitação temporária, Habitação definitiva, serviços; Promotor: HED."
+    },
+    {
+     "onde": "Fratel (bairro)",
+     "falta": "Tipo: Habitação temporária."
+    },
+    {
+     "onde": "Paradela (bairro)",
+     "falta": "Tipo: Habitação definitiva, Habitação temporária, serviços."
+    },
+    {
+     "onde": "Castelo de Bode (bairro)",
+     "falta": "Tipo: serviços."
+    },
+    {
+     "onde": "Caniçada (bairro)",
+     "falta": "Tipo: serviços."
+    },
+    {
+     "onde": "Cabril (bairro)",
+     "falta": "Tipo: Habitação definitiva; Promotor: Hidroeléctrica do Zezere."
+    },
+    {
+     "onde": "Bouçã (bairro)",
+     "falta": "Tipo: serviços; Promotor: Hidroeléctrica do Zezere."
+    },
+    {
+     "onde": "Bemposta (bairro)",
+     "falta": "Promotor: HED."
+    },
+    {
+     "onde": "Belver (bairro)",
+     "falta": "Tipo: serviços; Promotor: Hidroelétrica do Alto Alentejo (HEAA)."
+    },
+    {
+     "onde": "Alto Rabagão (bairro)",
+     "falta": "Tipo: serviços."
+    },
+    {
+     "onde": "Aguieira (bairro)",
+     "falta": "Tipo: Habitação definitiva."
+    }
+   ]
+  },
+  {
+   "nome": "Afirmações e escolhas sem fonte",
+   "itens": [
+    {
+     "onde": "Pousada de Picote",
+     "falta": "Falta confirmar que o edifício marcado no mapa é a pousada: foi indicado à mão."
+    },
+    {
+     "onde": "Vilarinho da Furna (nota)",
+     "falta": "Título exato do livro de Jorge Dias, citado na nota."
+    },
+    {
+     "onde": "Aceredo (nota)",
+     "falta": "Relação com o convénio luso-espanhol de 1968, referida na nota."
+    },
+    {
+     "onde": "Barragens em 3D",
+     "falta": "Alturas calculadas, e não medidas; muitas usam um valor por omissão."
+    },
+    {
+     "onde": "Ligações entre o Notion e as barragens",
+     "falta": "Lista feita à mão em scripts/config.py (NOTION_OSM_OVERRIDES), sem fonte para cada ligação."
+    },
+    {
+     "onde": "País das barragens de fronteira",
+     "falta": "Decidido à mão em scripts/config.py (DAM_COUNTRY_OVERRIDES), sem fonte."
+    }
+   ]
+  },
+  {
+   "nome": "Licenças e autorizações",
+   "itens": [
+    {
+     "onde": "CNPGB / APA",
+     "falta": "Dados públicos, mas sem licença de reutilização encontrada: confirmar com a APA."
+    },
+    {
+     "onde": "DGEG",
+     "falta": "Dados públicos, mas sem licença de reutilização encontrada: confirmar com a DGEG."
+    },
+    {
+     "onde": "SIPA",
+     "falta": "Pedir autorização para usar textos e imagens antes de divulgar o site."
+    },
+    {
+     "onde": "Arquitectura Aqui",
+     "falta": "Pedir autorização para usar textos e imagens antes de divulgar o site."
+    },
+    {
+     "onde": "Webfototeca da DGT: índice",
+     "falta": "Confirmar com a DGT as condições de uso das fotografias."
+    },
+    {
+     "onde": "Webfototeca da DGT: mosaicos",
+     "falta": "Pedir autorização à DGT antes de divulgar o site."
+    },
+    {
+     "onde": "Esri World Imagery Wayback",
+     "falta": "Confirmar os termos da Esri para um site público."
+    }
+   ]
+  }
+ ]
+}

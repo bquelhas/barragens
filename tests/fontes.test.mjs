@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
@@ -31,4 +32,10 @@ test("o ano, a altura e o nome de cada barragem têm fonte", () => {
       if (v) assert.ok(p.fontes[k]?.length, `${p.dam_id}: ${k} sem fonte`);
     }
   }
+});
+
+test("a lista do que falta justificar está atualizada", () => {
+  const before = readFileSync("data/por_justificar.json", "utf8");
+  execFileSync("python3", ["scripts/por_justificar.py"]);
+  assert.equal(readFileSync("data/por_justificar.json", "utf8"), before);
 });

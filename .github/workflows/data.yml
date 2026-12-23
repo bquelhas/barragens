@@ -75,7 +75,8 @@ jobs:
             python scripts/fetch_armazenamento.py || echo "SNIRH falhou; mantenho a série anterior."
             python scripts/build_cnpgb_fichas.py
 
-            git add data/
+            python scripts/por_justificar.py
+            git add data/ POR_JUSTIFICAR.md
             if git diff --cached --quiet; then
               echo "Sem alterações nos dados de $cc."
             else

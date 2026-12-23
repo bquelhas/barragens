@@ -224,5 +224,5 @@ Gerado por `scripts/fontes.py` a partir de `data/fontes.json`; editar o JSON, n√
 - **O que usamos:** Lista de fontes.
 - **Origem:** https://github.com/bquelhas/barragens
 - **Licen√ßa:** MIT (Do projeto)
-- **Ficheiros:** `data/fontes.json`
+- **Ficheiros:** `data/fontes.json`, `data/por_justificar.json`
 - **Script:** `scripts/fontes.py`
