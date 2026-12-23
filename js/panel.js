@@ -204,7 +204,7 @@ export function showDetail(dam) {
   // Capa (foto do Notion) com fallback gráfico na cor do uso.
   const hero = `
     <div class="ficha-hero">
-      <div class="hero-fallback">${heroDots(usoColor, p.height)}</div>
+      <div class="hero-fallback">${heroProfile(usoColor, p.height)}</div>
       ${(p.notion_foto || p.image) ? `<img src="${escapeHtml(p.notion_foto || p.image)}" alt="" loading="lazy"
             onerror="this.remove()" />` : ""}
     </div>`;
@@ -299,30 +299,23 @@ export function showDetail(dam) {
 }
 
 /**
- * Perfil da barragem em matriz de pontos, à escala: a altura do paredão é
- * proporcional a 140 m (a mais alta do país tem 132 m). Sem altura conhecida
- * mostra só a água — não se inventa um paredão.
+ * Corte da barragem à escala: 140 m ocupam a altura toda (a mais alta do país
+ * tem 132 m). Sem altura conhecida mostra só a água; não se inventa um paredão.
  */
-function heroDots(color, height) {
-  const C = 48, R = 18, S = 8;
-  const h = Number(height) > 0 ? Math.max(1, Math.round(Math.min(Number(height), 140) / 140 * (R - 3))) : 0;
-  const top = R - 1 - h;
-  const waterTop = h ? top + Math.max(1, Math.round(h * 0.15)) : R - 3;
-  let dots = "";
-  for (let y = 0; y < R; y += 1) {
-    for (let x = 0; x < C; x += 1) {
-      const toe = 25 + Math.ceil((y - top) * 0.7);
-      let fill = "currentColor", op = 0.1;
-      if (h && y >= top && x >= 23 && x <= toe) op = 0.95;
-      else if (y >= waterTop && (!h || x < 23)) { fill = color; op = 0.9; }
-      else if (y === R - 1) op = 0.4;
-      dots += `<circle cx="${x * S + 4}" cy="${y * S + 4}" r="2.3" fill="${fill}" opacity="${op}"/>`;
-    }
-  }
-  return `<svg viewBox="0 0 ${C * S} ${R * S}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${dots}</svg>`;
+function heroProfile(color, height) {
+  const W = 340, H = 104, base = 96, top = 8;
+  const h = Number(height) > 0 ? Math.min(Number(height), 140) / 140 * (base - top) : 0;
+  const crest = base - h;
+  const water = h ? crest + h * 0.12 : base - 10;
+  const x = 196;
+  const wall = h ? `<path d="M${x} ${base}V${crest}h${4 + h * 0.06}L${x + 6 + h * 0.75} ${base}z" fill="currentColor"/>
+    <path d="M${x + 20 + h * 0.75} ${crest}v${h}m-3 0h6m-6 ${-h}h6" fill="none" stroke="currentColor" opacity=".45"/>` : "";
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMinYMax meet" aria-hidden="true">
+    <path d="M0 ${water}H${h ? x : W}V${base}H0z" fill="${color}"/>${wall}
+    <path d="M0 ${base + .5}H${W}" stroke="currentColor" opacity=".45"/></svg>`;
 }
 
-function heroSvg(color) { return heroDots(color, 0); }
+function heroSvg(color) { return heroProfile(color, 0); }
 
 function techText(p) {
   const lines = [

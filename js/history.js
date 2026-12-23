@@ -402,7 +402,7 @@ function setupImagesJump(photos, commons, geoRows) {
   const bits = [];
   if (photos.length) bits.push(`${photos.length} aéreas`);
   if (commons.length) bits.push(`${commons.length} fotos`);
-  if (geoRows.length) bits.push(`${geoRows.length} histórica(s)`);
+  if (geoRows.length) bits.push(`${geoRows.length} no mapa`);
   btn.hidden = false;
   btn.textContent = `Ver imagens (${bits.join(" · ")})`;
   btn.onclick = () => {

@@ -117,17 +117,17 @@ function applyReliefZoom(force = false) {
 // ---------------------------------------------------------------------
 
 function currentTheme() {
-  // A base brute v1 é um tema escuro único: a interface acompanha-a (o mapa e a
-  // paleta são a identidade do projeto, não um modo alternativo).
-  return "dark";
+  // O mapa é sempre escuro; dia/noite muda só os painéis (papel ou tinta).
+  try { return localStorage.getItem(STORAGE.theme) === "light" ? "light" : "dark"; } catch (_) { return "dark"; }
 }
 
 function applyTheme(theme, { restyle = true } = {}) {
   document.documentElement.dataset.theme = theme;
   const btn = document.getElementById("btn-dark");
   if (btn) {
-    btn.textContent = theme === "dark" ? "☀" : "🌙";
-    btn.setAttribute("aria-label", theme === "dark" ? "Modo claro" : "Modo escuro");
+    btn.textContent = theme === "dark" ? "dia" : "noite";
+    btn.setAttribute("aria-label", theme === "dark" ? "Painéis claros" : "Painéis escuros");
+    btn.title = btn.getAttribute("aria-label");
   }
   if (restyle && map) {
     map.setStyle(MAP.styles[theme], { diff: false });
@@ -201,9 +201,6 @@ async function boot() {
   document.title = PROJECT.name;
 
   applyTheme(currentTheme(), { restyle: false });
-  // Base única escura: o botão de tema deixa de fazer sentido.
-  const themeBtn = document.getElementById("btn-dark");
-  if (themeBtn) themeBtn.hidden = true;
 
   const [manifestData, notionData, arquitecturaData, arquitecturaMapData,
     sipaData, sipaMapData] = await Promise.all([
@@ -527,7 +524,7 @@ function wireChrome() {
   document.getElementById("btn-dark").addEventListener("click", () => {
     const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     try { localStorage.setItem(STORAGE.theme, next); } catch (_) { /* ignora */ }
-    applyTheme(next);
+    applyTheme(next, { restyle: false });
   });
 
   const help = document.getElementById("help-modal");
