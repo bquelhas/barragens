@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T11:46:14+00:00",
+  "generated_at": "2026-12-28T13:01:33+00:00",
   "sample": false,
   "sample_countries": [],
   "source": "OpenStreetMap (extract Geofabrik .osm.pbf)",
@@ -16,7 +16,7 @@
     "plants": 241,
     "substations": 181,
     "power_lines": 1885,
-    "conduits": 2946,
+    "conduits": 2947,
     "pois": 1,
     "bairros": 16,
     "submersos": 18,
@@ -80,9 +80,9 @@
       "plants": 241,
       "substations": 181,
       "power_lines": 1885,
-      "conduits": 2946
+      "conduits": 2947
     }
   },
-  "total_features": 11140,
+  "total_features": 11141,
   "notion_count": 50
 }
