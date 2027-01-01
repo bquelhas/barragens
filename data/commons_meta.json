@@ -1,12 +1,12 @@
 {
- "generated_at": "2026-12-12T00:12:52+00:00",
+ "generated_at": "2027-01-01T11:47:33+00:00",
  "source": "https://commons.wikimedia.org/w/api.php",
  "attribution": "Wikimedia Commons — autores e licenças indicados em cada imagem",
- "dams_with_photos": 221,
- "photos_total": 2432,
+ "dams_with_photos": 196,
+ "photos_total": 2168,
  "max_per_dam": 16,
- "index_bytes": 1867757,
+ "index_bytes": 1659697,
  "index_mode": "buckets",
- "elapsed_s": 143.5,
+ "elapsed_s": 573.9,
  "index_file": "commons/index.json"
 }

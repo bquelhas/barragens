@@ -1,8 +1,8 @@
 {
- "generated_at": "2026-12-11T23:57:32+00:00",
+ "generated_at": "2027-01-01T11:47:34+00:00",
  "source": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/WMTS/1.0.0/WMTSCapabilities.xml",
  "attribution": "Esri, Maxar, Earthstar Geographics, and the GIS User Community — World Imagery Wayback",
- "count": 199,
+ "count": 200,
  "years": [
   {
    "id": "WB_2014_R21",
@@ -89,11 +89,11 @@
    "url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/GoogleMapsCompatible/MapServer/tile/13192/{z}/{y}/{x}"
   },
   {
-   "id": "WB_2026_R11",
+   "id": "WB_2026_R12",
    "year": 2026,
-   "date": "2026-11-18",
-   "release": "3692",
-   "url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/GoogleMapsCompatible/MapServer/tile/3692/{z}/{y}/{x}"
+   "date": "2026-12-17",
+   "release": "12718",
+   "url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/GoogleMapsCompatible/MapServer/tile/12718/{z}/{y}/{x}"
   }
  ],
  "all": [
@@ -1489,6 +1489,13 @@
    "date": "2026-11-18",
    "release": "3692",
    "url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/GoogleMapsCompatible/MapServer/tile/3692/{z}/{y}/{x}"
+  },
+  {
+   "id": "WB_2026_R12",
+   "year": 2026,
+   "date": "2026-12-17",
+   "release": "12718",
+   "url": "https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/GoogleMapsCompatible/MapServer/tile/12718/{z}/{y}/{x}"
   }
  ]
 }
